@@ -253,7 +253,7 @@
           <p id="event-subtitle-text" class="text-xs sm:text-sm text-blue-200/90 mt-0.5"></p>
         </div>
         <button id="open-ftl-btn" type="button" title="Update with FTL Seeding" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 border border-blue-400/30 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0">
-          <span id="ftl-applied-check" class="hidden w-3.5 h-3.5 rounded-full bg-white text-blue-600 items-center justify-center shrink-0" aria-label="FTL seeding applied"><i data-lucide="check" class="w-2.5 h-2.5" stroke-width="3"></i></span>
+          <span id="ftl-applied-check" class="hidden w-3.5 h-3.5 rounded-full bg-white text-emerald-600 items-center justify-center shrink-0" aria-label="FTL seeding applied"><i data-lucide="check" class="w-2.5 h-2.5" stroke-width="3"></i></span>
           <span id="open-ftl-label">Add FTL</span>
         </button>
       </div>
@@ -2846,6 +2846,9 @@
           el.openFtlLabel.textContent = state.ftlMerged ? 'Updated' : 'Add FTL';
         }
         if (el.openFtlBtn) {
+          el.openFtlBtn.className = state.ftlMerged
+            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-500 border border-emerald-400/30 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0'
+            : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 border border-blue-400/30 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0';
           el.openFtlBtn.title = state.ftlMerged
             ? (state.ftlMeta && state.ftlMeta.fileName ? `FTL Applied: ${state.ftlMeta.fileName}` : 'Updated with FencingTimeLive seeding')
             : 'Update with FTL Seeding';
