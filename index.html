@@ -58,6 +58,40 @@
       border-color: var(--primary) !important;
       background: #f0f7ff !important;
     }
+
+    .pool-table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .pool-table thead th {
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .pool-table tbody td {
+      border-bottom: 1px solid rgba(241, 245, 249, 0.85);
+    }
+    .pool-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .pool-table tbody tr.pool-row-family td {
+      border-bottom-color: transparent;
+      box-shadow: inset 0 1px 0 0 #60a5fa, inset 0 -1px 0 0 #60a5fa;
+    }
+    .pool-table tbody tr.pool-row-family td:first-child {
+      box-shadow: inset 1px 1px 0 0 #60a5fa, inset 0 -1px 0 0 #60a5fa;
+    }
+    .pool-table tbody tr.pool-row-family td:last-child {
+      box-shadow: inset -1px 1px 0 0 #60a5fa, inset 0 -1px 0 0 #60a5fa;
+    }
+    .pool-table tbody tr.pool-row-match td {
+      border-bottom-color: transparent;
+      box-shadow: inset 0 2px 0 0 rgba(59, 130, 246, 0.75), inset 0 -2px 0 0 rgba(59, 130, 246, 0.75);
+    }
+    .pool-table tbody tr.pool-row-match td:first-child {
+      box-shadow: inset 2px 2px 0 0 rgba(59, 130, 246, 0.75), inset 0 -2px 0 0 rgba(59, 130, 246, 0.75);
+    }
+    .pool-table tbody tr.pool-row-match td:last-child {
+      box-shadow: inset -2px 2px 0 0 rgba(59, 130, 246, 0.75), inset 0 -2px 0 0 rgba(59, 130, 246, 0.75);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -3235,7 +3269,7 @@
           tableWrap.className = 'overflow-x-auto';
 
           const table = document.createElement('table');
-          table.className = 'w-full border-collapse table-fixed';
+          table.className = 'w-full table-fixed pool-table';
 
           const colgroup = document.createElement('colgroup');
           colgroup.innerHTML = `
@@ -3278,11 +3312,11 @@
               rowBg = 'bg-blue-100/85 hover:bg-blue-100';
             }
             if (isMatch) {
-              rowBg += ' ring-2 ring-inset ring-blue-500/70';
+              rowBg += ' pool-row-match';
             } else if (isFamily) {
-              rowBg += ' ring-1 ring-inset ring-blue-300/80';
+              rowBg += ' pool-row-family';
             }
-            tr.className = `border-b border-slate-100/80 last:border-b-0 transition-colors ${rowBg}`;
+            tr.className = `transition-colors ${rowBg}`;
 
             // 1. Seed
             const tdSeed = document.createElement('td');
