@@ -426,15 +426,21 @@
     <!-- Pool Analyzer Section (Step 2B: Roster Picker + H2H & Str Table) -->
     <section id="pa-section" aria-label="Pool Analyzer" class="hidden flex-1 flex flex-col gap-4">
       <!-- Pool Analyzer Top Header -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+      <div class="flex items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
             <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Pool Analyzer</h2>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">Pool Analyzer</h2>
             <p id="pa-prefetch-summary" class="text-[11px] text-slate-500 truncate">Loading Natalie &amp; Rylie bout history...</p>
           </div>
+        </div>
+
+        <!-- H2H Reference Toggle: Natalie | Rylie (top right) -->
+        <div class="inline-flex p-0.5 rounded-xl bg-blue-50 border border-blue-200/80 shrink-0" role="group" aria-label="Select Fencer">
+          <button id="pa-target-natalie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white shadow-2xs transition-all cursor-pointer">Natalie</button>
+          <button id="pa-target-rylie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer">Rylie</button>
         </div>
       </div>
 
@@ -444,12 +450,6 @@
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <h3 id="pa-output-title" class="text-xs sm:text-sm font-bold text-white truncate">Pool Analysis</h3>
             <span id="pa-output-avg-str" class="hidden px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/15 text-blue-100 tabular-nums whitespace-nowrap shrink-0"></span>
-          </div>
-
-          <!-- Fixed H2H Reference Toggle: Natalie | Rylie -->
-          <div class="inline-flex p-0.5 rounded-lg bg-white/15 border border-white/15 shrink-0">
-            <button id="pa-target-natalie-btn" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#0f294a] shadow-xs transition-all cursor-pointer">Natalie</button>
-            <button id="pa-target-rylie-btn" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium text-blue-100/85 hover:text-white transition-all cursor-pointer">Rylie</button>
           </div>
         </div>
 
@@ -597,15 +597,21 @@
     <!-- DE Analyzer Section (Roster Picker + Tableau Upload + H2H & Str Table) -->
     <section id="de-section" aria-label="DE Analyzer" class="hidden flex-1 flex flex-col gap-4">
       <!-- DE Analyzer Top Header -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+      <div class="flex items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
             <i data-lucide="git-branch" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">DE Analyzer</h2>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">DE Analyzer</h2>
             <p id="de-prefetch-summary" class="text-[11px] text-slate-500 truncate">Loading Natalie &amp; Rylie bout history...</p>
           </div>
+        </div>
+
+        <!-- H2H Reference Toggle: Natalie | Rylie (top right) -->
+        <div class="inline-flex p-0.5 rounded-xl bg-blue-50 border border-blue-200/80 shrink-0" role="group" aria-label="Select Fencer">
+          <button id="de-target-natalie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white shadow-2xs transition-all cursor-pointer">Natalie</button>
+          <button id="de-target-rylie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer">Rylie</button>
         </div>
       </div>
 
@@ -615,12 +621,6 @@
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <h3 id="de-output-title" class="text-xs sm:text-sm font-bold text-white truncate">DE Analysis</h3>
             <span id="de-output-avg-str" class="hidden px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/15 text-blue-100 tabular-nums whitespace-nowrap shrink-0"></span>
-          </div>
-
-          <!-- Fixed H2H Reference Toggle: Natalie | Rylie -->
-          <div class="inline-flex p-0.5 rounded-lg bg-white/15 border border-white/15 shrink-0">
-            <button id="de-target-natalie-btn" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#0f294a] shadow-xs transition-all cursor-pointer">Natalie</button>
-            <button id="de-target-rylie-btn" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium text-blue-100/85 hover:text-white transition-all cursor-pointer">Rylie</button>
           </div>
         </div>
 
@@ -6948,10 +6948,22 @@
         paEl.rosterList.appendChild(frag);
       }
 
+      function syncHeaderFencerToggle(natBtn, rylBtn, targetKey) {
+        if (!natBtn || !rylBtn) return;
+        const isNat = targetKey === 'natalie';
+        const activeCls = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white shadow-2xs transition-all cursor-pointer';
+        const inactiveCls = 'px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer';
+        natBtn.className = isNat ? activeCls : inactiveCls;
+        rylBtn.className = !isNat ? activeCls : inactiveCls;
+      }
+
       function renderPaOutput() {
         const activePool = paGetActivePool();
         const selected = activePool.fencers;
         if (!paEl.outputCard || !paEl.outputEmpty || !paEl.outputTbody) return;
+
+        paState.targetKey = paResolveDefaultTargetKey(selected);
+        syncHeaderFencerToggle(paEl.targetNatalieBtn, paEl.targetRylieBtn, paState.targetKey);
 
         if (!selected.length) {
           paEl.outputCard.classList.add('hidden');
@@ -6964,18 +6976,7 @@
         paEl.outputCard.classList.add('flex');
         paEl.outputEmpty.classList.add('hidden');
 
-        paState.targetKey = paResolveDefaultTargetKey(selected);
         const targetProf = PA_FAMILY_PROFILES[paState.targetKey] || PA_FAMILY_PROFILES.natalie;
-
-        if (paEl.targetNatalieBtn && paEl.targetRylieBtn) {
-          const isNat = paState.targetKey === 'natalie';
-          paEl.targetNatalieBtn.className = isNat
-            ? 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#0f294a] shadow-xs transition-all cursor-pointer'
-            : 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium text-blue-100/85 hover:text-white transition-all cursor-pointer';
-          paEl.targetRylieBtn.className = !isNat
-            ? 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#0f294a] shadow-xs transition-all cursor-pointer'
-            : 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium text-blue-100/85 hover:text-white transition-all cursor-pointer';
-        }
 
         if (paEl.outputTitle) {
           const baseTitle = activePool.label || 'Pool Analysis';
@@ -8736,6 +8737,18 @@
         const selected = active.fencers;
         if (!deEl.outputCard || !deEl.outputEmpty || !deEl.outputTbody) return;
 
+        if (!deState.manualTargetOverride) {
+          if (active.path && (active.path.key === 'natalie' || active.path.key === 'rylie')) {
+            deState.targetKey = active.path.key;
+          } else {
+            const hasN = (state.fencers || []).some((f) => getFamilyMemberTag(f) === 'N');
+            const hasR = (state.fencers || []).some((f) => getFamilyMemberTag(f) === 'R');
+            if (hasR && !hasN) deState.targetKey = 'rylie';
+            else if (hasN && !hasR) deState.targetKey = 'natalie';
+          }
+        }
+        syncHeaderFencerToggle(deEl.targetNatalieBtn, deEl.targetRylieBtn, deState.targetKey);
+
         if (!selected.length) {
           deEl.outputCard.classList.add('hidden');
           deEl.outputCard.classList.remove('flex');
@@ -8747,27 +8760,7 @@
         deEl.outputCard.classList.add('flex');
         deEl.outputEmpty.classList.add('hidden');
 
-        if (!deState.manualTargetOverride) {
-          if (active.path && (active.path.key === 'natalie' || active.path.key === 'rylie')) {
-            deState.targetKey = active.path.key;
-          } else {
-            const hasN = (state.fencers || []).some((f) => getFamilyMemberTag(f) === 'N');
-            const hasR = (state.fencers || []).some((f) => getFamilyMemberTag(f) === 'R');
-            if (hasR && !hasN) deState.targetKey = 'rylie';
-            else if (hasN && !hasR) deState.targetKey = 'natalie';
-          }
-        }
         const targetProf = PA_FAMILY_PROFILES[deState.targetKey] || PA_FAMILY_PROFILES.natalie;
-
-        if (deEl.targetNatalieBtn && deEl.targetRylieBtn) {
-          const isNat = deState.targetKey === 'natalie';
-          deEl.targetNatalieBtn.className = isNat
-            ? 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#0f294a] shadow-xs transition-all cursor-pointer'
-            : 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium text-blue-100/85 hover:text-white transition-all cursor-pointer';
-          deEl.targetRylieBtn.className = !isNat
-            ? 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#0f294a] shadow-xs transition-all cursor-pointer'
-            : 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium text-blue-100/85 hover:text-white transition-all cursor-pointer';
-        }
 
         if (deEl.outputTitle) {
           const baseTitle = active.label || 'DE Analysis';
@@ -9188,19 +9181,21 @@
         });
       }
 
+      const selectDeTarget = (key) => {
+        deState.targetKey = key;
+        deState.manualTargetOverride = true;
+        if (deState.inputMode === 'tableau' && deState.tableauData && Array.isArray(deState.tableauData.paths)) {
+          const matchPath = deState.tableauData.paths.find((p) => p.key === key);
+          if (matchPath) deState.activePathKey = matchPath.key;
+        }
+        if (typeof renderDeAll === 'function') renderDeAll();
+        else renderDeOutput();
+      };
       if (deEl.targetNatalieBtn) {
-        deEl.targetNatalieBtn.addEventListener('click', () => {
-          deState.targetKey = 'natalie';
-          deState.manualTargetOverride = true;
-          renderDeOutput();
-        });
+        deEl.targetNatalieBtn.addEventListener('click', () => selectDeTarget('natalie'));
       }
       if (deEl.targetRylieBtn) {
-        deEl.targetRylieBtn.addEventListener('click', () => {
-          deState.targetKey = 'rylie';
-          deState.manualTargetOverride = true;
-          renderDeOutput();
-        });
+        deEl.targetRylieBtn.addEventListener('click', () => selectDeTarget('rylie'));
       }
 
       const handleDeSort = (col) => {
