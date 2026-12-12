@@ -491,9 +491,12 @@
           </div>
         </form>
 
-        <!-- Mobile Column Header / Sort Bar (aligned with card Str & W-L columns) -->
+        <!-- Mobile Column Header / Sort Bar (aligned with card Seed, Str & W-L columns) -->
         <div class="sm:hidden px-3.5 py-2 border-b border-slate-100 bg-white flex items-center justify-between gap-2 text-[11px]">
-          <button id="pa-mobile-sort-name-btn" type="button" class="text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap">Fencer</button>
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="pa-mobile-sort-seed-btn" type="button" class="w-8 text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap shrink-0">Seed</button>
+            <button id="pa-mobile-sort-name-btn" type="button" class="text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap">Fencer</button>
+          </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="pa-mobile-sort-str-btn" type="button" class="w-11 text-right font-semibold text-blue-700 cursor-pointer whitespace-nowrap">Str ↓</button>
             <button id="pa-mobile-sort-wl-btn" type="button" class="w-12 text-right font-semibold text-slate-400 cursor-pointer whitespace-nowrap">W–L</button>
@@ -507,7 +510,8 @@
         <div class="hidden sm:block overflow-x-auto">
           <table class="w-full border-collapse table-fixed">
             <colgroup>
-              <col class="w-[240px]">
+              <col class="w-14">
+              <col class="w-[230px]">
               <col class="w-10">
               <col class="w-16">
               <col class="w-[72px]">
@@ -515,7 +519,13 @@
             </colgroup>
             <thead>
               <tr class="border-b border-slate-100 bg-white">
-                <th class="py-2.5 pl-4 pr-2 text-left text-[11px] font-semibold text-slate-400">
+                <th class="py-2.5 pl-3 pr-1.5 text-center text-[11px] font-semibold text-slate-400">
+                  <button id="pa-sort-seed-btn" type="button" class="inline-flex items-center justify-center gap-0.5 hover:text-slate-700 cursor-pointer">
+                    <span>Seed</span>
+                    <span id="pa-sort-seed-ind" class="text-[10px]"></span>
+                  </button>
+                </th>
+                <th class="py-2.5 pl-2 pr-2 text-left text-[11px] font-semibold text-slate-400">
                   <button id="pa-sort-name-btn" type="button" class="inline-flex items-center gap-0.5 hover:text-slate-700 cursor-pointer">
                     <span>Fencer</span>
                     <span id="pa-sort-name-ind" class="text-[10px]"></span>
@@ -664,7 +674,10 @@
 
         <!-- Mobile Column Header / Sort Bar -->
         <div class="sm:hidden px-3.5 py-2 border-b border-slate-100 bg-white flex items-center justify-between gap-2 text-[11px]">
-          <button id="de-mobile-sort-name-btn" type="button" class="text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap">Fencer</button>
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="de-mobile-sort-seed-btn" type="button" class="w-8 text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap shrink-0">Seed</button>
+            <button id="de-mobile-sort-name-btn" type="button" class="text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap">Fencer</button>
+          </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="de-mobile-sort-str-btn" type="button" class="w-11 text-right font-semibold text-blue-700 cursor-pointer whitespace-nowrap">Str ↓</button>
             <button id="de-mobile-sort-wl-btn" type="button" class="w-12 text-right font-semibold text-slate-400 cursor-pointer whitespace-nowrap">W–L</button>
@@ -678,6 +691,7 @@
         <div class="hidden sm:block overflow-x-auto">
           <table class="w-full border-collapse table-fixed">
             <colgroup>
+              <col class="w-14">
               <col class="w-[210px]">
               <col class="w-10">
               <col class="w-16">
@@ -686,7 +700,13 @@
             </colgroup>
             <thead>
               <tr class="border-b border-slate-100 bg-white">
-                <th class="py-2.5 pl-4 pr-2 text-left text-[11px] font-semibold text-slate-400">
+                <th class="py-2.5 pl-3 pr-1.5 text-center text-[11px] font-semibold text-slate-400">
+                  <button id="de-sort-seed-btn" type="button" class="inline-flex items-center justify-center gap-0.5 hover:text-slate-700 cursor-pointer">
+                    <span>Seed</span>
+                    <span id="de-sort-seed-ind" class="text-[10px]"></span>
+                  </button>
+                </th>
+                <th class="py-2.5 pl-2 pr-2 text-left text-[11px] font-semibold text-slate-400">
                   <button id="de-sort-name-btn" type="button" class="inline-flex items-center gap-0.5 hover:text-slate-700 cursor-pointer">
                     <span>Fencer</span>
                     <span id="de-sort-name-ind" class="text-[10px]"></span>
@@ -5608,8 +5628,30 @@
           }
         } catch (e) {}
 
+        let paLiveScores = null;
+        try {
+          if (typeof paState !== 'undefined' && state.activeSavedId === entry.id) {
+            const scores = (paState.liveScores && typeof paState.liveScores === 'object') ? { ...paState.liveScores } : {};
+            const ts = paState.liveScoresUpdatedAt || 0;
+            if (Object.keys(scores).length > 0 || ts > 0) {
+              paLiveScores = { scores, updatedAt: ts || Date.now() };
+            }
+          } else if (typeof paReadAllEventStates === 'function') {
+            const paStore = paReadAllEventStates();
+            const savedPa = paStore[entry.id];
+            if (savedPa) {
+              const scores = (savedPa.liveScores && typeof savedPa.liveScores === 'object') ? { ...savedPa.liveScores } : {};
+              const ts = savedPa.liveScoresUpdatedAt || 0;
+              if (Object.keys(scores).length > 0 || ts > 0) {
+                paLiveScores = { scores, updatedAt: ts || savedPa.updatedAt || Date.now() };
+              }
+            }
+          }
+        } catch (e) {}
+
         const hasFtlSeed = Boolean(entry.ftlMerged && Array.isArray(entry.rawFencers) && entry.rawFencers.length > 0);
-        if (!hasFtlSeed && !paPoolSheet && !deTableau) return null;
+        const hasLiveScoresData = Boolean(paLiveScores && Object.keys(paLiveScores.scores || {}).length > 0);
+        if (!hasFtlSeed && !paPoolSheet && !deTableau && !hasLiveScoresData) return null;
 
         return {
           eventId: entry.id,
@@ -5620,6 +5662,7 @@
             (entry.ftlMeta && entry.ftlMeta.appliedAt) ? entry.ftlMeta.appliedAt : 0,
             (paPoolSheet && paPoolSheet.updatedAt) ? paPoolSheet.updatedAt : 0,
             (deTableau && deTableau.updatedAt) ? deTableau.updatedAt : 0,
+            (paLiveScores && paLiveScores.updatedAt) ? paLiveScores.updatedAt : 0,
             Date.now()
           ),
           ftlMerged: hasFtlSeed,
@@ -5628,6 +5671,7 @@
           avgStrength: hasFtlSeed ? (entry.avgStrength || null) : null,
           rawFencers: hasFtlSeed ? entry.rawFencers : [],
           paPoolSheet,
+          paLiveScores,
           deTableau
         };
       }
@@ -5691,8 +5735,9 @@
           if (!rec) return;
           const hasCloudFtl = Boolean(rec.ftlMerged && Array.isArray(rec.rawFencers) && rec.rawFencers.length > 0);
           const hasCloudPoolSheet = Boolean(rec.paPoolSheet && Array.isArray(rec.paPoolSheet.ftlPools) && rec.paPoolSheet.ftlPools.length > 0);
+          const hasCloudLiveScores = Boolean(rec.paLiveScores && typeof rec.paLiveScores === 'object' && rec.paLiveScores.scores && typeof rec.paLiveScores.scores === 'object');
           const hasCloudDeTableau = Boolean(rec.deTableau && rec.deTableau.tableauData && Array.isArray(rec.deTableau.tableauData.paths) && rec.deTableau.tableauData.paths.length > 0);
-          if (!hasCloudFtl && !hasCloudPoolSheet && !hasCloudDeTableau) return;
+          if (!hasCloudFtl && !hasCloudPoolSheet && !hasCloudLiveScores && !hasCloudDeTableau) return;
 
           const normRecUrl = rec.url ? normalizeEventUrlKey(rec.url) : '';
           const idx = state.savedEvents.findIndex((e) =>
@@ -5743,7 +5788,14 @@
             }
           }
 
-          // C. Day-of uploaded DE Analyzer Tableau sync
+          // C. Live Pool Analyzer scores sync
+          if (hasCloudLiveScores && typeof paApplyCloudLiveScores === 'function') {
+            if (paApplyCloudLiveScores(existing.id, rec.paLiveScores, { renderActive })) {
+              appliedCount++;
+            }
+          }
+
+          // D. Day-of uploaded DE Analyzer Tableau sync
           if (hasCloudDeTableau && typeof deApplyCloudTableau === 'function') {
             if (deApplyCloudTableau(existing.id, rec.deTableau, { renderActive })) {
               appliedCount++;
@@ -6066,6 +6118,7 @@
         selectedKeys: new Set(),
         selectedEventId: null,
         selectedFtlStamp: 0,
+        lastProjectedPoolSig: '',
         ftlFileName: '',
         ftlPools: [], // [{ label, poolNum, fencers: [...] }]
         activeFtlPoolIdx: 0,
@@ -6076,6 +6129,7 @@
         sortDir: 'desc', // 'desc' | 'asc'
         selectedScoreFencerKey: null,
         liveScores: {}, // key: `${targetKey}::${fencerKey}` -> score string
+        liveScoresUpdatedAt: 0,
         expandedH2hKeys: new Set(),
         h2hLimits: {} // key: `${targetKey}::${fencerKey}` -> visible bout count
       };
@@ -6115,6 +6169,9 @@
         outputAvgStr: document.getElementById('pa-output-avg-str'),
         targetNatalieBtn: document.getElementById('pa-target-natalie-btn'),
         targetRylieBtn: document.getElementById('pa-target-rylie-btn'),
+        sortSeedBtn: document.getElementById('pa-sort-seed-btn'),
+        sortSeedInd: document.getElementById('pa-sort-seed-ind'),
+        mobileSortSeedBtn: document.getElementById('pa-mobile-sort-seed-btn'),
         sortNameBtn: document.getElementById('pa-sort-name-btn'),
         sortNameInd: document.getElementById('pa-sort-name-ind'),
         mobileSortNameBtn: document.getElementById('pa-mobile-sort-name-btn'),
@@ -6637,6 +6694,7 @@
             targetKey: paState.targetKey || 'natalie',
             manualTargetOverride: Boolean(paState.manualTargetOverride),
             liveScores: (paState.liveScores && typeof paState.liveScores === 'object') ? { ...paState.liveScores } : {},
+            liveScoresUpdatedAt: paState.liveScoresUpdatedAt || 0,
             updatedAt: Date.now()
           };
           writeStorage(PA_EVENT_STATE_KEY, JSON.stringify(store));
@@ -6655,13 +6713,8 @@
         } catch (e) {}
       }
 
-      function paRefreshProjectedPoolSelection() {
-        paState.selectedFtlStamp = paGetCurrentFtlStamp();
-        if (paState.inputMode !== 'roster') return;
-        paState.targetKey = paResolveDefaultTargetKey([]);
-        paPreselectTargetFencer(paState.targetKey, { useProjectedPool: true });
-        paSaveCurrentEventState();
-        renderPaAll();
+      function paHasUploadedPoolSheet() {
+        return Array.isArray(paState.ftlPools) && paState.ftlPools.length > 0;
       }
 
       function paGetProjectedPoolForTarget(targetKey) {
@@ -6669,6 +6722,22 @@
         if (!pools.length) return null;
         const targetTag = targetKey === 'rylie' ? 'R' : 'N';
         return pools.find((pool) => Array.isArray(pool) && pool.some((f) => getFamilyMemberTag(f) === targetTag)) || null;
+      }
+
+      function paGetProjectedPoolSignature(targetKey) {
+        const projPool = paGetProjectedPoolForTarget(targetKey);
+        if (!projPool || !projPool.length) return '';
+        return projPool.map((f) => paGetFencerKey(f)).sort().join('|');
+      }
+
+      function paRefreshProjectedPoolSelection() {
+        paState.selectedFtlStamp = paGetCurrentFtlStamp();
+        if (paHasUploadedPoolSheet()) return;
+        paState.targetKey = paResolveDefaultTargetKey([]);
+        paPreselectTargetFencer(paState.targetKey, { useProjectedPool: true });
+        paState.lastProjectedPoolSig = paGetProjectedPoolSignature(paState.targetKey);
+        paSaveCurrentEventState();
+        renderPaAll();
       }
 
       function paPreselectTargetFencer(targetKey, options = {}) {
@@ -6713,14 +6782,20 @@
           paState.targetKey = saved.targetKey === 'rylie' ? 'rylie' : 'natalie';
           paState.manualTargetOverride = Boolean(saved.manualTargetOverride);
           paState.liveScores = (saved.liveScores && typeof saved.liveScores === 'object') ? { ...saved.liveScores } : {};
+          paState.liveScoresUpdatedAt = typeof saved.liveScoresUpdatedAt === 'number' ? saved.liveScoresUpdatedAt : 0;
           paState.selectedScoreFencerKey = null;
           paState.expandedH2hKeys.clear();
           paState.h2hLimits = {};
-          const savedFtlStamp = typeof saved.ftlStamp === 'number' ? saved.ftlStamp : 0;
-          // Reset roster selection if FTL state changed (e.g. pre-FTL cache vs FTL-seeded roster) or nothing selected yet
-          if (paState.inputMode === 'roster' && (savedFtlStamp !== curFtlStamp || paState.selectedKeys.size <= 1)) {
+          // When no pool sheet is uploaded yet, always pre-check the current-state projected pool
+          if (!paHasUploadedPoolSheet()) {
+            if (!paState.manualTargetOverride) {
+              paState.targetKey = paResolveDefaultTargetKey([]);
+            }
             paPreselectTargetFencer(paState.targetKey, { useProjectedPool: true });
+            paState.lastProjectedPoolSig = paGetProjectedPoolSignature(paState.targetKey);
             paSaveCurrentEventState();
+          } else {
+            paState.lastProjectedPoolSig = paGetProjectedPoolSignature(paState.targetKey);
           }
         } else {
           paState.inputMode = 'roster';
@@ -6732,11 +6807,13 @@
           paState.poolSheetUpdatedAt = 0;
           paState.manualTargetOverride = false;
           paState.liveScores = {};
+          paState.liveScoresUpdatedAt = 0;
           paState.selectedScoreFencerKey = null;
           paState.expandedH2hKeys.clear();
           paState.h2hLimits = {};
           paState.targetKey = paResolveDefaultTargetKey([]);
           paPreselectTargetFencer(paState.targetKey, { useProjectedPool: true });
+          paState.lastProjectedPoolSig = paGetProjectedPoolSignature(paState.targetKey);
         }
         paState.rosterSearch = '';
         if (paEl.rosterSearch) paEl.rosterSearch.value = '';
@@ -6765,11 +6842,15 @@
           }
           paState.selectedEventId = evId;
           paRestoreEventState(evId);
-        } else if (paState.selectedFtlStamp !== curFtlStamp) {
-          paState.selectedFtlStamp = curFtlStamp;
-          if (paState.inputMode === 'roster') {
+        } else {
+          const projSig = paGetProjectedPoolSignature(paState.targetKey);
+          if (!paHasUploadedPoolSheet() && (paState.selectedFtlStamp !== curFtlStamp || projSig !== paState.lastProjectedPoolSig)) {
+            paState.selectedFtlStamp = curFtlStamp;
+            paState.lastProjectedPoolSig = projSig;
             paPreselectTargetFencer(paState.targetKey, { useProjectedPool: true });
             paSaveCurrentEventState();
+          } else if (paState.selectedFtlStamp !== curFtlStamp) {
+            paState.selectedFtlStamp = curFtlStamp;
           }
         }
         if (paState.activeTab === 'analyzer') {
@@ -7062,8 +7143,10 @@
           e.stopPropagation();
           if (paState.liveScores) {
             delete paState.liveScores[paGetLiveScoreStorageKey(fencerKey)];
+            paState.liveScoresUpdatedAt = Date.now();
             paSaveCurrentEventState();
             renderPaOutput();
+            paPushLiveScoresToCloud();
           }
         });
         pill.appendChild(txt);
@@ -7247,6 +7330,9 @@
           }
         }
 
+        if (paEl.sortSeedInd) {
+          paEl.sortSeedInd.textContent = paState.sortBy === 'seed' ? (paState.sortDir === 'asc' ? '↑' : '↓') : '';
+        }
         if (paEl.sortNameInd) {
           paEl.sortNameInd.textContent = paState.sortBy === 'name' ? (paState.sortDir === 'asc' ? '↑' : '↓') : '';
         }
@@ -7264,13 +7350,20 @@
                          (paExtractFtIdFromHref(f.ftUrl) === targetProf.ftId);
           const h2h = isSelf ? null : paFindH2hBouts(paState.targetKey, f);
           const strVal = (typeof f.strength === 'number' && Number.isFinite(f.strength)) ? f.strength : null;
+          const seedVal = (typeof f.seed === 'number' && Number.isFinite(f.seed) && f.seed > 0) ? f.seed : null;
           const wlScore = !h2h || h2h.total === 0 ? -1 : (h2h.wins / h2h.total) + (h2h.wins - h2h.losses) * 0.001;
-          return { fencer: f, famTag, isSelf, h2h, strVal, wlScore };
+          return { fencer: f, famTag, isSelf, h2h, strVal, seedVal, wlScore };
         });
 
         rows.sort((a, b) => {
           const dir = paState.sortDir === 'desc' ? -1 : 1;
-          if (paState.sortBy === 'name') {
+          if (paState.sortBy === 'seed') {
+            if (a.seedVal === null && b.seedVal === null) return String(a.fencer.name || '').localeCompare(String(b.fencer.name || ''));
+            if (a.seedVal === null) return 1;
+            if (b.seedVal === null) return -1;
+            if (a.seedVal !== b.seedVal) return (a.seedVal - b.seedVal) * dir;
+            return String(a.fencer.name || '').localeCompare(String(b.fencer.name || ''));
+          } else if (paState.sortBy === 'name') {
             return String(a.fencer.name || '').localeCompare(String(b.fencer.name || ''), undefined, { sensitivity: 'base' }) * dir;
           } else if (paState.sortBy === 'wl') {
             if (a.isSelf !== b.isSelf) return a.isSelf ? -1 : 1;
@@ -7289,7 +7382,7 @@
         paEl.outputTbody.innerHTML = '';
         const frag = document.createDocumentFragment();
 
-        rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal }) => {
+        rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal, seedVal }) => {
           const isFamily = famTag !== null;
           const fKey = paGetFencerKey(f);
           const isSelectedForScore = !isSelf && paState.selectedScoreFencerKey === fKey;
@@ -7317,9 +7410,22 @@
             });
           }
 
+          // 0. Seed
+          const tdSeed = document.createElement('td');
+          tdSeed.className = 'py-2.5 pl-3 pr-1.5 text-center align-top tabular-nums';
+          if (seedVal !== null) {
+            const spSeed = document.createElement('span');
+            spSeed.className = 'text-xs font-mono font-semibold text-slate-500';
+            spSeed.textContent = String(seedVal);
+            tdSeed.appendChild(spSeed);
+          } else {
+            tdSeed.innerHTML = '<span class="text-xs text-slate-300">—</span>';
+          }
+          tr.appendChild(tdSeed);
+
           // 1. Fencer (Name, Club, Rating, Live Score Pill)
           const tdName = document.createElement('td');
-          tdName.className = 'py-2.5 pl-4 pr-2 align-top';
+          tdName.className = 'py-2.5 pl-2 pr-2 align-top';
           const nameRow = document.createElement('div');
           nameRow.className = 'flex items-center gap-1.5 flex-wrap';
           const nameSpan = document.createElement('span');
@@ -7418,9 +7524,16 @@
         // Update mobile column sort headers
         if (paEl.mobileSortStrBtn && paEl.mobileSortWlBtn) {
           const arrow = paState.sortDir === 'desc' ? '↓' : '↑';
+          const isSeed = paState.sortBy === 'seed';
           const isName = paState.sortBy === 'name';
           const isStr = paState.sortBy === 'str';
           const isWl = paState.sortBy === 'wl';
+          if (paEl.mobileSortSeedBtn) {
+            paEl.mobileSortSeedBtn.textContent = isSeed ? `Seed ${arrow}` : 'Seed';
+            paEl.mobileSortSeedBtn.className = isSeed
+              ? 'w-8 text-left font-semibold text-blue-700 cursor-pointer whitespace-nowrap shrink-0'
+              : 'w-8 text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap shrink-0';
+          }
           if (paEl.mobileSortNameBtn) {
             paEl.mobileSortNameBtn.textContent = isName ? `Fencer ${arrow}` : 'Fencer';
             paEl.mobileSortNameBtn.className = isName
@@ -7441,7 +7554,7 @@
         if (paEl.outputMobileList) {
           paEl.outputMobileList.innerHTML = '';
           const mFrag = document.createDocumentFragment();
-          rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal }) => {
+          rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal, seedVal }) => {
             const isFamily = famTag !== null;
             const fKey = paGetFencerKey(f);
             const isSelectedForScore = !isSelf && paState.selectedScoreFencerKey === fKey;
@@ -7465,9 +7578,19 @@
               });
             }
 
-            // Top row: Name + Rating + Score Pill + FT link | Str + W-L
+            // Top row: Seed + Name + Rating + Score Pill + FT link | Str + W-L
             const topRow = document.createElement('div');
             topRow.className = 'flex items-start justify-between gap-2';
+
+            const leftGroup = document.createElement('div');
+            leftGroup.className = 'flex items-start gap-2 min-w-0 flex-1';
+
+            const mSeed = document.createElement('span');
+            mSeed.className = seedVal !== null
+              ? 'w-8 shrink-0 text-left font-mono text-[11px] font-semibold text-slate-500 tabular-nums pt-0.5'
+              : 'w-8 shrink-0 text-left font-mono text-[11px] text-slate-300 tabular-nums pt-0.5';
+            mSeed.textContent = seedVal !== null ? `#${seedVal}` : '—';
+            leftGroup.appendChild(mSeed);
 
             const leftInfo = document.createElement('div');
             leftInfo.className = 'min-w-0 flex-1';
@@ -7543,7 +7666,8 @@
             }
             rightStats.appendChild(wlCell);
 
-            topRow.appendChild(leftInfo);
+            leftGroup.appendChild(leftInfo);
+            topRow.appendChild(leftGroup);
             topRow.appendChild(rightStats);
             card.appendChild(topRow);
 
@@ -7894,6 +8018,38 @@
         return matchedKeys.size;
       }
 
+      function paPushLiveScoresToCloud() {
+        const savedEntry = state.savedEvents.find((e) => e.id === state.activeSavedId);
+        if (!savedEntry) return;
+        if (buildCloudFtlRecord(savedEntry)) pushFtlStateToCloud(savedEntry, { silent: true });
+        else deleteFtlStateFromCloud(savedEntry.id);
+      }
+
+      function paApplyCloudLiveScores(eventId, cloudLiveScores, { renderActive = true } = {}) {
+        if (!eventId || !cloudLiveScores || typeof cloudLiveScores !== 'object' || !cloudLiveScores.scores || typeof cloudLiveScores.scores !== 'object') return false;
+        const store = paReadAllEventStates();
+        const existingPa = store[eventId] || {};
+        const localTs = existingPa.liveScoresUpdatedAt || 0;
+        const cloudTs = cloudLiveScores.updatedAt || 1;
+        if (cloudTs <= localTs) return false;
+
+        const nextScores = { ...cloudLiveScores.scores };
+        store[eventId] = {
+          ...existingPa,
+          liveScores: nextScores,
+          liveScoresUpdatedAt: cloudTs,
+          updatedAt: Date.now()
+        };
+        try { writeStorage(PA_EVENT_STATE_KEY, JSON.stringify(store)); } catch (e) {}
+
+        if (renderActive && state.activeSavedId === eventId) {
+          paState.liveScores = { ...nextScores };
+          paState.liveScoresUpdatedAt = cloudTs;
+          renderPaOutput();
+        }
+        return true;
+      }
+
       function paApplyCloudPoolSheet(eventId, cloudSheet, { renderActive = true } = {}) {
         if (!eventId || !cloudSheet || !Array.isArray(cloudSheet.ftlPools) || !cloudSheet.ftlPools.length) return false;
         const store = paReadAllEventStates();
@@ -8003,6 +8159,8 @@
           paEl.ftlFileChip.classList.remove('inline-flex');
         }
         paSetFtlFeedback('', '');
+        paPreselectTargetFencer(paState.targetKey, { useProjectedPool: true });
+        paState.lastProjectedPoolSig = paGetProjectedPoolSignature(paState.targetKey);
         paSaveCurrentEventState();
         const savedEntry = state.savedEvents.find((e) => e.id === state.activeSavedId);
         if (savedEntry) {
@@ -8154,8 +8312,9 @@
         paEl.targetNatalieBtn.addEventListener('click', () => {
           paState.targetKey = 'natalie';
           paState.manualTargetOverride = true;
-          if (paState.inputMode === 'roster') {
+          if (!paHasUploadedPoolSheet()) {
             paPreselectTargetFencer('natalie', { swapOther: true });
+            paState.lastProjectedPoolSig = paGetProjectedPoolSignature('natalie');
           }
           paSaveCurrentEventState();
           renderPaAll();
@@ -8165,12 +8324,23 @@
         paEl.targetRylieBtn.addEventListener('click', () => {
           paState.targetKey = 'rylie';
           paState.manualTargetOverride = true;
-          if (paState.inputMode === 'roster') {
+          if (!paHasUploadedPoolSheet()) {
             paPreselectTargetFencer('rylie', { swapOther: true });
+            paState.lastProjectedPoolSig = paGetProjectedPoolSignature('rylie');
           }
           paSaveCurrentEventState();
           renderPaAll();
         });
+      }
+      if (paEl.sortSeedBtn) {
+        paEl.sortSeedBtn.addEventListener('click', () => {
+          if (paState.sortBy === 'seed') paState.sortDir = paState.sortDir === 'asc' ? 'desc' : 'asc';
+          else { paState.sortBy = 'seed'; paState.sortDir = 'asc'; }
+          renderPaOutput();
+        });
+      }
+      if (paEl.mobileSortSeedBtn && paEl.sortSeedBtn) {
+        paEl.mobileSortSeedBtn.addEventListener('click', () => paEl.sortSeedBtn.click());
       }
       if (paEl.sortNameBtn) {
         paEl.sortNameBtn.addEventListener('click', () => {
@@ -8302,10 +8472,12 @@
             paState.liveScores = {};
           }
           paState.liveScores[paGetLiveScoreStorageKey(paState.selectedScoreFencerKey)] = `${lVal}–${rVal}`;
+          paState.liveScoresUpdatedAt = Date.now();
           leftEl.value = '';
           rightEl.value = '';
           paSaveCurrentEventState();
           renderPaOutput();
+          paPushLiveScoresToCloud();
         });
       }
 
@@ -8388,12 +8560,15 @@
         outputAvgStr: document.getElementById('de-output-avg-str'),
         targetNatalieBtn: document.getElementById('de-target-natalie-btn'),
         targetRylieBtn: document.getElementById('de-target-rylie-btn'),
+        sortSeedBtn: document.getElementById('de-sort-seed-btn'),
+        sortSeedInd: document.getElementById('de-sort-seed-ind'),
         sortNameBtn: document.getElementById('de-sort-name-btn'),
         sortNameInd: document.getElementById('de-sort-name-ind'),
         sortStrBtn: document.getElementById('de-sort-str-btn'),
         sortStrInd: document.getElementById('de-sort-str-ind'),
         sortWlBtn: document.getElementById('de-sort-wl-btn'),
         sortWlInd: document.getElementById('de-sort-wl-ind'),
+        mobileSortSeedBtn: document.getElementById('de-mobile-sort-seed-btn'),
         mobileSortNameBtn: document.getElementById('de-mobile-sort-name-btn'),
         mobileSortStrBtn: document.getElementById('de-mobile-sort-str-btn'),
         mobileSortWlBtn: document.getElementById('de-mobile-sort-wl-btn'),
@@ -9137,6 +9312,9 @@
           }
         }
 
+        if (deEl.sortSeedInd) {
+          deEl.sortSeedInd.textContent = deState.sortBy === 'seed' ? (deState.sortDir === 'asc' ? '↑' : '↓') : '';
+        }
         if (deEl.sortNameInd) {
           deEl.sortNameInd.textContent = deState.sortBy === 'name' ? (deState.sortDir === 'asc' ? '↑' : '↓') : '';
         }
@@ -9154,13 +9332,22 @@
                          (paExtractFtIdFromHref(f.ftUrl) === targetProf.ftId);
           const h2h = isSelf ? null : paFindH2hBouts(deState.targetKey, f);
           const strVal = (typeof f.strength === 'number' && Number.isFinite(f.strength)) ? f.strength : null;
+          const seedVal = (typeof f.deSeed === 'number' && Number.isFinite(f.deSeed) && f.deSeed > 0)
+            ? f.deSeed
+            : ((typeof f.seed === 'number' && Number.isFinite(f.seed) && f.seed > 0) ? f.seed : null);
           const wlScore = !h2h || h2h.total === 0 ? -1 : (h2h.wins / h2h.total) + (h2h.wins - h2h.losses) * 0.001;
-          return { fencer: f, famTag, isSelf, h2h, strVal, wlScore };
+          return { fencer: f, famTag, isSelf, h2h, strVal, seedVal, wlScore };
         });
 
         rows.sort((a, b) => {
           const dir = deState.sortDir === 'desc' ? -1 : 1;
-          if (deState.sortBy === 'name') {
+          if (deState.sortBy === 'seed') {
+            if (a.seedVal === null && b.seedVal === null) return String(a.fencer.name || '').localeCompare(String(b.fencer.name || ''));
+            if (a.seedVal === null) return 1;
+            if (b.seedVal === null) return -1;
+            if (a.seedVal !== b.seedVal) return (a.seedVal - b.seedVal) * dir;
+            return String(a.fencer.name || '').localeCompare(String(b.fencer.name || ''));
+          } else if (deState.sortBy === 'name') {
             return String(a.fencer.name || '').localeCompare(String(b.fencer.name || ''), undefined, { sensitivity: 'base' }) * dir;
           } else if (deState.sortBy === 'wl') {
             if (a.isSelf !== b.isSelf) return a.isSelf ? -1 : 1;
@@ -9179,7 +9366,7 @@
         deEl.outputTbody.innerHTML = '';
         const frag = document.createDocumentFragment();
 
-        rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal }) => {
+        rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal, seedVal }) => {
           const isFamily = famTag !== null;
           const isFixedOpp = Boolean(f.deIsFixed) && !isFamily;
           const tr = document.createElement('tr');
@@ -9189,8 +9376,20 @@
                 ? 'bg-amber-50/90 hover:bg-amber-100/70 transition-colors'
                 : 'bg-white hover:bg-slate-50/80 transition-colors');
 
+          const tdSeed = document.createElement('td');
+          tdSeed.className = 'py-2.5 pl-3 pr-1.5 text-center align-top tabular-nums';
+          if (seedVal !== null) {
+            const spSeed = document.createElement('span');
+            spSeed.className = 'text-xs font-mono font-semibold text-slate-500';
+            spSeed.textContent = String(seedVal);
+            tdSeed.appendChild(spSeed);
+          } else {
+            tdSeed.innerHTML = '<span class="text-xs text-slate-300">—</span>';
+          }
+          tr.appendChild(tdSeed);
+
           const tdName = document.createElement('td');
-          tdName.className = 'py-2.5 pl-4 pr-2 align-top';
+          tdName.className = 'py-2.5 pl-2 pr-2 align-top';
           const nameRow = document.createElement('div');
           nameRow.className = 'flex items-center gap-1.5 flex-wrap';
           const nameSpan = document.createElement('span');
@@ -9308,9 +9507,16 @@
 
         if (deEl.mobileSortStrBtn && deEl.mobileSortWlBtn) {
           const arrow = deState.sortDir === 'desc' ? '↓' : '↑';
+          const isSeed = deState.sortBy === 'seed';
           const isName = deState.sortBy === 'name';
           const isStr = deState.sortBy === 'str';
           const isWl = deState.sortBy === 'wl';
+          if (deEl.mobileSortSeedBtn) {
+            deEl.mobileSortSeedBtn.textContent = isSeed ? `Seed ${arrow}` : 'Seed';
+            deEl.mobileSortSeedBtn.className = isSeed
+              ? 'w-8 text-left font-semibold text-blue-700 cursor-pointer whitespace-nowrap shrink-0'
+              : 'w-8 text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap shrink-0';
+          }
           if (deEl.mobileSortNameBtn) {
             deEl.mobileSortNameBtn.textContent = isName ? `Fencer ${arrow}` : 'Fencer';
             deEl.mobileSortNameBtn.className = isName
@@ -9330,7 +9536,7 @@
         if (deEl.outputMobileList) {
           deEl.outputMobileList.innerHTML = '';
           const mFrag = document.createDocumentFragment();
-          rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal }) => {
+          rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal, seedVal }) => {
             const isFamily = famTag !== null;
             const isFixedOpp = Boolean(f.deIsFixed) && !isFamily;
             const card = document.createElement('div');
@@ -9342,6 +9548,16 @@
 
             const topRow = document.createElement('div');
             topRow.className = 'flex items-start justify-between gap-2';
+
+            const leftGroup = document.createElement('div');
+            leftGroup.className = 'flex items-start gap-2 min-w-0 flex-1';
+
+            const mSeed = document.createElement('span');
+            mSeed.className = seedVal !== null
+              ? 'w-8 shrink-0 text-left font-mono text-[11px] font-semibold text-slate-500 tabular-nums pt-0.5'
+              : 'w-8 shrink-0 text-left font-mono text-[11px] text-slate-300 tabular-nums pt-0.5';
+            mSeed.textContent = seedVal !== null ? `#${seedVal}` : '—';
+            leftGroup.appendChild(mSeed);
 
             const leftInfo = document.createElement('div');
             leftInfo.className = 'min-w-0 flex-1';
@@ -9407,7 +9623,8 @@
             }
             rightStats.appendChild(wlBox);
 
-            topRow.appendChild(leftInfo);
+            leftGroup.appendChild(leftInfo);
+            topRow.appendChild(leftGroup);
             topRow.appendChild(rightStats);
             card.appendChild(topRow);
 
@@ -9562,13 +9779,15 @@
           deState.sortDir = deState.sortDir === 'desc' ? 'asc' : 'desc';
         } else {
           deState.sortBy = col;
-          deState.sortDir = col === 'name' ? 'asc' : 'desc';
+          deState.sortDir = (col === 'name' || col === 'seed') ? 'asc' : 'desc';
         }
         renderDeOutput();
       };
+      if (deEl.sortSeedBtn) deEl.sortSeedBtn.addEventListener('click', () => handleDeSort('seed'));
       if (deEl.sortNameBtn) deEl.sortNameBtn.addEventListener('click', () => handleDeSort('name'));
       if (deEl.sortStrBtn) deEl.sortStrBtn.addEventListener('click', () => handleDeSort('str'));
       if (deEl.sortWlBtn) deEl.sortWlBtn.addEventListener('click', () => handleDeSort('wl'));
+      if (deEl.mobileSortSeedBtn) deEl.mobileSortSeedBtn.addEventListener('click', () => handleDeSort('seed'));
       if (deEl.mobileSortNameBtn) deEl.mobileSortNameBtn.addEventListener('click', () => handleDeSort('name'));
       if (deEl.mobileSortStrBtn) deEl.mobileSortStrBtn.addEventListener('click', () => handleDeSort('str'));
       if (deEl.mobileSortWlBtn) deEl.mobileSortWlBtn.addEventListener('click', () => handleDeSort('wl'));
