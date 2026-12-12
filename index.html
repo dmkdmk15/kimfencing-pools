@@ -6960,7 +6960,7 @@
               if (h2h && h2h.recent.length > 0) {
                 const bList = document.createElement('div');
                 bList.className = 'flex flex-col gap-1 pt-1';
-                h2h.recent.slice(0, 5).forEach((b) => {
+                h2h.recent.forEach((b) => {
                   const row = document.createElement('div');
                   row.className = 'flex items-start gap-1.5 text-[11px] leading-snug';
                   const badge = document.createElement('span');
@@ -8759,7 +8759,7 @@
               if (h2h && h2h.recent.length > 0) {
                 const mList = document.createElement('div');
                 mList.className = 'flex flex-col gap-1 pt-0.5';
-                h2h.recent.slice(0, 5).forEach((b) => {
+                h2h.recent.forEach((b) => {
                   const item = document.createElement('div');
                   item.className = 'flex items-center gap-1.5 text-[11px] leading-snug';
                   const badge = document.createElement('span');
