@@ -334,16 +334,21 @@
       </div>
     </section>
 
-    <!-- Mode Switcher: Projected Pools | Pool Analyzer -->
+    <!-- Mode Switcher: Projected Pools | Pool Analyzer | DE Analyzer -->
     <div id="pa-tabs-bar" class="flex items-center justify-between gap-2 flex-wrap">
-      <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex p-1 rounded-xl bg-blue-50 border border-blue-200/80" role="tablist" aria-label="Workspace View">
-        <button id="pa-tab-pools" type="button" role="tab" aria-selected="true" class="justify-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5">
-          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-          <span>Projected Pools</span>
+      <div class="w-full sm:w-auto grid grid-cols-3 sm:inline-flex p-1 rounded-xl bg-blue-50 border border-blue-200/80" role="tablist" aria-label="Workspace View">
+        <button id="pa-tab-pools" type="button" role="tab" aria-selected="true" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="layout-grid" class="hidden sm:inline-block w-3.5 h-3.5"></i>
+          <span class="sm:hidden">Pools</span>
+          <span class="hidden sm:inline">Projected Pools</span>
         </button>
-        <button id="pa-tab-analyzer" type="button" role="tab" aria-selected="false" class="justify-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer inline-flex items-center gap-1.5">
-          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+        <button id="pa-tab-analyzer" type="button" role="tab" aria-selected="false" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="bar-chart-3" class="hidden sm:inline-block w-3.5 h-3.5"></i>
           <span>Pool Analyzer</span>
+        </button>
+        <button id="pa-tab-de" type="button" role="tab" aria-selected="false" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="git-branch" class="hidden sm:inline-block w-3.5 h-3.5"></i>
+          <span>DE Analyzer</span>
         </button>
       </div>
     </div>
@@ -575,6 +580,173 @@
 
           <div id="pa-roster-list" class="max-h-60 overflow-y-auto rounded-xl border border-slate-200/80 divide-y divide-slate-100 bg-white"></div>
           <p id="pa-roster-empty" class="hidden text-xs text-slate-400 py-6 text-center">Load an event first to select fencers from its roster.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- DE Analyzer Section (Roster Picker + Tableau Upload + H2H & Str Table) -->
+    <section id="de-section" aria-label="DE Analyzer" class="hidden flex-1 flex flex-col gap-4">
+      <!-- DE Analyzer Top Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <i data-lucide="git-branch" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">DE Analyzer</h2>
+            <p id="de-prefetch-summary" class="text-[11px] text-slate-500 truncate">Loading Natalie &amp; Rylie bout history...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DE Analysis Output Card -->
+      <div id="de-output-card" class="hidden surface-card rounded-2xl overflow-hidden flex-col">
+        <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#0a1d36] bg-[#0f294a] flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <h3 id="de-output-title" class="text-xs sm:text-sm font-bold text-white truncate">DE Analysis</h3>
+            <span id="de-output-avg-str" class="hidden px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/15 text-blue-100 tabular-nums whitespace-nowrap shrink-0"></span>
+          </div>
+
+          <!-- Fixed H2H Reference Toggle: Natalie | Rylie -->
+          <div class="inline-flex p-0.5 rounded-lg bg-white/15 border border-white/15 shrink-0">
+            <button id="de-target-natalie-btn" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#0f294a] shadow-xs transition-all cursor-pointer">Natalie</button>
+            <button id="de-target-rylie-btn" type="button" class="px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium text-blue-100/85 hover:text-white transition-all cursor-pointer">Rylie</button>
+          </div>
+        </div>
+
+        <!-- Mobile Column Header / Sort Bar -->
+        <div class="sm:hidden px-3.5 py-2 border-b border-slate-100 bg-white flex items-center justify-between gap-2 text-[11px]">
+          <button id="de-mobile-sort-name-btn" type="button" class="text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap">Fencer</button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="de-mobile-sort-str-btn" type="button" class="w-11 text-right font-semibold text-blue-700 cursor-pointer whitespace-nowrap">Str ↓</button>
+            <button id="de-mobile-sort-wl-btn" type="button" class="w-12 text-right font-semibold text-slate-400 cursor-pointer whitespace-nowrap">W–L</button>
+          </div>
+        </div>
+
+        <!-- Mobile Stacked Cards -->
+        <div id="de-output-mobile-list" class="sm:hidden divide-y divide-slate-100"></div>
+
+        <!-- Desktop Table -->
+        <div class="hidden sm:block overflow-x-auto">
+          <table class="w-full border-collapse table-fixed">
+            <colgroup>
+              <col class="w-[210px]">
+              <col class="w-10">
+              <col class="w-16">
+              <col class="w-[72px]">
+              <col>
+            </colgroup>
+            <thead>
+              <tr class="border-b border-slate-100 bg-white">
+                <th class="py-2.5 pl-4 pr-2 text-left text-[11px] font-semibold text-slate-400">
+                  <button id="de-sort-name-btn" type="button" class="inline-flex items-center gap-0.5 hover:text-slate-700 cursor-pointer">
+                    <span>Fencer</span>
+                    <span id="de-sort-name-ind" class="text-[10px]"></span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-1.5 text-center text-[11px] font-semibold text-slate-400">FT</th>
+                <th class="py-2.5 px-2 text-center text-[11px] font-semibold text-slate-400">
+                  <button id="de-sort-str-btn" type="button" class="inline-flex items-center justify-center gap-0.5 hover:text-slate-700 cursor-pointer">
+                    <span>Str</span>
+                    <span id="de-sort-str-ind" class="text-[10px]">↓</span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-2 text-center text-[11px] font-semibold text-slate-400">
+                  <button id="de-sort-wl-btn" type="button" class="inline-flex items-center justify-center gap-0.5 hover:text-slate-700 cursor-pointer">
+                    <span>W–L</span>
+                    <span id="de-sort-wl-ind" class="text-[10px]"></span>
+                  </button>
+                </th>
+                <th class="py-2.5 pl-2 pr-4 text-left text-[11px] font-semibold text-slate-400">Last 10 H2H Bouts</th>
+              </tr>
+            </thead>
+            <tbody id="de-output-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Empty DE Analyzer Output Prompt -->
+      <div id="de-output-empty" class="surface-card rounded-2xl p-8 flex flex-col items-center justify-center text-center gap-2">
+        <div class="w-10 h-10 rounded-2xl surface-well flex items-center justify-center text-slate-400">
+          <i data-lucide="git-branch" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-sm font-semibold text-slate-900">Select fencers or upload a Tableau</h3>
+        <p class="text-xs text-slate-500 max-w-md">Check fencers from the event roster or upload an FTL Tableau (.html, .mhtml, or .pdf) below to analyze potential direct elimination opponents over the next 3 rounds.</p>
+      </div>
+
+      <!-- Input Card: DE Setup (Roster | Tableau) -->
+      <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-semibold text-slate-800">DE Setup</h3>
+            <button id="de-toggle-picker-btn" type="button" class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 surface-well hover:bg-slate-200/80 transition-colors cursor-pointer">
+              <span>Hide</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex p-0.5 rounded-xl surface-well border border-slate-200/70">
+              <button id="de-mode-roster-btn" type="button" class="justify-center px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
+                <span class="hidden sm:inline">Select from Roster</span>
+                <span class="sm:hidden">Roster</span>
+              </button>
+              <button id="de-mode-tableau-btn" type="button" class="justify-center px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0"></i>
+                <span class="hidden sm:inline">Upload Tableau</span>
+                <span class="sm:hidden">Tableau</span>
+              </button>
+            </div>
+            <button id="de-toggle-picker-desktop-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 surface-well hover:bg-slate-200/80 transition-colors cursor-pointer">
+              <span>Hide</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- FTL Tableau Upload Body -->
+        <div id="de-tableau-picker-body" class="hidden flex-col gap-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input id="de-tableau-file-input" type="file" class="hidden" />
+            <button id="de-tableau-upload-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-xs">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Choose Tableau (.html, .mhtml, .pdf)</span>
+            </button>
+            <div id="de-tableau-file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium max-w-full">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
+              <span id="de-tableau-file-name" class="truncate max-w-[260px]"></span>
+              <button id="de-tableau-clear-btn" type="button" class="text-slate-400 hover:text-slate-700 ml-1 cursor-pointer" aria-label="Clear Tableau file">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <div id="de-tableau-feedback" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed"></div>
+          <div id="de-tableau-path-pills" class="hidden flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <!-- Roster Picker Body -->
+        <div id="de-roster-picker-body" class="flex flex-col gap-2.5 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="de-selected-count" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 tabular-nums">0 selected</span>
+              <button id="de-clear-selection-btn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer">Clear</button>
+            </div>
+            <button id="de-toggle-search-btn" type="button" title="Search event roster" aria-label="Search event roster" aria-expanded="false" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer shrink-0">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="de-roster-search-wrap" class="hidden relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="de-roster-search"
+              type="text"
+              placeholder="Search event roster by name or club..."
+              class="w-full pl-8 pr-8 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+            />
+            <button id="de-clear-search-btn" type="button" title="Clear search" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="de-roster-list" class="max-h-60 overflow-y-auto rounded-xl border border-slate-200/80 divide-y divide-slate-100 bg-white"></div>
         </div>
       </div>
 
@@ -2978,6 +3150,7 @@
         renderFamilyJumpAndScratchBars();
         renderPoolsGrid();
         if (typeof paSyncWithActiveEvent === 'function') paSyncWithActiveEvent();
+        if (typeof deSyncWithActiveEvent === 'function') deSyncWithActiveEvent();
       }
 
       function isNationallyRanked(f) {
@@ -5186,8 +5359,31 @@
           }
         } catch (e) {}
 
+        let deTableau = null;
+        try {
+          if (typeof deState !== 'undefined' && state.activeSavedId === entry.id && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length > 0) {
+            deTableau = {
+              tableauFileName: deState.tableauFileName || 'Uploaded Tableau',
+              tableauData: deState.tableauData,
+              activePathKey: deState.activePathKey || deState.tableauData.paths[0].key,
+              updatedAt: deState.tableauUpdatedAt || Date.now()
+            };
+          } else if (typeof deReadAllEventStates === 'function') {
+            const deStore = deReadAllEventStates();
+            const savedDe = deStore[entry.id];
+            if (savedDe && savedDe.tableauData && Array.isArray(savedDe.tableauData.paths) && savedDe.tableauData.paths.length > 0) {
+              deTableau = {
+                tableauFileName: savedDe.tableauFileName || 'Uploaded Tableau',
+                tableauData: savedDe.tableauData,
+                activePathKey: savedDe.activePathKey || savedDe.tableauData.paths[0].key,
+                updatedAt: savedDe.tableauUpdatedAt || savedDe.updatedAt || Date.now()
+              };
+            }
+          }
+        } catch (e) {}
+
         const hasFtlSeed = Boolean(entry.ftlMerged && Array.isArray(entry.rawFencers) && entry.rawFencers.length > 0);
-        if (!hasFtlSeed && !paPoolSheet) return null;
+        if (!hasFtlSeed && !paPoolSheet && !deTableau) return null;
 
         return {
           eventId: entry.id,
@@ -5197,6 +5393,7 @@
           updatedAt: Math.max(
             (entry.ftlMeta && entry.ftlMeta.appliedAt) ? entry.ftlMeta.appliedAt : 0,
             (paPoolSheet && paPoolSheet.updatedAt) ? paPoolSheet.updatedAt : 0,
+            (deTableau && deTableau.updatedAt) ? deTableau.updatedAt : 0,
             Date.now()
           ),
           ftlMerged: hasFtlSeed,
@@ -5204,7 +5401,8 @@
           fencerCount: hasFtlSeed ? entry.rawFencers.length : (entry.fencerCount || 0),
           avgStrength: hasFtlSeed ? (entry.avgStrength || null) : null,
           rawFencers: hasFtlSeed ? entry.rawFencers : [],
-          paPoolSheet
+          paPoolSheet,
+          deTableau
         };
       }
 
@@ -5267,7 +5465,8 @@
           if (!rec) return;
           const hasCloudFtl = Boolean(rec.ftlMerged && Array.isArray(rec.rawFencers) && rec.rawFencers.length > 0);
           const hasCloudPoolSheet = Boolean(rec.paPoolSheet && Array.isArray(rec.paPoolSheet.ftlPools) && rec.paPoolSheet.ftlPools.length > 0);
-          if (!hasCloudFtl && !hasCloudPoolSheet) return;
+          const hasCloudDeTableau = Boolean(rec.deTableau && rec.deTableau.tableauData && Array.isArray(rec.deTableau.tableauData.paths) && rec.deTableau.tableauData.paths.length > 0);
+          if (!hasCloudFtl && !hasCloudPoolSheet && !hasCloudDeTableau) return;
 
           const normRecUrl = rec.url ? normalizeEventUrlKey(rec.url) : '';
           const idx = state.savedEvents.findIndex((e) =>
@@ -5314,6 +5513,13 @@
           // B. Day-of uploaded Pool Analyzer Pool Sheet sync
           if (hasCloudPoolSheet && typeof paApplyCloudPoolSheet === 'function') {
             if (paApplyCloudPoolSheet(existing.id, rec.paPoolSheet, { renderActive })) {
+              appliedCount++;
+            }
+          }
+
+          // C. Day-of uploaded DE Analyzer Tableau sync
+          if (hasCloudDeTableau && typeof deApplyCloudTableau === 'function') {
+            if (deApplyCloudTableau(existing.id, rec.deTableau, { renderActive })) {
               appliedCount++;
             }
           }
@@ -5645,8 +5851,10 @@
       const paEl = {
         tabPools: document.getElementById('pa-tab-pools'),
         tabAnalyzer: document.getElementById('pa-tab-analyzer'),
+        tabDe: document.getElementById('pa-tab-de'),
         poolsSection: document.getElementById('pools-section'),
         paSection: document.getElementById('pa-section'),
+        deSection: document.getElementById('de-section'),
         prefetchSummary: document.getElementById('pa-prefetch-summary'),
         modeRosterBtn: document.getElementById('pa-mode-roster-btn'),
         modeFtlBtn: document.getElementById('pa-mode-ftl-btn'),
@@ -5690,30 +5898,41 @@
       };
 
       function setPaActiveTab(tab) {
-        paState.activeTab = tab === 'analyzer' ? 'analyzer' : 'pools';
+        paState.activeTab = (tab === 'analyzer' || tab === 'de') ? tab : 'pools';
+        const isPools = paState.activeTab === 'pools';
         const isAnalyzer = paState.activeTab === 'analyzer';
+        const isDe = paState.activeTab === 'de';
+        const activeCls = 'justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap';
+        const inactiveCls = 'justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap';
+
         if (paEl.poolsSection) {
-          paEl.poolsSection.classList.toggle('hidden', isAnalyzer);
-          paEl.poolsSection.classList.toggle('flex', !isAnalyzer);
+          paEl.poolsSection.classList.toggle('hidden', !isPools);
+          paEl.poolsSection.classList.toggle('flex', isPools);
         }
         if (paEl.paSection) {
           paEl.paSection.classList.toggle('hidden', !isAnalyzer);
           paEl.paSection.classList.toggle('flex', isAnalyzer);
         }
+        if (paEl.deSection) {
+          paEl.deSection.classList.toggle('hidden', !isDe);
+          paEl.deSection.classList.toggle('flex', isDe);
+        }
         if (paEl.tabPools) {
-          paEl.tabPools.setAttribute('aria-selected', String(!isAnalyzer));
-          paEl.tabPools.className = !isAnalyzer
-            ? 'justify-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5'
-            : 'justify-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer inline-flex items-center gap-1.5';
+          paEl.tabPools.setAttribute('aria-selected', String(isPools));
+          paEl.tabPools.className = isPools ? activeCls : inactiveCls;
         }
         if (paEl.tabAnalyzer) {
           paEl.tabAnalyzer.setAttribute('aria-selected', String(isAnalyzer));
-          paEl.tabAnalyzer.className = isAnalyzer
-            ? 'justify-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5'
-            : 'justify-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer inline-flex items-center gap-1.5';
+          paEl.tabAnalyzer.className = isAnalyzer ? activeCls : inactiveCls;
+        }
+        if (paEl.tabDe) {
+          paEl.tabDe.setAttribute('aria-selected', String(isDe));
+          paEl.tabDe.className = isDe ? activeCls : inactiveCls;
         }
         if (isAnalyzer) {
           renderPaAll();
+        } else if (isDe && typeof renderDeAll === 'function') {
+          renderDeAll();
         }
       }
 
@@ -5945,17 +6164,17 @@
         const nat = paState.historyByKey.natalie;
         const ryl = paState.historyByKey.rylie;
 
-        if (paEl.prefetchSummary) {
-          if (paState.h2hLoading) {
-            paEl.prefetchSummary.textContent = 'Pre-fetching Natalie Kim & Rylie Kim bout history from FencingTracker...';
-          } else if (nat.loaded || ryl.loaded) {
-            const natTxt = nat.loaded ? `Natalie Kim: ${nat.bouts.length} bouts` : 'Natalie Kim: unavailable';
-            const rylTxt = ryl.loaded ? `Rylie Kim: ${ryl.bouts.length} bouts` : 'Rylie Kim: unavailable';
-            paEl.prefetchSummary.textContent = `${natTxt} · ${rylTxt}`;
-          } else {
-            paEl.prefetchSummary.textContent = 'FencingTracker bout history unavailable (refreshes weekly).';
-          }
+        let statusMsg = 'FencingTracker bout history unavailable (refreshes weekly).';
+        if (paState.h2hLoading) {
+          statusMsg = 'Pre-fetching Natalie Kim & Rylie Kim bout history from FencingTracker...';
+        } else if (nat.loaded || ryl.loaded) {
+          const natTxt = nat.loaded ? `Natalie Kim: ${nat.bouts.length} bouts` : 'Natalie Kim: unavailable';
+          const rylTxt = ryl.loaded ? `Rylie Kim: ${ryl.bouts.length} bouts` : 'Rylie Kim: unavailable';
+          statusMsg = `${natTxt} · ${rylTxt}`;
         }
+        if (paEl.prefetchSummary) paEl.prefetchSummary.textContent = statusMsg;
+        const deSum = document.getElementById('de-prefetch-summary');
+        if (deSum) deSum.textContent = statusMsg;
       }
 
       const PA_H2H_CACHE_KEY = 'fpp_pa_h2h_cache_v3';
@@ -5993,6 +6212,7 @@
         if (loadPaH2hFromCache()) {
           renderPaH2hStatus();
           if (paState.activeTab === 'analyzer') renderPaOutput();
+        if (paState.activeTab === 'de' && typeof renderDeOutput === 'function') renderDeOutput();
           return;
         }
         paState.h2hLoading = true;
@@ -7221,7 +7441,7 @@
         paSaveCurrentEventState();
         const savedEntry = state.savedEvents.find((e) => e.id === state.activeSavedId);
         if (savedEntry) {
-          if (savedEntry.ftlMerged) pushFtlStateToCloud(savedEntry, { silent: true });
+          if (buildCloudFtlRecord(savedEntry)) pushFtlStateToCloud(savedEntry, { silent: true });
           else deleteFtlStateFromCloud(savedEntry.id);
         }
         renderPaAll();
@@ -7453,6 +7673,1247 @@
 
       if (paEl.tabPools) paEl.tabPools.addEventListener('click', () => setPaActiveTab('pools'));
       if (paEl.tabAnalyzer) paEl.tabAnalyzer.addEventListener('click', () => setPaActiveTab('analyzer'));
+      if (paEl.tabDe) paEl.tabDe.addEventListener('click', () => setPaActiveTab('de'));
+
+      // =====================================================================
+      // DE ANALYZER (Tab 3: Roster Picker + FTL Tableau Upload + H2H & Str)
+      // =====================================================================
+      const DE_EVENT_STATE_KEY = 'fpp_de_event_state_v1';
+
+      const deState = {
+        inputMode: 'roster', // 'roster' | 'tableau'
+        pickerCollapsed: false,
+        rosterSearch: '',
+        selectedKeys: new Set(),
+        selectedEventId: null,
+        tableauFileName: '',
+        tableauData: null, // { bracketSize, startRoundLabel, paths: [{ key, label, famTag, hasFirstRoundBye, targetSeed, fencers: [...] }] }
+        activePathKey: '',
+        tableauUpdatedAt: 0,
+        targetKey: 'natalie',
+        manualTargetOverride: false,
+        sortBy: 'str', // 'name' | 'str' | 'wl'
+        sortDir: 'desc'
+      };
+
+      const deEl = {
+        prefetchSummary: document.getElementById('de-prefetch-summary'),
+        modeRosterBtn: document.getElementById('de-mode-roster-btn'),
+        modeTableauBtn: document.getElementById('de-mode-tableau-btn'),
+        togglePickerBtn: document.getElementById('de-toggle-picker-btn'),
+        togglePickerDesktopBtn: document.getElementById('de-toggle-picker-desktop-btn'),
+        tableauPickerBody: document.getElementById('de-tableau-picker-body'),
+        tableauFileInput: document.getElementById('de-tableau-file-input'),
+        tableauUploadBtn: document.getElementById('de-tableau-upload-btn'),
+        tableauFileChip: document.getElementById('de-tableau-file-chip'),
+        tableauFileName: document.getElementById('de-tableau-file-name'),
+        tableauClearBtn: document.getElementById('de-tableau-clear-btn'),
+        tableauFeedback: document.getElementById('de-tableau-feedback'),
+        tableauPathPills: document.getElementById('de-tableau-path-pills'),
+        rosterPickerBody: document.getElementById('de-roster-picker-body'),
+        selectedCount: document.getElementById('de-selected-count'),
+        clearSelectionBtn: document.getElementById('de-clear-selection-btn'),
+        toggleSearchBtn: document.getElementById('de-toggle-search-btn'),
+        rosterSearchWrap: document.getElementById('de-roster-search-wrap'),
+        rosterSearch: document.getElementById('de-roster-search'),
+        clearSearchBtn: document.getElementById('de-clear-search-btn'),
+        rosterList: document.getElementById('de-roster-list'),
+        outputCard: document.getElementById('de-output-card'),
+        outputEmpty: document.getElementById('de-output-empty'),
+        outputTitle: document.getElementById('de-output-title'),
+        outputAvgStr: document.getElementById('de-output-avg-str'),
+        targetNatalieBtn: document.getElementById('de-target-natalie-btn'),
+        targetRylieBtn: document.getElementById('de-target-rylie-btn'),
+        sortNameBtn: document.getElementById('de-sort-name-btn'),
+        sortNameInd: document.getElementById('de-sort-name-ind'),
+        sortStrBtn: document.getElementById('de-sort-str-btn'),
+        sortStrInd: document.getElementById('de-sort-str-ind'),
+        sortWlBtn: document.getElementById('de-sort-wl-btn'),
+        sortWlInd: document.getElementById('de-sort-wl-ind'),
+        mobileSortNameBtn: document.getElementById('de-mobile-sort-name-btn'),
+        mobileSortStrBtn: document.getElementById('de-mobile-sort-str-btn'),
+        mobileSortWlBtn: document.getElementById('de-mobile-sort-wl-btn'),
+        outputMobileList: document.getElementById('de-output-mobile-list'),
+        outputTbody: document.getElementById('de-output-tbody')
+      };
+
+      function deReadAllEventStates() {
+        try {
+          const raw = readStorage(DE_EVENT_STATE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function deSaveCurrentEventState() {
+        const evId = state.activeSavedId || deState.selectedEventId;
+        if (!evId) return;
+        const all = deReadAllEventStates();
+        all[evId] = {
+          selectedKeys: Array.from(deState.selectedKeys),
+          inputMode: deState.inputMode,
+          pickerCollapsed: deState.pickerCollapsed,
+          tableauFileName: deState.tableauFileName,
+          tableauData: deState.tableauData,
+          activePathKey: deState.activePathKey,
+          tableauUpdatedAt: deState.tableauUpdatedAt || 0,
+          updatedAt: Date.now()
+        };
+        const keys = Object.keys(all);
+        if (keys.length > 20) {
+          keys.sort((a, b) => (all[b].updatedAt || 0) - (all[a].updatedAt || 0));
+          keys.slice(20).forEach((k) => delete all[k]);
+        }
+        writeStorage(DE_EVENT_STATE_KEY, JSON.stringify(all));
+      }
+
+      function deRestoreEventState(evId) {
+        deState.selectedEventId = evId || null;
+        deState.selectedKeys = new Set();
+        deState.tableauFileName = '';
+        deState.tableauData = null;
+        deState.activePathKey = '';
+        deState.tableauUpdatedAt = 0;
+        deState.inputMode = 'roster';
+        deState.pickerCollapsed = false;
+        deState.manualTargetOverride = false;
+
+        if (!evId) return;
+        const all = deReadAllEventStates();
+        const saved = all[evId];
+        if (!saved || typeof saved !== 'object') return;
+
+        if (Array.isArray(saved.selectedKeys)) {
+          const validKeys = new Set((state.fencers || []).map(paGetFencerKey));
+          saved.selectedKeys.forEach((k) => {
+            if (!validKeys.size || validKeys.has(k)) deState.selectedKeys.add(k);
+          });
+        }
+        if (saved.tableauData && Array.isArray(saved.tableauData.paths) && saved.tableauData.paths.length > 0) {
+          deState.tableauFileName = saved.tableauFileName || 'Uploaded Tableau';
+          deState.tableauData = saved.tableauData;
+          deState.activePathKey = saved.activePathKey || saved.tableauData.paths[0].key;
+          deState.tableauUpdatedAt = saved.tableauUpdatedAt || saved.updatedAt || 0;
+        }
+        if (saved.inputMode === 'tableau' && deState.tableauData) {
+          deState.inputMode = 'tableau';
+        }
+        deState.pickerCollapsed = Boolean(saved.pickerCollapsed);
+      }
+
+      function deSyncWithActiveEvent() {
+        const evId = state.activeSavedId || (state.eventMeta && state.eventMeta.name) || 'active';
+        if (deState.selectedEventId !== evId) {
+          deRestoreEventState(evId);
+        } else if (deState.tableauData && Array.isArray(deState.tableauData.paths) && state.fencers && state.fencers.length) {
+          deState.tableauData.paths = deState.tableauData.paths.map((p) => ({
+            ...p,
+            fencers: paEnrichPoolFencersWithRoster(p.fencers, state.fencers)
+          }));
+        }
+        if (paState.activeTab === 'de') {
+          renderDeAll();
+        }
+      }
+
+      function deRoundShortLabel(bracketSize, roundOffset) {
+        const rem = Math.round(bracketSize / Math.pow(2, roundOffset));
+        if (rem <= 2) return 'Finals';
+        if (rem === 4) return 'SF';
+        return `T${rem}`;
+      }
+
+      function deComputePathForSlot(slots, targetIdx) {
+        const n = slots.length;
+        if (!n || targetIdx < 0 || targetIdx >= n) return null;
+        const pairIdx = targetIdx ^ 1;
+        const hasFirstRoundBye = Boolean(slots[pairIdx] && slots[pairIdx].isBye);
+        const blockSize = Math.min(hasFirstRoundBye ? 16 : 8, n);
+        const start = Math.floor(targetIdx / blockSize) * blockSize;
+        const end = Math.min(n, start + blockSize);
+        const opponents = [];
+
+        for (let j = start; j < end; j++) {
+          if (j === targetIdx) continue;
+          const s = slots[j];
+          if (!s || s.isBye || !s.name) continue;
+          const xor = targetIdx ^ j;
+          let roundOffset = 0;
+          if (xor < 2) roundOffset = 0;
+          else if (xor < 4) roundOffset = 1;
+          else if (xor < 8) roundOffset = 2;
+          else roundOffset = 3;
+
+          const deRoundLabel = deRoundShortLabel(n, roundOffset);
+          opponents.push({
+            name: s.name,
+            club: s.club || '',
+            deSeed: s.seed || null,
+            deRoundOffset: roundOffset,
+            deRoundLabel,
+            deIsFixed: false
+          });
+        }
+
+        // Only highlight an opponent if Natalie/Rylie is guaranteed to fence them next
+        // (strictly the very next actual bout, with no prior bout result needed for either fencer)
+        const nextBoutRoundOffset = hasFirstRoundBye ? 1 : 0;
+        const nextBoutOpponents = opponents.filter((o) => o.deRoundOffset === nextBoutRoundOffset);
+        if (nextBoutOpponents.length === 1) {
+          nextBoutOpponents[0].deIsFixed = true;
+        }
+
+        opponents.sort((a, b) => {
+          if (a.deRoundOffset !== b.deRoundOffset) return a.deRoundOffset - b.deRoundOffset;
+          return (a.deSeed || 9999) - (b.deSeed || 9999);
+        });
+
+        return {
+          hasFirstRoundBye,
+          targetSeed: slots[targetIdx].seed || null,
+          opponents
+        };
+      }
+
+      function deParseFtlTableauHtml(rawText, fileName) {
+        const htmlText = extractHtmlFromMhtml(rawText || '');
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        if (!doc) return { error: 'Could not parse Tableau HTML.' };
+
+        let table = doc.querySelector('table.elimTableau');
+        if (!table) {
+          const allTables = Array.from(doc.querySelectorAll('table'));
+          table = allTables.find((t) =>
+            t.querySelector('span.tseed, span.tcln') ||
+            /table\s+of\s+\d+|semi-?finals/i.test(t.textContent || '')
+          ) || null;
+        }
+        if (!table) {
+          return { error: 'No FencingTimeLive Tableau bracket table found in this file.' };
+        }
+
+        const headers = Array.from(table.querySelectorAll('th'))
+          .map((th) => th.textContent.replace(/\s+/g, ' ').trim())
+          .filter(Boolean);
+        const startRoundLabel = headers[0] || '';
+
+        const slots = [];
+        const rows = Array.from(table.querySelectorAll('tr'));
+        rows.forEach((tr) => {
+          const firstTd = tr.querySelector('td');
+          if (!firstTd) return;
+          const seedEl = firstTd.querySelector('.tseed');
+          const lnEl = firstTd.querySelector('.tcln');
+          const fnEl = firstTd.querySelector('.tcfn');
+          const affEl = firstTd.querySelector('.tcaff');
+
+          if (seedEl || lnEl) {
+            const seedTxt = seedEl ? seedEl.textContent : '';
+            const seedMatch = seedTxt.match(/\d+/);
+            const seed = seedMatch ? parseInt(seedMatch[0], 10) : null;
+            const ln = lnEl ? lnEl.textContent.replace(/ /g, ' ').replace(/\s+/g, ' ').trim() : '';
+            const fn = fnEl ? fnEl.textContent.replace(/ /g, ' ').replace(/\s+/g, ' ').trim() : '';
+            const isBye = !ln || /^-?\s*bye\s*-?$/i.test(ln);
+            const rawName = isBye ? '' : (fn ? `${ln}, ${fn}` : ln);
+            const name = isBye ? '' : normalizeFtlName(rawName);
+            const club = affEl ? paExtractClubFromAffil(affEl.textContent || '') : '';
+            slots.push({ seed, name, club, isBye });
+          } else {
+            const raw = firstTd.textContent.replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+            const m = raw.match(/^\((\d+)\)\s*(.+)$/);
+            if (m) {
+              const seed = parseInt(m[1], 10);
+              const body = m[2].trim();
+              const isBye = /^-?\s*bye\s*-?$/i.test(body);
+              const name = isBye ? '' : normalizeFtlName(body);
+              slots.push({ seed, name, club: '', isBye });
+            }
+          }
+        });
+
+        if (slots.length < 2) {
+          return { error: 'Could not extract bracket slots from this Tableau file.' };
+        }
+
+        let bracketSize = 2;
+        while (bracketSize < slots.length) bracketSize *= 2;
+        while (slots.length < bracketSize) {
+          slots.push({ seed: null, name: '', club: '', isBye: true });
+        }
+
+        return {
+          bracketSize,
+          startRoundLabel: startRoundLabel || (bracketSize === 4 ? 'Semi-Finals' : (bracketSize === 2 ? 'Finals' : `Table of ${bracketSize}`)),
+          slots,
+          fileName: fileName || 'Tableau'
+        };
+      }
+
+      async function deParseFtlTableauPdf(file) {
+        await ensurePdfJsLoaded();
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+        const lines = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const byY = new Map();
+          for (const item of content.items) {
+            const str = String(item.str || '').trim();
+            if (!str) continue;
+            const y = Math.round(item.transform[5] / 3) * 3;
+            const x = item.transform[4];
+            if (!byY.has(y)) byY.set(y, []);
+            byY.get(y).push({ x, str });
+          }
+          const ys = Array.from(byY.keys()).sort((a, b) => b - a);
+          for (const y of ys) {
+            const rowItems = byY.get(y).sort((a, b) => a.x - b.x);
+            const minX = rowItems[0].x;
+            const leftStr = rowItems.filter((it) => it.x - minX < 210).map((it) => it.str).join(' ').trim();
+            if (leftStr) lines.push(leftStr);
+          }
+        }
+
+        const slots = [];
+        for (const line of lines) {
+          const m = line.match(/^\((\d+)\)\s*(.+)$/);
+          if (!m) continue;
+          const seed = parseInt(m[1], 10);
+          const body = m[2].trim();
+          const isBye = /^-?\s*bye\s*-?$/i.test(body);
+          const name = isBye ? '' : normalizeFtlName(body.replace(/\s+\/.*$/, '').trim());
+          slots.push({ seed, name, club: '', isBye });
+        }
+
+        if (slots.length < 2) {
+          return { error: 'Could not extract bracket slots from this PDF Tableau.' };
+        }
+        let bracketSize = 2;
+        while (bracketSize < slots.length) bracketSize *= 2;
+        while (slots.length < bracketSize) {
+          slots.push({ seed: null, name: '', club: '', isBye: true });
+        }
+        return {
+          bracketSize,
+          startRoundLabel: bracketSize === 4 ? 'Semi-Finals' : (bracketSize === 2 ? 'Finals' : `Table of ${bracketSize}`),
+          slots,
+          fileName: file.name || 'Tableau.pdf'
+        };
+      }
+
+      function deBuildPathsFromParsedTableau(parsed) {
+        const slots = parsed.slots || [];
+        const roster = state.fencers || [];
+        const paths = [];
+        const foundIndices = { N: -1, R: -1 };
+
+        slots.forEach((s, idx) => {
+          if (s.isBye || !s.name) return;
+          const tag = getFamilyMemberTag({ name: s.name, club: s.club });
+          if (tag === 'N' && foundIndices.N === -1) foundIndices.N = idx;
+          if (tag === 'R' && foundIndices.R === -1) foundIndices.R = idx;
+        });
+
+        const buildOne = (tag, key, displayName, slotIdx) => {
+          const res = deComputePathForSlot(slots, slotIdx);
+          if (!res) return null;
+          const enriched = paEnrichPoolFencersWithRoster(res.opponents, roster).map((ef, i) => ({
+            ...ef,
+            deRoundLabel: res.opponents[i] ? res.opponents[i].deRoundLabel : (ef.deRoundLabel || ''),
+            deRoundOffset: res.opponents[i] ? res.opponents[i].deRoundOffset : 0,
+            deSeed: res.opponents[i] ? res.opponents[i].deSeed : null,
+            deIsFixed: Boolean(res.opponents[i] && res.opponents[i].deIsFixed)
+          }));
+          return {
+            key,
+            label: `${displayName}'s Path`,
+            famTag: tag,
+            hasFirstRoundBye: res.hasFirstRoundBye,
+            targetSeed: res.targetSeed,
+            fencers: enriched
+          };
+        };
+
+        if (foundIndices.N !== -1) {
+          const p = buildOne('N', 'natalie', 'Natalie', foundIndices.N);
+          if (p) paths.push(p);
+        }
+        if (foundIndices.R !== -1) {
+          const p = buildOne('R', 'rylie', 'Rylie', foundIndices.R);
+          if (p) paths.push(p);
+        }
+
+        if (paths.length === 2) {
+          const seen = new Map();
+          paths.forEach((p) => {
+            p.fencers.forEach((f) => {
+              const k = paGetFencerKey(f);
+              if (!seen.has(k)) {
+                seen.set(k, { ...f });
+              } else if (f.deIsFixed) {
+                seen.get(k).deIsFixed = true;
+              }
+            });
+          });
+          paths.push({
+            key: 'both',
+            label: 'Both Paths',
+            famTag: 'NR',
+            hasFirstRoundBye: paths.some((p) => p.hasFirstRoundBye),
+            targetSeed: null,
+            fencers: Array.from(seen.values())
+          });
+        }
+
+        return {
+          bracketSize: parsed.bracketSize,
+          startRoundLabel: parsed.startRoundLabel,
+          paths
+        };
+      }
+
+      function deSyncPathToRosterSelection(pathFencers) {
+        const roster = state.fencers || [];
+        deState.selectedKeys.clear();
+        if (!Array.isArray(pathFencers) || !pathFencers.length || !roster.length) return;
+        const rosterByKey = new Map();
+        roster.forEach((f) => rosterByKey.set(paGetFencerKey(f), f));
+
+        pathFencers.forEach((pf) => {
+          const directKey = paGetFencerKey(pf);
+          if (rosterByKey.has(directKey)) {
+            deState.selectedKeys.add(directKey);
+            return;
+          }
+          const pfParts = parsePersonNameParts(pf.name || '');
+          const pfClub = parseClubInfo(pf.club || '');
+          let bestKey = null;
+          let bestScore = 0;
+          roster.forEach((rf) => {
+            const rfParts = parsePersonNameParts(rf.name || '');
+            const nm = scoreNamePair(pfParts, rfParts);
+            const baseScore = typeof nm === 'number' ? nm : (nm && nm.score ? nm.score : 0);
+            if (baseScore < 0.72) return;
+            const rfClub = parseClubInfo(rf.club || '');
+            const cl = (pfClub.isKnown && rfClub.isKnown) ? compareClubs(pfClub, rfClub) : null;
+            const clScore = cl && cl.status === 'match' ? 0.15 : 0;
+            const total = baseScore + clScore;
+            if (total > bestScore) {
+              bestScore = total;
+              bestKey = paGetFencerKey(rf);
+            }
+          });
+          if (bestKey) deState.selectedKeys.add(bestKey);
+        });
+      }
+
+      function deSetFeedback(type, msg) {
+        if (!deEl.tableauFeedback) return;
+        if (!msg) {
+          deEl.tableauFeedback.classList.add('hidden');
+          deEl.tableauFeedback.textContent = '';
+          return;
+        }
+        deEl.tableauFeedback.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-blue-50', 'text-blue-700', 'border-blue-200');
+        deEl.tableauFeedback.classList.add('border');
+        if (type === 'error') deEl.tableauFeedback.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+        else if (type === 'success') deEl.tableauFeedback.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+        else deEl.tableauFeedback.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+        deEl.tableauFeedback.textContent = msg;
+      }
+
+      function deGetActiveFencers() {
+        if (deState.inputMode === 'tableau' && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length > 0) {
+          const activePath = deState.tableauData.paths.find((p) => p.key === deState.activePathKey) || deState.tableauData.paths[0];
+          return {
+            label: activePath.label || 'DE Analysis',
+            path: activePath,
+            fencers: activePath.fencers || []
+          };
+        }
+        const roster = state.fencers || [];
+        const selected = roster.filter((f) => deState.selectedKeys.has(paGetFencerKey(f)));
+        return {
+          label: 'DE Analysis',
+          path: null,
+          fencers: selected
+        };
+      }
+
+      function deApplyCloudTableau(eventId, cloudTab, { renderActive = true } = {}) {
+        if (!eventId || !cloudTab || !cloudTab.tableauData || !Array.isArray(cloudTab.tableauData.paths) || !cloudTab.tableauData.paths.length) return false;
+        const all = deReadAllEventStates();
+        const existing = all[eventId] || {};
+        const localTs = existing.tableauUpdatedAt || 0;
+        const cloudTs = cloudTab.updatedAt || 1;
+        if (existing.tableauData && localTs >= cloudTs) return false;
+
+        all[eventId] = {
+          ...existing,
+          inputMode: 'tableau',
+          tableauFileName: cloudTab.tableauFileName || 'Uploaded Tableau',
+          tableauData: cloudTab.tableauData,
+          activePathKey: cloudTab.activePathKey || cloudTab.tableauData.paths[0].key,
+          tableauUpdatedAt: cloudTs,
+          updatedAt: Date.now()
+        };
+        writeStorage(DE_EVENT_STATE_KEY, JSON.stringify(all));
+
+        if (renderActive && state.activeSavedId === eventId) {
+          deState.tableauFileName = all[eventId].tableauFileName;
+          deState.tableauData = all[eventId].tableauData;
+          deState.activePathKey = all[eventId].activePathKey;
+          deState.tableauUpdatedAt = cloudTs;
+          deState.inputMode = 'tableau';
+          const activePath = deState.tableauData.paths.find((p) => p.key === deState.activePathKey) || deState.tableauData.paths[0];
+          if (activePath) deSyncPathToRosterSelection(activePath.fencers);
+          if (paState.activeTab === 'de') renderDeAll();
+        }
+        return true;
+      }
+
+      async function deProcessTableauFile(file) {
+        if (!file) return;
+        const nameLower = String(file.name || '').toLowerCase();
+        const mimeLower = String(file.type || '').toLowerCase();
+        const isPdf = nameLower.endsWith('.pdf') || mimeLower === 'application/pdf';
+        const isHtml = /\.(html?|mhtml?)$/.test(nameLower) || mimeLower.includes('html') || mimeLower.includes('rfc822') || mimeLower.includes('mht');
+        if (!isPdf && !isHtml) {
+          deSetFeedback('error', 'Unsupported file type. Please upload an FTL Tableau (.html, .mhtml, .mht, or .pdf).');
+          return;
+        }
+
+        deSetFeedback('info', `Reading ${file.name}...`);
+        try {
+          let parsed = null;
+          if (isPdf) {
+            parsed = await deParseFtlTableauPdf(file);
+          } else {
+            const text = await file.text();
+            parsed = deParseFtlTableauHtml(text, file.name);
+          }
+          if (!parsed || parsed.error) {
+            deSetFeedback('error', (parsed && parsed.error) || 'Could not parse Tableau file.');
+            return;
+          }
+
+          const built = deBuildPathsFromParsedTableau(parsed);
+          if (!built.paths.length) {
+            deSetFeedback('error', `Parsed ${built.startRoundLabel} (${built.bracketSize} slots), but neither Natalie Kim nor Rylie Kim was found in this Tableau.`);
+            return;
+          }
+
+          deState.tableauFileName = file.name;
+          deState.tableauData = built;
+          deState.activePathKey = built.paths[0].key;
+          deState.tableauUpdatedAt = Date.now();
+          deState.inputMode = 'tableau';
+          deState.manualTargetOverride = false;
+
+          const activePath = built.paths[0];
+          if (activePath.key === 'natalie' || activePath.key === 'rylie') {
+            deState.targetKey = activePath.key;
+          }
+          deSyncPathToRosterSelection(activePath.fencers);
+          deSaveCurrentEventState();
+
+          const summaryParts = built.paths
+            .filter((p) => p.key !== 'both')
+            .map((p) => `${p.label}: ${p.fencers.length} opponents (${p.hasFirstRoundBye ? '1st-round bye → next 3 bouts' : 'next 3 rounds'})`);
+          deSetFeedback('success', `Loaded ${built.startRoundLabel} · ${summaryParts.join(' · ')}`);
+
+          renderDeAll();
+
+          const activeEntry = state.savedEvents.find((e) => e.id === state.activeSavedId);
+          if (activeEntry) pushFtlStateToCloud(activeEntry, { silent: true });
+        } catch (err) {
+          deSetFeedback('error', `Error reading Tableau: ${err && err.message ? err.message : String(err)}`);
+        } finally {
+          if (deEl.tableauFileInput) deEl.tableauFileInput.value = '';
+        }
+      }
+
+      function deClearTableau() {
+        deState.tableauFileName = '';
+        deState.tableauData = null;
+        deState.activePathKey = '';
+        deState.tableauUpdatedAt = 0;
+        deState.selectedKeys.clear();
+        deSetFeedback('', '');
+        deSaveCurrentEventState();
+        renderDeAll();
+        const activeEntry = state.savedEvents.find((e) => e.id === state.activeSavedId);
+        if (activeEntry) {
+          if (buildCloudFtlRecord(activeEntry)) pushFtlStateToCloud(activeEntry, { silent: true });
+          else deleteFtlStateFromCloud(activeEntry.id);
+        }
+      }
+
+      function renderDeTableauPills() {
+        if (!deEl.tableauPathPills) return;
+        deEl.tableauPathPills.innerHTML = '';
+        const paths = (deState.tableauData && Array.isArray(deState.tableauData.paths)) ? deState.tableauData.paths : [];
+        if (!paths.length) {
+          deEl.tableauPathPills.classList.add('hidden');
+          deEl.tableauPathPills.classList.remove('flex');
+          return;
+        }
+        deEl.tableauPathPills.classList.remove('hidden');
+        deEl.tableauPathPills.classList.add('flex');
+
+        paths.forEach((p) => {
+          const isActive = p.key === deState.activePathKey;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5'
+            : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-all cursor-pointer inline-flex items-center gap-1.5';
+
+          const lbl = document.createElement('span');
+          lbl.textContent = `${p.label} (${p.fencers.length})`;
+          btn.appendChild(lbl);
+
+          if (p.famTag) {
+            const tagSpan = document.createElement('span');
+            tagSpan.className = isActive
+              ? 'px-1 rounded text-[10px] font-bold bg-white/20 text-white'
+              : 'px-1 rounded text-[10px] font-bold bg-blue-200/80 text-blue-900';
+            tagSpan.textContent = p.famTag === 'NR' ? 'N/R' : p.famTag;
+            btn.appendChild(tagSpan);
+          }
+
+          btn.addEventListener('click', () => {
+            deState.activePathKey = p.key;
+            if (p.key === 'natalie' || p.key === 'rylie') {
+              deState.targetKey = p.key;
+              deState.manualTargetOverride = false;
+            }
+            deSyncPathToRosterSelection(p.fencers);
+            deSaveCurrentEventState();
+            renderDeAll();
+          });
+          deEl.tableauPathPills.appendChild(btn);
+        });
+      }
+
+      function renderDeRosterPicker() {
+        const isTableau = deState.inputMode === 'tableau';
+        const collapsed = Boolean(deState.pickerCollapsed);
+
+        if (deEl.modeRosterBtn && deEl.modeTableauBtn) {
+          deEl.modeRosterBtn.className = !isTableau
+            ? 'justify-center px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5'
+            : 'justify-center px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer inline-flex items-center gap-1.5';
+          deEl.modeTableauBtn.className = isTableau
+            ? 'justify-center px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5'
+            : 'justify-center px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer inline-flex items-center gap-1.5';
+        }
+
+        const toggleText = collapsed ? 'Show' : 'Hide';
+        if (deEl.togglePickerBtn) {
+          const sp = deEl.togglePickerBtn.querySelector('span');
+          if (sp) sp.textContent = toggleText;
+        }
+        if (deEl.togglePickerDesktopBtn) {
+          const sp = deEl.togglePickerDesktopBtn.querySelector('span');
+          if (sp) sp.textContent = toggleText;
+        }
+
+        if (deEl.rosterPickerBody) {
+          deEl.rosterPickerBody.classList.toggle('hidden', collapsed || isTableau);
+          deEl.rosterPickerBody.classList.toggle('flex', !collapsed && !isTableau);
+        }
+        if (deEl.tableauPickerBody) {
+          deEl.tableauPickerBody.classList.toggle('hidden', collapsed || !isTableau);
+          deEl.tableauPickerBody.classList.toggle('flex', !collapsed && isTableau);
+        }
+
+        if (deEl.tableauFileChip && deEl.tableauFileName) {
+          const hasFile = Boolean(deState.tableauFileName && deState.tableauData);
+          deEl.tableauFileChip.classList.toggle('hidden', !hasFile);
+          deEl.tableauFileChip.classList.toggle('inline-flex', hasFile);
+          deEl.tableauFileName.textContent = deState.tableauFileName || '';
+        }
+        renderDeTableauPills();
+
+        if (!deEl.rosterList) return;
+        const roster = state.fencers || [];
+        if (deEl.selectedCount) {
+          deEl.selectedCount.textContent = `${deState.selectedKeys.size} selected`;
+        }
+
+        const q = String(deState.rosterSearch || '').trim().toLowerCase();
+        const filtered = roster.filter((f) => {
+          if (!q) return true;
+          return (f.name || '').toLowerCase().includes(q) || (f.club || '').toLowerCase().includes(q);
+        });
+
+        deEl.rosterList.innerHTML = '';
+        if (!filtered.length) {
+          const emptyRow = document.createElement('div');
+          emptyRow.className = 'px-3 py-4 text-xs text-slate-400 text-center';
+          emptyRow.textContent = roster.length ? 'No fencers match your search.' : 'Load an event to browse its roster.';
+          deEl.rosterList.appendChild(emptyRow);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach((f) => {
+          const key = paGetFencerKey(f);
+          const checked = deState.selectedKeys.has(key);
+          const isFam = getFamilyMemberTag(f) !== null;
+
+          const row = document.createElement('label');
+          row.className = isFam
+            ? 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-blue-50/70 hover:bg-blue-100/70 transition-colors'
+            : (checked
+                ? 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-slate-50 hover:bg-slate-100/80 transition-colors'
+                : 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-white hover:bg-slate-50 transition-colors');
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2.5 min-w-0';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = checked;
+          cb.className = 'rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0';
+          cb.addEventListener('change', () => {
+            if (cb.checked) deState.selectedKeys.add(key);
+            else deState.selectedKeys.delete(key);
+            deState.inputMode = 'roster';
+            deSaveCurrentEventState();
+            renderDeAll();
+          });
+
+          const seedSpan = document.createElement('span');
+          seedSpan.className = 'text-[11px] font-mono text-slate-400 w-6 text-right shrink-0 tabular-nums';
+          seedSpan.textContent = f.seed ? `#${f.seed}` : '';
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0';
+          const nameEl = document.createElement('div');
+          nameEl.className = isFam ? 'font-bold text-blue-900 truncate' : 'font-medium text-slate-900 truncate';
+          nameEl.textContent = f.name;
+          const clubEl = document.createElement('div');
+          clubEl.className = 'text-[11px] text-slate-500 truncate';
+          clubEl.textContent = f.club || 'Unattached';
+          info.appendChild(nameEl);
+          info.appendChild(clubEl);
+
+          left.appendChild(cb);
+          left.appendChild(seedSpan);
+          left.appendChild(info);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2 shrink-0 tabular-nums';
+          const rtgStr = f.rating && f.rating.label ? f.rating.label : 'U';
+          const rtgEl = document.createElement('span');
+          rtgEl.className = 'text-[11px] font-medium text-slate-500';
+          rtgEl.textContent = rtgStr;
+          const strEl = document.createElement('span');
+          strEl.className = 'text-[11px] font-semibold text-slate-700 w-10 text-right';
+          strEl.textContent = (typeof f.strength === 'number' && Number.isFinite(f.strength)) ? String(Math.round(f.strength)) : '—';
+          right.appendChild(rtgEl);
+          right.appendChild(strEl);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          frag.appendChild(row);
+        });
+        deEl.rosterList.appendChild(frag);
+      }
+
+      function renderDeOutput() {
+        const active = deGetActiveFencers();
+        const selected = active.fencers;
+        if (!deEl.outputCard || !deEl.outputEmpty || !deEl.outputTbody) return;
+
+        if (!selected.length) {
+          deEl.outputCard.classList.add('hidden');
+          deEl.outputCard.classList.remove('flex');
+          deEl.outputEmpty.classList.remove('hidden');
+          return;
+        }
+
+        deEl.outputCard.classList.remove('hidden');
+        deEl.outputCard.classList.add('flex');
+        deEl.outputEmpty.classList.add('hidden');
+
+        if (!deState.manualTargetOverride) {
+          if (active.path && (active.path.key === 'natalie' || active.path.key === 'rylie')) {
+            deState.targetKey = active.path.key;
+          } else {
+            const hasN = (state.fencers || []).some((f) => getFamilyMemberTag(f) === 'N');
+            const hasR = (state.fencers || []).some((f) => getFamilyMemberTag(f) === 'R');
+            if (hasR && !hasN) deState.targetKey = 'rylie';
+            else if (hasN && !hasR) deState.targetKey = 'natalie';
+          }
+        }
+        const targetProf = PA_FAMILY_PROFILES[deState.targetKey] || PA_FAMILY_PROFILES.natalie;
+
+        if (deEl.targetNatalieBtn && deEl.targetRylieBtn) {
+          const isNat = deState.targetKey === 'natalie';
+          deEl.targetNatalieBtn.className = isNat
+            ? 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#0f294a] shadow-xs transition-all cursor-pointer'
+            : 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium text-blue-100/85 hover:text-white transition-all cursor-pointer';
+          deEl.targetRylieBtn.className = !isNat
+            ? 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#0f294a] shadow-xs transition-all cursor-pointer'
+            : 'px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium text-blue-100/85 hover:text-white transition-all cursor-pointer';
+        }
+
+        if (deEl.outputTitle) {
+          const baseTitle = active.label || 'DE Analysis';
+          deEl.outputTitle.textContent = `${baseTitle} (${selected.length})`;
+        }
+
+        const withStr = selected.filter((f) => typeof f.strength === 'number' && Number.isFinite(f.strength));
+        if (deEl.outputAvgStr) {
+          if (withStr.length) {
+            const avg = withStr.reduce((acc, f) => acc + f.strength, 0) / withStr.length;
+            deEl.outputAvgStr.textContent = `Avg Str ${Math.round(avg)}`;
+            deEl.outputAvgStr.classList.remove('hidden');
+          } else {
+            deEl.outputAvgStr.classList.add('hidden');
+          }
+        }
+
+        if (deEl.sortNameInd) {
+          deEl.sortNameInd.textContent = deState.sortBy === 'name' ? (deState.sortDir === 'asc' ? '↑' : '↓') : '';
+        }
+        if (deEl.sortStrInd) {
+          deEl.sortStrInd.textContent = deState.sortBy === 'str' ? (deState.sortDir === 'desc' ? '↓' : '↑') : '';
+        }
+        if (deEl.sortWlInd) {
+          deEl.sortWlInd.textContent = deState.sortBy === 'wl' ? (deState.sortDir === 'desc' ? '↓' : '↑') : '';
+        }
+
+        const rows = selected.map((f) => {
+          const famTag = getFamilyMemberTag(f);
+          const isSelf = (deState.targetKey === 'natalie' && famTag === 'N') ||
+                         (deState.targetKey === 'rylie' && famTag === 'R') ||
+                         (paExtractFtIdFromHref(f.ftUrl) === targetProf.ftId);
+          const h2h = isSelf ? null : paFindH2hBouts(deState.targetKey, f);
+          const strVal = (typeof f.strength === 'number' && Number.isFinite(f.strength)) ? f.strength : null;
+          const wlScore = !h2h || h2h.total === 0 ? -1 : (h2h.wins / h2h.total) + (h2h.wins - h2h.losses) * 0.001;
+          return { fencer: f, famTag, isSelf, h2h, strVal, wlScore };
+        });
+
+        rows.sort((a, b) => {
+          const dir = deState.sortDir === 'desc' ? -1 : 1;
+          if (deState.sortBy === 'name') {
+            return String(a.fencer.name || '').localeCompare(String(b.fencer.name || ''), undefined, { sensitivity: 'base' }) * dir;
+          } else if (deState.sortBy === 'wl') {
+            if (a.isSelf !== b.isSelf) return a.isSelf ? -1 : 1;
+            if (a.wlScore !== b.wlScore) return (a.wlScore - b.wlScore) * dir;
+            const as = a.strVal !== null ? a.strVal : -1;
+            const bs = b.strVal !== null ? b.strVal : -1;
+            return bs - as;
+          } else {
+            const as = a.strVal !== null ? a.strVal : -1;
+            const bs = b.strVal !== null ? b.strVal : -1;
+            if (as !== bs) return (as - bs) * dir;
+            return (a.fencer.deSeed || a.fencer.seed || 9999) - (b.fencer.deSeed || b.fencer.seed || 9999);
+          }
+        });
+
+        deEl.outputTbody.innerHTML = '';
+        const frag = document.createDocumentFragment();
+
+        rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal }) => {
+          const isFamily = famTag !== null;
+          const isFixedOpp = Boolean(f.deIsFixed) && !isFamily;
+          const tr = document.createElement('tr');
+          tr.className = isFamily
+            ? 'bg-blue-100/80 hover:bg-blue-100 transition-colors'
+            : (isFixedOpp
+                ? 'bg-amber-50/90 hover:bg-amber-100/70 transition-colors'
+                : 'bg-white hover:bg-slate-50/80 transition-colors');
+
+          const tdName = document.createElement('td');
+          tdName.className = 'py-2.5 pl-4 pr-2 align-top';
+          const nameRow = document.createElement('div');
+          nameRow.className = 'flex items-center gap-1.5 flex-wrap';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = isFamily ? 'text-xs sm:text-sm font-bold text-blue-950' : 'text-xs sm:text-sm font-semibold text-slate-900';
+          nameSpan.textContent = f.name;
+          nameRow.appendChild(nameSpan);
+          if (f.deRoundLabel) {
+            const rdPill = document.createElement('span');
+            rdPill.className = isFixedOpp
+              ? 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-300/80 tabular-nums'
+              : 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 tabular-nums';
+            rdPill.textContent = f.deRoundLabel;
+            rdPill.title = isFixedOpp ? `Confirmed ${f.deRoundLabel} opponent` : `Potential meeting round: ${f.deRoundLabel}`;
+            nameRow.appendChild(rdPill);
+          }
+          if (f.rating && f.rating.label) {
+            const rtgPill = document.createElement('span');
+            rtgPill.className = 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums';
+            rtgPill.textContent = f.rating.label;
+            nameRow.appendChild(rtgPill);
+          }
+          const clubDiv = document.createElement('div');
+          clubDiv.className = 'text-[11px] text-slate-500 mt-0.5 truncate max-w-[220px]';
+          clubDiv.textContent = f.club || 'Unattached';
+          tdName.appendChild(nameRow);
+          tdName.appendChild(clubDiv);
+          tr.appendChild(tdName);
+
+          const tdFt = document.createElement('td');
+          tdFt.className = 'py-2.5 px-1.5 text-center align-top';
+          if (f.ftUrl) {
+            const a = document.createElement('a');
+            a.href = f.ftUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.title = `Open ${f.name} on FencingTracker`;
+            a.className = 'inline-flex items-center justify-center w-6 h-6 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors';
+            a.innerHTML = '<i data-lucide="external-link" class="w-3.5 h-3.5"></i>';
+            tdFt.appendChild(a);
+          } else {
+            tdFt.innerHTML = '<span class="text-xs text-slate-300">—</span>';
+          }
+          tr.appendChild(tdFt);
+
+          const tdStr = document.createElement('td');
+          tdStr.className = 'py-2.5 px-2 text-center align-top tabular-nums';
+          if (strVal !== null) {
+            const sp = document.createElement('span');
+            sp.className = 'text-xs sm:text-sm font-semibold text-slate-800';
+            sp.textContent = String(Math.round(strVal));
+            tdStr.appendChild(sp);
+          } else {
+            tdStr.innerHTML = '<span class="text-xs text-slate-300">—</span>';
+          }
+          tr.appendChild(tdStr);
+
+          const tdWl = document.createElement('td');
+          tdWl.className = 'py-2.5 px-2 text-center align-top tabular-nums';
+          if (isSelf) {
+            tdWl.innerHTML = '';
+          } else if (!paState.historyByKey[deState.targetKey].loaded && paState.h2hLoading) {
+            tdWl.innerHTML = '<span class="text-[11px] text-slate-400">...</span>';
+          } else if (h2h && h2h.total > 0) {
+            const cls = h2h.wins > h2h.losses
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+              : (h2h.wins < h2h.losses
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200/80'
+                  : 'bg-amber-50 text-amber-800 border border-amber-200/80');
+            tdWl.innerHTML = `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${cls}">${h2h.wins}–${h2h.losses}</span>`;
+          } else {
+            tdWl.innerHTML = '<span class="text-xs text-slate-400">0–0</span>';
+          }
+          tr.appendChild(tdWl);
+
+          const tdBouts = document.createElement('td');
+          tdBouts.className = 'py-2.5 pl-2 pr-4 align-top';
+          if (isSelf) {
+            tdBouts.innerHTML = `<span class="text-xs text-blue-800/80">Comparing opponents against ${targetProf.name}</span>`;
+          } else if (h2h && h2h.recent.length > 0) {
+            const list = document.createElement('div');
+            list.className = 'flex flex-col gap-1';
+            h2h.recent.forEach((b) => {
+              const item = document.createElement('div');
+              item.className = 'flex items-center gap-1.5 text-[11px] leading-snug';
+              const badge = document.createElement('span');
+              badge.className = b.outcome === 'V'
+                ? 'px-1.5 py-0.2 rounded font-bold bg-emerald-100 text-emerald-800 shrink-0'
+                : 'px-1.5 py-0.2 rounded font-bold bg-rose-100 text-rose-800 shrink-0';
+              badge.textContent = `${b.outcome}${b.score ? ' ' + b.score : ''}`;
+
+              const meta = document.createElement('span');
+              meta.className = 'text-slate-600 truncate';
+              const metaParts = [];
+              const fmtDate = paFormatDateMMDDYY(b.date, b.dateTs);
+              if (fmtDate) metaParts.push(fmtDate);
+              if (b.tournament) metaParts.push(b.tournament);
+              if (b.category) metaParts.push(b.category);
+              meta.textContent = metaParts.join(' · ');
+              meta.title = meta.textContent;
+
+              item.appendChild(badge);
+              item.appendChild(meta);
+              list.appendChild(item);
+            });
+            tdBouts.appendChild(list);
+          } else {
+            tdBouts.innerHTML = '<span class="text-xs text-slate-400">No recorded H2H bouts</span>';
+          }
+          tr.appendChild(tdBouts);
+
+          frag.appendChild(tr);
+        });
+
+        deEl.outputTbody.appendChild(frag);
+
+        if (deEl.mobileSortStrBtn && deEl.mobileSortWlBtn) {
+          const arrow = deState.sortDir === 'desc' ? '↓' : '↑';
+          const isName = deState.sortBy === 'name';
+          const isStr = deState.sortBy === 'str';
+          const isWl = deState.sortBy === 'wl';
+          if (deEl.mobileSortNameBtn) {
+            deEl.mobileSortNameBtn.textContent = isName ? `Fencer ${arrow}` : 'Fencer';
+            deEl.mobileSortNameBtn.className = isName
+              ? 'text-left font-semibold text-blue-700 cursor-pointer whitespace-nowrap'
+              : 'text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap';
+          }
+          deEl.mobileSortStrBtn.textContent = isStr ? `Str ${arrow}` : 'Str';
+          deEl.mobileSortStrBtn.className = isStr
+            ? 'w-11 text-right font-semibold text-blue-700 cursor-pointer whitespace-nowrap'
+            : 'w-11 text-right font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap';
+          deEl.mobileSortWlBtn.textContent = isWl ? `W–L ${arrow}` : 'W–L';
+          deEl.mobileSortWlBtn.className = isWl
+            ? 'w-12 text-right font-semibold text-blue-700 cursor-pointer whitespace-nowrap'
+            : 'w-12 text-right font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap';
+        }
+
+        if (deEl.outputMobileList) {
+          deEl.outputMobileList.innerHTML = '';
+          const mFrag = document.createDocumentFragment();
+          rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal }) => {
+            const isFamily = famTag !== null;
+            const isFixedOpp = Boolean(f.deIsFixed) && !isFamily;
+            const card = document.createElement('div');
+            card.className = isFamily
+              ? 'px-3.5 py-3 bg-blue-100/80 flex flex-col gap-1.5'
+              : (isFixedOpp
+                  ? 'px-3.5 py-3 bg-amber-50/90 flex flex-col gap-1.5'
+                  : 'px-3.5 py-3 bg-white flex flex-col gap-1.5');
+
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-start justify-between gap-2';
+
+            const leftInfo = document.createElement('div');
+            leftInfo.className = 'min-w-0 flex-1';
+            const nameLine = document.createElement('div');
+            nameLine.className = 'flex items-center gap-1.5 flex-wrap';
+            const nSpan = document.createElement('span');
+            nSpan.className = isFamily ? 'text-xs font-bold text-blue-950' : 'text-xs font-semibold text-slate-900';
+            nSpan.textContent = f.name;
+            nameLine.appendChild(nSpan);
+            if (f.deRoundLabel) {
+              const rdPill = document.createElement('span');
+              rdPill.className = isFixedOpp
+                ? 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-300/80 tabular-nums'
+                : 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 tabular-nums';
+              rdPill.textContent = f.deRoundLabel;
+              nameLine.appendChild(rdPill);
+            }
+            if (f.rating && f.rating.label) {
+              const rPill = document.createElement('span');
+              rPill.className = 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums';
+              rPill.textContent = f.rating.label;
+              nameLine.appendChild(rPill);
+            }
+            if (f.ftUrl) {
+              const a = document.createElement('a');
+              a.href = f.ftUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.title = `Open ${f.name} on FencingTracker`;
+              a.className = 'inline-flex items-center justify-center w-5 h-5 rounded text-slate-400 hover:text-blue-600';
+              a.innerHTML = '<i data-lucide="external-link" class="w-3 h-3"></i>';
+              nameLine.appendChild(a);
+            }
+            const cLine = document.createElement('div');
+            cLine.className = 'text-[11px] text-slate-500 truncate';
+            cLine.textContent = f.club || 'Unattached';
+            leftInfo.appendChild(nameLine);
+            leftInfo.appendChild(cLine);
+
+            const rightStats = document.createElement('div');
+            rightStats.className = 'flex items-center gap-2 shrink-0 tabular-nums';
+
+            const strBox = document.createElement('span');
+            strBox.className = strVal !== null ? 'w-11 text-right text-xs font-semibold text-slate-800' : 'w-11 text-right text-xs text-slate-300';
+            strBox.textContent = strVal !== null ? String(Math.round(strVal)) : '—';
+            rightStats.appendChild(strBox);
+
+            const wlBox = document.createElement('div');
+            wlBox.className = 'w-12 flex justify-end';
+            if (isSelf) {
+              wlBox.innerHTML = '';
+            } else if (!paState.historyByKey[deState.targetKey].loaded && paState.h2hLoading) {
+              wlBox.innerHTML = '<span class="text-[11px] text-slate-400">...</span>';
+            } else if (h2h && h2h.total > 0) {
+              const cls = h2h.wins > h2h.losses
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+                : (h2h.wins < h2h.losses
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200/80'
+                    : 'bg-amber-50 text-amber-800 border border-amber-200/80');
+              wlBox.innerHTML = `<span class="inline-flex px-1.5 py-0.5 rounded-full text-[11px] font-bold ${cls}">${h2h.wins}–${h2h.losses}</span>`;
+            } else {
+              wlBox.innerHTML = '<span class="text-[11px] text-slate-400">0–0</span>';
+            }
+            rightStats.appendChild(wlBox);
+
+            topRow.appendChild(leftInfo);
+            topRow.appendChild(rightStats);
+            card.appendChild(topRow);
+
+            if (!isSelf) {
+              if (h2h && h2h.recent.length > 0) {
+                const mList = document.createElement('div');
+                mList.className = 'flex flex-col gap-1 pt-0.5';
+                h2h.recent.slice(0, 5).forEach((b) => {
+                  const item = document.createElement('div');
+                  item.className = 'flex items-center gap-1.5 text-[11px] leading-snug';
+                  const badge = document.createElement('span');
+                  badge.className = b.outcome === 'V'
+                    ? 'px-1.5 py-0.2 rounded font-bold bg-emerald-100 text-emerald-800 shrink-0'
+                    : 'px-1.5 py-0.2 rounded font-bold bg-rose-100 text-rose-800 shrink-0';
+                  badge.textContent = `${b.outcome}${b.score ? ' ' + b.score : ''}`;
+
+                  const meta = document.createElement('span');
+                  meta.className = 'text-slate-600 truncate';
+                  const metaParts = [];
+                  const fmtDate = paFormatDateMMDDYY(b.date, b.dateTs);
+                  if (fmtDate) metaParts.push(fmtDate);
+                  if (b.tournament) metaParts.push(b.tournament);
+                  if (b.category) metaParts.push(b.category);
+                  meta.textContent = metaParts.join(' · ');
+                  item.appendChild(badge);
+                  item.appendChild(meta);
+                  mList.appendChild(item);
+                });
+                card.appendChild(mList);
+              } else {
+                const none = document.createElement('div');
+                none.className = 'text-[11px] text-slate-400';
+                none.textContent = 'No recorded H2H bouts';
+                card.appendChild(none);
+              }
+            }
+
+            mFrag.appendChild(card);
+          });
+          deEl.outputMobileList.appendChild(mFrag);
+        }
+
+        refreshIcons(deEl.outputCard);
+      }
+
+      function renderDeAll() {
+        renderPaH2hStatus();
+        renderDeRosterPicker();
+        renderDeOutput();
+      }
+
+      if (deEl.modeRosterBtn) {
+        deEl.modeRosterBtn.addEventListener('click', () => {
+          deState.inputMode = 'roster';
+          deState.pickerCollapsed = false;
+          deSaveCurrentEventState();
+          renderDeAll();
+        });
+      }
+      if (deEl.modeTableauBtn) {
+        deEl.modeTableauBtn.addEventListener('click', () => {
+          deState.inputMode = 'tableau';
+          deState.pickerCollapsed = false;
+          deSaveCurrentEventState();
+          renderDeAll();
+        });
+      }
+      const toggleDePicker = () => {
+        deState.pickerCollapsed = !deState.pickerCollapsed;
+        deSaveCurrentEventState();
+        renderDeRosterPicker();
+      };
+      if (deEl.togglePickerBtn) deEl.togglePickerBtn.addEventListener('click', toggleDePicker);
+      if (deEl.togglePickerDesktopBtn) deEl.togglePickerDesktopBtn.addEventListener('click', toggleDePicker);
+
+      if (deEl.tableauUploadBtn && deEl.tableauFileInput) {
+        deEl.tableauUploadBtn.addEventListener('click', () => deEl.tableauFileInput.click());
+        deEl.tableauFileInput.addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) deProcessTableauFile(f);
+        });
+      }
+      if (deEl.tableauClearBtn) {
+        deEl.tableauClearBtn.addEventListener('click', deClearTableau);
+      }
+      if (deEl.clearSelectionBtn) {
+        deEl.clearSelectionBtn.addEventListener('click', () => {
+          deState.selectedKeys.clear();
+          deSaveCurrentEventState();
+          renderDeAll();
+        });
+      }
+
+      function syncDeSearchUiState() {
+        const hasQuery = Boolean(deEl.rosterSearch && deEl.rosterSearch.value.trim());
+        const isOpen = Boolean(deEl.rosterSearchWrap && !deEl.rosterSearchWrap.classList.contains('hidden'));
+        if (deEl.clearSearchBtn) {
+          deEl.clearSearchBtn.classList.toggle('hidden', !hasQuery);
+          deEl.clearSearchBtn.classList.toggle('inline-flex', hasQuery);
+        }
+        if (deEl.toggleSearchBtn) {
+          deEl.toggleSearchBtn.setAttribute('aria-expanded', String(isOpen));
+          deEl.toggleSearchBtn.className = (isOpen || hasQuery)
+            ? 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer shrink-0'
+            : 'inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer shrink-0';
+        }
+      }
+      if (deEl.toggleSearchBtn && deEl.rosterSearchWrap) {
+        deEl.toggleSearchBtn.addEventListener('click', () => {
+          const willOpen = deEl.rosterSearchWrap.classList.contains('hidden');
+          deEl.rosterSearchWrap.classList.toggle('hidden', !willOpen);
+          syncDeSearchUiState();
+          if (willOpen && deEl.rosterSearch) deEl.rosterSearch.focus();
+        });
+      }
+      if (deEl.clearSearchBtn && deEl.rosterSearch) {
+        deEl.clearSearchBtn.addEventListener('click', () => {
+          deEl.rosterSearch.value = '';
+          deState.rosterSearch = '';
+          syncDeSearchUiState();
+          renderDeRosterPicker();
+          deEl.rosterSearch.focus();
+        });
+      }
+      if (deEl.rosterSearch) {
+        deEl.rosterSearch.addEventListener('input', () => {
+          deState.rosterSearch = deEl.rosterSearch.value;
+          syncDeSearchUiState();
+          renderDeRosterPicker();
+        });
+      }
+
+      if (deEl.targetNatalieBtn) {
+        deEl.targetNatalieBtn.addEventListener('click', () => {
+          deState.targetKey = 'natalie';
+          deState.manualTargetOverride = true;
+          renderDeOutput();
+        });
+      }
+      if (deEl.targetRylieBtn) {
+        deEl.targetRylieBtn.addEventListener('click', () => {
+          deState.targetKey = 'rylie';
+          deState.manualTargetOverride = true;
+          renderDeOutput();
+        });
+      }
+
+      const handleDeSort = (col) => {
+        if (deState.sortBy === col) {
+          deState.sortDir = deState.sortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          deState.sortBy = col;
+          deState.sortDir = col === 'name' ? 'asc' : 'desc';
+        }
+        renderDeOutput();
+      };
+      if (deEl.sortNameBtn) deEl.sortNameBtn.addEventListener('click', () => handleDeSort('name'));
+      if (deEl.sortStrBtn) deEl.sortStrBtn.addEventListener('click', () => handleDeSort('str'));
+      if (deEl.sortWlBtn) deEl.sortWlBtn.addEventListener('click', () => handleDeSort('wl'));
+      if (deEl.mobileSortNameBtn) deEl.mobileSortNameBtn.addEventListener('click', () => handleDeSort('name'));
+      if (deEl.mobileSortStrBtn) deEl.mobileSortStrBtn.addEventListener('click', () => handleDeSort('str'));
+      if (deEl.mobileSortWlBtn) deEl.mobileSortWlBtn.addEventListener('click', () => handleDeSort('wl'));
 
 
       // Start app boot only after all declarations (including Pool Analyzer state) are initialized
