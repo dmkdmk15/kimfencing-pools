@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Fencing Pool Predictor</title>
+  <title>Our Fencing Dashboard</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js';"></script>
   <style>
@@ -112,10 +112,19 @@
             <circle cx="20.1" cy="20.1" r="0.8" fill="currentColor" stroke="none" />
           </svg>
         </div>
-        <h1 class="text-base sm:text-xl font-bold tracking-tight text-slate-900 leading-tight truncate">Fencing Pool Predictor</h1>
+        <h1 class="text-base sm:text-xl font-bold tracking-tight text-slate-900 leading-tight truncate">Our Fencing Dashboard</h1>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="toggle-stats-btn" type="button" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors whitespace-nowrap shadow-xs cursor-pointer" aria-pressed="false" aria-controls="personal-stats-view" aria-label="Fencing Stats" title="Fencing Stats (Natalie &amp; Rylie)">
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span class="hidden sm:inline">Stats</span>
+        </button>
+
         <button id="toggle-lookup-btn" type="button" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium text-slate-700 surface-well hover:bg-slate-200/70 transition-colors whitespace-nowrap" aria-expanded="false" aria-controls="lookup-panel">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">URL / CSV</span>
@@ -781,6 +790,165 @@
         </div>
       </aside>
     </div>
+
+    <!-- Fencing Stats View -->
+    <section id="personal-stats-view" aria-label="Fencing Stats" class="hidden flex-1 flex-col gap-3.5 sm:gap-4 max-w-3xl mx-auto w-full pb-8">
+      <!-- Sticky Controls + Filter Header -->
+      <div class="sticky top-0 z-30 bg-[#fdfcfc]/95 backdrop-blur-sm -mx-2 px-2 pt-1.5 pb-2.5 flex flex-col gap-2.5 border-b border-slate-200/60">
+        <!-- Top Controls Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="ps-back-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer shrink-0">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Pools</span>
+            </button>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">Fencing Stats</h2>
+          </div>
+
+          <!-- Fencer Toggle (pinned top right) -->
+          <div class="inline-flex p-0.5 rounded-xl bg-blue-50 border border-blue-200/80 shrink-0" role="group" aria-label="Select Fencer">
+            <button id="ps-fencer-natalie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white shadow-2xs transition-all cursor-pointer">Natalie</button>
+            <button id="ps-fencer-rylie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer">Rylie</button>
+          </div>
+        </div>
+
+        <!-- Timeframe Filter -->
+        <div class="w-full grid grid-cols-3 sm:inline-flex sm:w-auto p-1 rounded-xl bg-blue-50 border border-blue-200/80 self-start" role="group" aria-label="Timeframe Filter">
+          <button id="ps-tf-season-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer whitespace-nowrap">This Season</button>
+          <button id="ps-tf-year-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer whitespace-nowrap">Past Year</button>
+          <button id="ps-tf-all-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer whitespace-nowrap">All-Time</button>
+        </div>
+      </div>
+
+      <!-- Loading / Error Banner inside Personal Stats -->
+      <div id="ps-loading-banner" class="hidden surface-card rounded-2xl p-6 flex items-center justify-center gap-3 text-xs sm:text-sm text-slate-600">
+        <div class="w-5 h-5 border-2 border-blue-600/25 border-t-blue-600 rounded-full animate-spin shrink-0"></div>
+        <span id="ps-loading-text">Fetching live bout history &amp; tournament results from FencingTracker...</span>
+      </div>
+
+      <!-- Athlete Card -->
+      <div id="ps-athlete-card" class="surface-card rounded-2xl overflow-hidden shadow-xs">
+        <!-- Navy Profile Top -->
+        <div class="bg-[#0f294a] text-white px-4 sm:px-5 py-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 id="ps-name" class="text-base sm:text-lg font-bold truncate">Natalie Kim</h3>
+                <span id="ps-rating" class="hidden px-1.5 py-0.5 rounded text-[11px] font-bold bg-white/15 text-blue-100"></span>
+                <a id="ps-ft-link" href="https://fencingtracker.com/p/100305624/Natalie-Kim" target="_blank" rel="noopener noreferrer" class="text-blue-200/80 hover:text-white transition-colors shrink-0" title="Open FencingTracker Profile" aria-label="Open FencingTracker Profile">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+              <p id="ps-meta" class="text-xs text-blue-200/85 truncate">Maximum Fencing Club</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="ps-big-pct" class="text-2xl font-bold tabular-nums leading-none">—</div>
+            <div id="ps-big-wl" class="text-[11px] text-blue-200/85 mt-1 tabular-nums">—</div>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 flex flex-col gap-5">
+          <!-- Section 1: Tournament Results -->
+          <div class="rounded-xl border border-slate-200 p-3.5 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-slate-800">Tournament Results</div>
+              <span id="ps-tourn-total-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 tabular-nums whitespace-nowrap shrink-0">—</span>
+            </div>
+
+            <!-- Clickable Segmented Bar with Centered Labels Underneath -->
+            <div id="ps-tourn-bar" class="w-full flex items-start"></div>
+
+            <!-- Expandable Drill-Down List when a bar section is clicked -->
+            <div id="ps-tourn-drawer" class="hidden flex-col rounded-xl border border-slate-200/90 overflow-hidden bg-slate-50/70"></div>
+          </div>
+
+          <!-- Pool vs DE Visual Bars -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-blue-50/75 border border-blue-200/70 p-3">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <span>Pools</span>
+                <span id="ps-pool-txt" class="text-blue-700 tabular-nums">—</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-blue-200/70 overflow-hidden">
+                <div id="ps-pool-bar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <div id="ps-pool-sub" class="text-[11px] text-slate-500 mt-1.5 tabular-nums">—</div>
+            </div>
+
+            <div class="rounded-xl bg-blue-50/75 border border-blue-200/70 p-3">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+                <span>Direct Elimination</span>
+                <span id="ps-de-txt" class="text-blue-700 tabular-nums">—</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-blue-200/70 overflow-hidden">
+                <div id="ps-de-bar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <div id="ps-de-sub" class="text-[11px] text-slate-500 mt-1.5 tabular-nums">—</div>
+            </div>
+          </div>
+
+          <!-- Touches Given vs Received Split Bar -->
+          <div class="rounded-xl border border-slate-200 p-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">Touches Given vs. Received</span>
+              <span id="ps-ind-badge" class="text-xs font-bold text-emerald-700 tabular-nums">—</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-rose-100 overflow-hidden flex">
+              <div id="ps-ts-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 50%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] tabular-nums">
+              <span id="ps-ts-lbl" class="font-semibold text-emerald-700">—</span>
+              <span id="ps-tr-lbl" class="font-semibold text-rose-700">—</span>
+            </div>
+          </div>
+
+          <!-- Strength Tier Matchup Cards -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold text-slate-700">Win Rate by Opponent Strength (±150)</span>
+              <span id="ps-tiers-note" class="text-[11px] text-slate-400 tabular-nums"></span>
+            </div>
+            <div id="ps-tiers" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- Opponent Rating Matchup Cards (A–U) -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold text-slate-700">Win Rate by Opponent Rating</span>
+              <span id="ps-ratings-note" class="text-[11px] text-slate-400 tabular-nums"></span>
+            </div>
+            <div id="ps-ratings" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- Section 2: Most Fenced -->
+          <div>
+            <div class="mb-2">
+              <span class="text-xs font-semibold text-slate-800">Most Fenced</span>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
+              <!-- Sortable Header Row -->
+              <div class="px-3 sm:px-4 py-2 bg-slate-50 border-b border-slate-200/80 grid grid-cols-[minmax(0,1fr)_58px_108px] sm:grid-cols-[minmax(0,1fr)_72px_132px] items-center gap-2 text-[11px] font-semibold text-slate-500">
+                <button id="ps-mf-sort-name" type="button" class="text-left inline-flex items-center gap-1 hover:text-slate-800 cursor-pointer truncate">
+                  <span>Fencer</span>
+                  <span id="ps-mf-ind-name" class="text-[10px]"></span>
+                </button>
+                <button id="ps-mf-sort-bouts" type="button" class="text-right inline-flex items-center justify-end gap-1 text-blue-700 hover:text-blue-800 cursor-pointer whitespace-nowrap">
+                  <span>Bouts</span>
+                  <span id="ps-mf-ind-bouts" class="text-[10px]">↓</span>
+                </button>
+                <button id="ps-mf-sort-winrate" type="button" class="text-right inline-flex items-center justify-end gap-1 hover:text-slate-800 cursor-pointer whitespace-nowrap">
+                  <span>Win Rate</span>
+                  <span id="ps-mf-ind-winrate" class="text-[10px]"></span>
+                </button>
+              </div>
+              <div id="ps-most-fenced-list" class="divide-y divide-slate-100"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- Day-Before FTL Seeded List Modal -->
@@ -4508,6 +4676,13 @@
           const results = await Promise.allSettled(
             AUTO_IMPORT_PROFILES.map(async (profileUrl) => {
               const htmlText = await fetchRawFromUrl(profileUrl);
+              setTimeout(() => {
+                try {
+                  if (typeof ingestPersonalStatsProfileHtml === 'function') {
+                    ingestPersonalStatsProfileHtml(profileUrl, htmlText);
+                  }
+                } catch (e) {}
+              }, 0);
               return { profileUrl, ...parseProfileRegistrations(htmlText, profileUrl) };
             })
           );
@@ -5717,11 +5892,13 @@
       renderSavedEvents();
       refreshIcons();
 
+      let appBootFinished = false;
       function revealMainApp() {
+        appBootFinished = true;
         const loader = document.getElementById('app-boot-loader');
         const mainGrid = document.getElementById('app-main-grid');
         if (loader) loader.classList.add('hidden');
-        if (mainGrid) {
+        if (mainGrid && !(typeof psState !== 'undefined' && psState.open)) {
           mainGrid.classList.remove('hidden');
           mainGrid.classList.add('grid');
         }
@@ -5942,9 +6119,30 @@
       }
 
       function paParseDateTs(dateStr) {
-        if (!dateStr) return 0;
-        const parsed = Date.parse(dateStr);
-        return Number.isFinite(parsed) ? parsed : 0;
+        const s = String(dateStr || '').trim();
+        if (!s) return 0;
+        const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (iso) {
+          return Date.UTC(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+        }
+        const slash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+        if (slash) {
+          const yr = slash[3].length === 2 ? 2000 + parseInt(slash[3], 10) : parseInt(slash[3], 10);
+          return Date.UTC(yr, parseInt(slash[1], 10) - 1, parseInt(slash[2], 10));
+        }
+        const mWord = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+['’]?(\d{2,4})$/);
+        if (mWord) {
+          const monMap = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+          const mi = monMap[mWord[1].slice(0, 3).toLowerCase()];
+          if (mi !== undefined) {
+            const yr = mWord[3].length === 2 ? 2000 + parseInt(mWord[3], 10) : parseInt(mWord[3], 10);
+            return Date.UTC(yr, mi, parseInt(mWord[2], 10));
+          }
+        }
+        const parsed = Date.parse(s);
+        if (!Number.isFinite(parsed)) return 0;
+        const d = new Date(parsed);
+        return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
       }
 
       function paFormatDateMMDDYY(dateStr, dateTs) {
@@ -6102,6 +6300,15 @@
 
         for (const table of eventTables) {
           const meta = paExtractEventMetaForTable(table, eventTableSet);
+          const headerRow = table.querySelector('thead tr') || table.querySelector('tr');
+          const headerTexts = headerRow
+            ? Array.from(headerRow.querySelectorAll('th, td')).map((c) => (c.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase())
+            : [];
+          const idxOppName = headerTexts.findIndex((h) => h === 'opponent' || (h.includes('opponent') && !h.includes('strength')));
+          const idxRating = headerTexts.findIndex((h) => h === 'rating');
+          const idxOppStr = headerTexts.findIndex((h) => h.includes('opponent strength') || h === 'opp strength');
+          const idxMyStr = headerTexts.findIndex((h) => h === 'strength' || (h.includes('strength') && !h.includes('opponent') && !h.includes('change')));
+
           const rows = Array.from(table.querySelectorAll('tbody tr, tr'));
           for (const tr of rows) {
             if (seenRows.has(tr)) continue;
@@ -6110,12 +6317,15 @@
             if (cells.length < 3) continue;
 
             const oppLink = tr.querySelector('a[href*="/p/"]');
-            if (!oppLink) continue;
-
-            const oppName = (oppLink.textContent || '').replace(/\s+/g, ' ').trim();
-            const oppHref = oppLink.getAttribute('href') || '';
-            const oppFtId = paExtractFtIdFromHref(oppHref);
-            const oppUrl = oppHref.startsWith('http') ? oppHref : (oppHref ? `https://fencingtracker.com${oppHref.startsWith('/') ? '' : '/'}${oppHref}` : '');
+            const oppHref = oppLink ? (oppLink.getAttribute('href') || '') : '';
+            const oppFtId = oppHref ? paExtractFtIdFromHref(oppHref) : '';
+            const oppUrl = oppHref ? (oppHref.startsWith('http') ? oppHref : `https://fencingtracker.com${oppHref.startsWith('/') ? '' : '/'}${oppHref}`) : '';
+            const fallbackOppText = (idxOppName >= 0 && cells[idxOppName])
+              ? (cells[idxOppName].textContent || '').replace(/\s+/g, ' ').trim()
+              : '';
+            const oppName = oppLink
+              ? (oppLink.textContent || '').replace(/\s+/g, ' ').trim()
+              : fallbackOppText;
 
             const cellTexts = cells.map((c) => (c.textContent || '').replace(/\s+/g, ' ').trim());
             let outcome = '';
@@ -6129,8 +6339,9 @@
                 outcome = /^(Victory|Win)$/i.test(txt) ? 'V' : 'D';
               } else if (!score && /^\d{1,2}\s*[-–:]\s*\d{1,2}$/.test(txt)) {
                 score = txt.replace(/\s*[-–:]\s*/, '–');
-              } else if (!boutType && /^(Pool|DE|T\d+|Final|Semi|Quarter)/i.test(txt)) {
-                boutType = txt;
+              } else if (!boutType) {
+                const bm = txt.match(/^(Pool|DE|T\d+|Final|Semi|Quarter|L\d+)/i);
+                if (bm) boutType = bm[1];
               }
             }
             if (!outcome) {
@@ -6140,7 +6351,66 @@
                 if (!score) score = `${mVD[2]}–${mVD[3]}`;
               }
             }
-            if (!outcome && !score) continue;
+            if (!outcome) continue;
+
+            let ts = null;
+            let trTouches = null;
+            const sm = score.match(/^(\d{1,2})\s*[–:-]\s*(\d{1,2})$/);
+            if (sm) {
+              ts = parseInt(sm[1], 10);
+              trTouches = parseInt(sm[2], 10);
+            }
+
+            const parseStrVal = (txt) => {
+              if (!txt) return null;
+              const clean = String(txt).replace(/,/g, '').trim();
+              if (!/^\d{3,4}$/.test(clean)) return null;
+              const num = parseInt(clean, 10);
+              return Number.isFinite(num) && num >= 100 && num <= 6000 ? num : null;
+            };
+            let oppStrength = null;
+            let myStrength = null;
+            // Primary: anchor from the trailing Win Chance (%) column -> [rating, place, club, oppStrength, myStrength, change, winChance%]
+            let winChanceIdx = -1;
+            for (let ci = cellTexts.length - 1; ci >= 3; ci--) {
+              if (/^[<>]?\s*\d{1,3}%$/.test(cellTexts[ci])) {
+                winChanceIdx = ci;
+                break;
+              }
+            }
+            if (winChanceIdx >= 3) {
+              oppStrength = parseStrVal(cellTexts[winChanceIdx - 3]);
+              myStrength = parseStrVal(cellTexts[winChanceIdx - 2]);
+            }
+            // Fallback: header index lookup (when header & body column counts align)
+            if (oppStrength === null && idxOppStr >= 0 && idxOppStr < cellTexts.length) {
+              oppStrength = parseStrVal(cellTexts[idxOppStr]);
+            }
+            if (myStrength === null && idxMyStr >= 0 && idxMyStr < cellTexts.length) {
+              myStrength = parseStrVal(cellTexts[idxMyStr]);
+            }
+
+            const parseRatingLetter = (txt) => {
+              if (!txt) return '';
+              const clean = String(txt).trim().toUpperCase();
+              const m = clean.match(/^([ABCDE])\d{2}$/);
+              if (m) return m[1];
+              if (clean === 'U') return 'U';
+              return '';
+            };
+            let oppRating = '';
+            if (winChanceIdx >= 6) {
+              oppRating = parseRatingLetter(cellTexts[winChanceIdx - 6]);
+            }
+            if (!oppRating && idxRating >= 0 && idxRating < cellTexts.length) {
+              oppRating = parseRatingLetter(cellTexts[idxRating]);
+            }
+            if (!oppRating) {
+              for (let ci = 3; ci < cellTexts.length; ci++) {
+                const r = parseRatingLetter(cellTexts[ci]);
+                if (r) { oppRating = r; break; }
+              }
+            }
 
             bouts.push({
               tournament: meta.tournament,
@@ -6150,6 +6420,11 @@
               boutType: boutType || 'Bout',
               outcome: outcome || '',
               score: score || '',
+              ts,
+              tr: trTouches,
+              oppStrength,
+              myStrength,
+              oppRating,
               oppName,
               oppFtId,
               oppUrl
@@ -6177,8 +6452,16 @@
         if (deSum) deSum.textContent = statusMsg;
       }
 
-      const PA_H2H_CACHE_KEY = 'fpp_pa_h2h_cache_v3';
-      const PA_H2H_TTL_MS = 7 * 24 * 60 * 60 * 1000; // Weekly refresh
+      const PA_H2H_CACHE_KEY = 'fpp_pa_h2h_cache_v7';
+      const PA_H2H_TTL_MS = 24 * 60 * 60 * 1000; // Once-daily refresh
+      let paH2hCacheUpdatedAt = 0;
+
+      // Prune legacy H2H cache versions so localStorage stays lean
+      try {
+        for (let v = 1; v <= 6; v++) {
+          if (typeof localStorage !== 'undefined') localStorage.removeItem(`fpp_pa_h2h_cache_v${v}`);
+        }
+      } catch (e) {}
 
       function loadPaH2hFromCache() {
         try {
@@ -6187,6 +6470,7 @@
           const parsed = JSON.parse(raw);
           if (!parsed || !parsed.updatedAt || (Date.now() - parsed.updatedAt) > PA_H2H_TTL_MS) return false;
           if (!parsed.natalie || !parsed.rylie || !Array.isArray(parsed.natalie) || !Array.isArray(parsed.rylie)) return false;
+          paH2hCacheUpdatedAt = parsed.updatedAt;
           paState.historyByKey.natalie = { bouts: parsed.natalie, loaded: true, error: '' };
           paState.historyByKey.rylie = { bouts: parsed.rylie, loaded: true, error: '' };
           return true;
@@ -6198,11 +6482,14 @@
       function savePaH2hToCache() {
         try {
           if (paState.historyByKey.natalie.loaded && paState.historyByKey.rylie.loaded) {
+            const now = Date.now();
+            paH2hCacheUpdatedAt = now;
             writeStorage(PA_H2H_CACHE_KEY, JSON.stringify({
-              updatedAt: Date.now(),
+              updatedAt: now,
               natalie: paState.historyByKey.natalie.bouts,
               rylie: paState.historyByKey.rylie.bouts
             }));
+            if (typeof invalidatePsComputedCache === 'function') invalidatePsComputedCache();
           }
         } catch (e) {}
       }
@@ -6239,6 +6526,8 @@
         paState.h2hLoading = false;
         renderPaH2hStatus();
         if (paState.activeTab === 'analyzer') renderPaOutput();
+        if (paState.activeTab === 'de' && typeof renderDeOutput === 'function') renderDeOutput();
+        if (typeof psState !== 'undefined' && psState.open && typeof renderPersonalStats === 'function') renderPersonalStats();
       }
 
       function paGetFencerKey(f) {
@@ -8916,15 +9205,1260 @@
       if (deEl.mobileSortWlBtn) deEl.mobileSortWlBtn.addEventListener('click', () => handleDeSort('wl'));
 
 
-      // Start app boot only after all declarations (including Pool Analyzer state) are initialized
+      // =========================================================================
+      // PERSONAL STATS VIEW (Athlete Card + Tournament Results Split + Most Fenced)
+      // =========================================================================
+      const PS_PROFILE_CACHE_KEY = 'fpp_ps_profile_cache_v1';
+      const PS_PROFILE_TTL_MS = 24 * 60 * 60 * 1000; // Once-daily refresh
+      const PS_COMPUTED_CACHE_KEY = 'fpp_ps_computed_cache_v1';
+      let psProfileCacheUpdatedAt = 0;
+      const psComputedMemCache = new Map();
+
+      function psTodayLocalKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function invalidatePsComputedCache() {
+        psComputedMemCache.clear();
+        try {
+          if (typeof localStorage !== 'undefined') localStorage.removeItem(PS_COMPUTED_CACHE_KEY);
+          else writeStorage(PS_COMPUTED_CACHE_KEY, '');
+        } catch (e) {}
+      }
+
+      const PS_PROFILES = {
+        natalie: {
+          key: 'natalie',
+          name: 'Natalie Kim',
+          initials: 'NK',
+          club: 'Maximum Fencing Club',
+          profileUrl: 'https://fencingtracker.com/p/100305624/Natalie-Kim',
+          historyUrl: 'https://fencingtracker.com/p/100305624/Natalie-Kim/history'
+        },
+        rylie: {
+          key: 'rylie',
+          name: 'Rylie Kim',
+          initials: 'RK',
+          club: 'Maximum Fencing Club',
+          profileUrl: 'https://fencingtracker.com/p/100334115/Rylie-Kim',
+          historyUrl: 'https://fencingtracker.com/p/100334115/Rylie-Kim/history'
+        }
+      };
+
+      const psState = {
+        open: false,
+        fencerKey: 'natalie',
+        timeframe: 'season', // 'season' | 'year' | 'all'
+        mfSortBy: 'bouts',   // 'bouts' | 'name' | 'winrate'
+        mfSortDir: 'desc',   // 'desc' | 'asc'
+        expandedOppKeys: new Set(),
+        selectedTournBucket: null, // null | 't8' | 'top40' | 'bottom60'
+        tournDrawerLimit: 5,
+        mfLimit: 10,
+        profileLoading: false,
+        profilesByKey: {
+          natalie: { rating: '', club: 'Maximum Fencing Club', results: [], loaded: false, error: '' },
+          rylie: { rating: '', club: 'Maximum Fencing Club', results: [], loaded: false, error: '' }
+        }
+      };
+
+      const psEl = {
+        headerBtn: document.getElementById('toggle-stats-btn'),
+        view: document.getElementById('personal-stats-view'),
+        backBtn: document.getElementById('ps-back-btn'),
+        fencerNatalieBtn: document.getElementById('ps-fencer-natalie-btn'),
+        fencerRylieBtn: document.getElementById('ps-fencer-rylie-btn'),
+        tfSeasonBtn: document.getElementById('ps-tf-season-btn'),
+        tfYearBtn: document.getElementById('ps-tf-year-btn'),
+        tfAllBtn: document.getElementById('ps-tf-all-btn'),
+        loadingBanner: document.getElementById('ps-loading-banner'),
+        name: document.getElementById('ps-name'),
+        rating: document.getElementById('ps-rating'),
+        ftLink: document.getElementById('ps-ft-link'),
+        meta: document.getElementById('ps-meta'),
+        bigPct: document.getElementById('ps-big-pct'),
+        bigWl: document.getElementById('ps-big-wl'),
+        poolTxt: document.getElementById('ps-pool-txt'),
+        poolBar: document.getElementById('ps-pool-bar'),
+        poolSub: document.getElementById('ps-pool-sub'),
+        deTxt: document.getElementById('ps-de-txt'),
+        deBar: document.getElementById('ps-de-bar'),
+        deSub: document.getElementById('ps-de-sub'),
+        indBadge: document.getElementById('ps-ind-badge'),
+        tsBar: document.getElementById('ps-ts-bar'),
+        tsLbl: document.getElementById('ps-ts-lbl'),
+        trLbl: document.getElementById('ps-tr-lbl'),
+        tiersNote: document.getElementById('ps-tiers-note'),
+        tiers: document.getElementById('ps-tiers'),
+        ratingsNote: document.getElementById('ps-ratings-note'),
+        ratings: document.getElementById('ps-ratings'),
+        tournTotalBadge: document.getElementById('ps-tourn-total-badge'),
+        tournBar: document.getElementById('ps-tourn-bar'),
+        tournDrawer: document.getElementById('ps-tourn-drawer'),
+        mfSortName: document.getElementById('ps-mf-sort-name'),
+        mfSortBouts: document.getElementById('ps-mf-sort-bouts'),
+        mfSortWinrate: document.getElementById('ps-mf-sort-winrate'),
+        mfIndName: document.getElementById('ps-mf-ind-name'),
+        mfIndBouts: document.getElementById('ps-mf-ind-bouts'),
+        mfIndWinrate: document.getElementById('ps-mf-ind-winrate'),
+        mostFencedList: document.getElementById('ps-most-fenced-list')
+      };
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const PS_MONTH_MAP = {
+        jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+        jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+      };
+
+      function parsePersonalStatsProfileHtml(htmlText, profileUrl) {
+        const doc = new DOMParser().parseFromString(htmlText || '', 'text/html');
+        let rating = '';
+        let club = 'Maximum Fencing Club';
+        const results = [];
+
+        // Extract current Foil rating from Rating history table
+        const tables = Array.from(doc.querySelectorAll('table'));
+        for (const t of tables) {
+          const headers = Array.from(t.querySelectorAll('thead th, tr:first-child th, tr:first-child td'))
+            .map((c) => (c.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase());
+          const idxWeapon = headers.findIndex((h) => h === 'weapon');
+          const idxRating = headers.findIndex((h) => h === 'rating');
+          if (idxWeapon !== -1 && idxRating !== -1) {
+            const rows = Array.from(t.querySelectorAll('tbody tr'));
+            for (const tr of rows) {
+              const cells = Array.from(tr.querySelectorAll('td')).map((c) => (c.textContent || '').replace(/\s+/g, ' ').trim());
+              if (cells.length > Math.max(idxWeapon, idxRating) && /^foil$/i.test(cells[idxWeapon])) {
+                if (cells[idxRating] && cells[idxRating] !== '-') {
+                  rating = cells[idxRating];
+                  break;
+                }
+              }
+            }
+            if (rating) break;
+          }
+        }
+
+        // Find Results table (Date | Tournament | Event | Place | ...)
+        let resultsTable = null;
+        for (const t of tables) {
+          const headers = Array.from(t.querySelectorAll('thead th, tr:first-child th, tr:first-child td'))
+            .map((c) => (c.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase());
+          const hasDate = headers.some((h) => h === 'date');
+          const hasTourn = headers.some((h) => h === 'tournament');
+          const hasEvent = headers.some((h) => h === 'event');
+          const hasPlace = headers.some((h) => h === 'place');
+          if (hasDate && hasTourn && hasEvent && hasPlace) {
+            resultsTable = t;
+            break;
+          }
+        }
+
+        if (resultsTable) {
+          const headers = Array.from(resultsTable.querySelectorAll('thead th, tr:first-child th'))
+            .map((c) => (c.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase());
+          const idxDate = headers.findIndex((h) => h === 'date');
+          const idxTourn = headers.findIndex((h) => h === 'tournament');
+          const idxEvent = headers.findIndex((h) => h === 'event');
+          const idxPlace = headers.findIndex((h) => h === 'place');
+          const idxEarned = headers.findIndex((h) => h.includes('rating'));
+          const idxClass = headers.findIndex((h) => h.includes('class'));
+
+          const dCol = idxDate !== -1 ? idxDate : 0;
+          const tCol = idxTourn !== -1 ? idxTourn : 1;
+          const eCol = idxEvent !== -1 ? idxEvent : 2;
+          const pCol = idxPlace !== -1 ? idxPlace : 3;
+
+          const now = new Date();
+          let runningYear = now.getFullYear();
+          let prevMonthIdx = null;
+          let firstNoYearChecked = false;
+
+          const rows = Array.from(resultsTable.querySelectorAll('tbody tr'));
+          const rowList = rows.length ? rows : Array.from(resultsTable.querySelectorAll('tr')).slice(1);
+
+          for (const tr of rowList) {
+            const cells = Array.from(tr.querySelectorAll('td'));
+            if (cells.length < 4) continue;
+            const rowText = (tr.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!rowText || /no results match/i.test(rowText)) continue;
+
+            const dateRaw = cells[dCol] ? cells[dCol].textContent.replace(/\s+/g, ' ').trim() : '';
+            const tournRaw = cells[tCol] ? cells[tCol].textContent.replace(/\s+/g, ' ').trim() : '';
+            const eventRaw = cells[eCol] ? cells[eCol].textContent.replace(/\s+/g, ' ').trim() : '';
+            const placeRaw = cells[pCol] ? cells[pCol].textContent.replace(/\s+/g, ' ').trim() : '';
+            const ratingEarned = (idxEarned !== -1 && cells[idxEarned]) ? cells[idxEarned].textContent.replace(/\s+/g, ' ').trim() : '';
+            const eventClass = (idxClass !== -1 && cells[idxClass]) ? cells[idxClass].textContent.replace(/\s+/g, ' ').trim() : '';
+
+            const pm = placeRaw.match(/(\d+)\s*\/\s*(\d+)/);
+            if (!pm) continue;
+            const place = parseInt(pm[1], 10);
+            const fieldSize = parseInt(pm[2], 10);
+            if (!place || !fieldSize || fieldSize < 1) continue;
+
+            // Parse date walking newest -> oldest
+            let dateTs = 0;
+            let displayDate = dateRaw;
+            const mWord = dateRaw.match(/^([A-Za-z]{3,9})\s+(\d{1,2})(?:[,\s]+['’]?(\d{2,4}))?$/);
+            const mSlash = dateRaw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+            if (mWord) {
+              const monKey = mWord[1].slice(0, 3).toLowerCase();
+              const monIdx = PS_MONTH_MAP[monKey];
+              const day = parseInt(mWord[2], 10);
+              if (monIdx !== undefined && day >= 1 && day <= 31) {
+                let yr;
+                if (mWord[3]) {
+                  yr = mWord[3].length === 2 ? 2000 + parseInt(mWord[3], 10) : parseInt(mWord[3], 10);
+                  runningYear = yr;
+                } else {
+                  if (!firstNoYearChecked) {
+                    const candidate = Date.UTC(runningYear, monIdx, day);
+                    if (candidate > now.getTime() + 14 * 86400000) {
+                      runningYear -= 1;
+                    }
+                    firstNoYearChecked = true;
+                  } else if (prevMonthIdx !== null && monIdx > prevMonthIdx) {
+                    runningYear -= 1;
+                  }
+                  yr = runningYear;
+                }
+                prevMonthIdx = monIdx;
+                dateTs = Date.UTC(yr, monIdx, day);
+                const monLabel = mWord[1].slice(0, 3);
+                displayDate = `${monLabel} ${day}, ${yr}`;
+              }
+            } else if (mSlash) {
+              const monIdx = parseInt(mSlash[1], 10) - 1;
+              const day = parseInt(mSlash[2], 10);
+              const yr = mSlash[3].length === 2 ? 2000 + parseInt(mSlash[3], 10) : parseInt(mSlash[3], 10);
+              runningYear = yr;
+              prevMonthIdx = monIdx;
+              dateTs = Date.UTC(yr, monIdx, day);
+            } else {
+              dateTs = paParseDateTs(dateRaw);
+            }
+
+            results.push({
+              date: displayDate,
+              dateTs,
+              tournament: cleanTournamentDisplayTitle(tournRaw) || tournRaw || 'Tournament',
+              event: eventRaw,
+              category: detectCategoryFromText(eventRaw) || paShortCategoryCode(eventRaw) || '',
+              place,
+              fieldSize,
+              pct: (place / fieldSize) * 100,
+              ratingEarned,
+              eventClass
+            });
+          }
+        }
+
+        return { rating, club, results };
+      }
+
+      function loadPsProfileCache() {
+        try {
+          const raw = readStorage(PS_PROFILE_CACHE_KEY, '');
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.updatedAt || (Date.now() - parsed.updatedAt) > PS_PROFILE_TTL_MS) return false;
+          if (!parsed.natalie || !parsed.rylie) return false;
+          psProfileCacheUpdatedAt = parsed.updatedAt;
+          psState.profilesByKey.natalie = { ...parsed.natalie, loaded: true, error: '' };
+          psState.profilesByKey.rylie = { ...parsed.rylie, loaded: true, error: '' };
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function savePsProfileCache() {
+        try {
+          if (psState.profilesByKey.natalie.loaded || psState.profilesByKey.rylie.loaded) {
+            const now = Date.now();
+            psProfileCacheUpdatedAt = now;
+            writeStorage(PS_PROFILE_CACHE_KEY, JSON.stringify({
+              updatedAt: now,
+              natalie: {
+                rating: psState.profilesByKey.natalie.rating || '',
+                club: psState.profilesByKey.natalie.club || 'Maximum Fencing Club',
+                results: psState.profilesByKey.natalie.results || []
+              },
+              rylie: {
+                rating: psState.profilesByKey.rylie.rating || '',
+                club: psState.profilesByKey.rylie.club || 'Maximum Fencing Club',
+                results: psState.profilesByKey.rylie.results || []
+              }
+            }));
+            invalidatePsComputedCache();
+          }
+        } catch (e) {}
+      }
+
+      function ingestPersonalStatsProfileHtml(profileUrl, htmlText) {
+        const key = /100305624|natalie/i.test(profileUrl) ? 'natalie' : (/100334115|rylie/i.test(profileUrl) ? 'rylie' : '');
+        if (!key) return;
+        const parsed = parsePersonalStatsProfileHtml(htmlText, profileUrl);
+        psState.profilesByKey[key] = {
+          rating: parsed.rating || psState.profilesByKey[key].rating || '',
+          club: parsed.club || 'Maximum Fencing Club',
+          results: parsed.results || [],
+          loaded: true,
+          error: ''
+        };
+        savePsProfileCache();
+        if (psState.open) renderPersonalStats();
+      }
+
+      async function ensurePersonalStatsData(options = {}) {
+        const force = Boolean(options.force);
+        if (!force) {
+          loadPsProfileCache();
+        }
+        const needHistory = force || !paState.historyByKey.natalie.loaded || !paState.historyByKey.rylie.loaded;
+        const needProfiles = force || !psState.profilesByKey.natalie.loaded || !psState.profilesByKey.rylie.loaded;
+
+        if (!needHistory && !needProfiles) {
+          renderPersonalStats();
+          return;
+        }
+
+        psState.profileLoading = true;
+        renderPersonalStats();
+
+        const tasks = [];
+
+        if (needHistory) {
+          if (force) {
+            try { writeStorage(PA_H2H_CACHE_KEY, ''); } catch (e) {}
+            paState.historyByKey.natalie.loaded = false;
+            paState.historyByKey.rylie.loaded = false;
+          }
+          tasks.push(prefetchFamilyH2hHistory());
+        }
+
+        if (needProfiles) {
+          tasks.push(
+            Promise.allSettled(
+              Object.values(PS_PROFILES).map(async (prof) => {
+                try {
+                  const htmlText = await fetchRawFromUrl(prof.profileUrl);
+                  const parsed = parsePersonalStatsProfileHtml(htmlText, prof.profileUrl);
+                  psState.profilesByKey[prof.key] = {
+                    rating: parsed.rating || '',
+                    club: parsed.club || 'Maximum Fencing Club',
+                    results: parsed.results || [],
+                    loaded: true,
+                    error: ''
+                  };
+                } catch (err) {
+                  psState.profilesByKey[prof.key] = {
+                    ...psState.profilesByKey[prof.key],
+                    error: (err && err.message) || 'Profile fetch failed'
+                  };
+                }
+              })
+            ).then(() => savePsProfileCache())
+          );
+        }
+
+        await Promise.allSettled(tasks);
+        psState.profileLoading = false;
+        renderPersonalStats();
+      }
+
+      function psGetTimeframeRange(tf) {
+        const now = new Date();
+        if (tf === 'season') {
+          const seasonStartYear = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+          const startTs = Date.UTC(seasonStartYear, 7, 1); // Aug 1
+          const shortNext = String(seasonStartYear + 1).slice(-2);
+          return {
+            startTs,
+            label: `This Season (${seasonStartYear}–${shortNext})`
+          };
+        }
+        if (tf === 'year') {
+          const startTs = now.getTime() - 365 * 24 * 60 * 60 * 1000;
+          return {
+            startTs,
+            label: 'Past 12 Months'
+          };
+        }
+        return {
+          startTs: 0,
+          label: 'All-Time Career'
+        };
+      }
+
+      function psPct(w, l) {
+        const tot = w + l;
+        return tot > 0 ? (w / tot) * 100 : 0;
+      }
+
+      function psFmtSigned(n) {
+        return `${n >= 0 ? '+' : ''}${n}`;
+      }
+
+      function psMedian(arr) {
+        if (!arr || !arr.length) return null;
+        const sorted = arr.slice().sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      }
+
+      function psFmtMedScore(tsArr, trArr) {
+        if (!tsArr || !tsArr.length || !trArr || !trArr.length) return '—';
+        const fmt = (v) => String(Math.ceil(v));
+        return `${fmt(psMedian(tsArr))}–${fmt(psMedian(trArr))}`;
+      }
+
+      function psIsY10Event(b) {
+        const cat = String((b && b.category) || '');
+        return /\b(y[\s-]*10|youth[\s-]*10)\b/i.test(cat) || /y10[a-z]{2}/i.test(cat);
+      }
+
+      function psFmtClosePct(closeCount, totalCount) {
+        if (!totalCount) return '—';
+        return `${Math.round((closeCount / totalCount) * 100)}%`;
+      }
+
+      function psIsPoolBout(b) {
+        if (!b) return false;
+        const bt = String(b.boutType || '');
+        if (/^pool/i.test(bt)) return true;
+        if (/^(de|t\d+|final|semi|quarter|l\d+|table)/i.test(bt)) return false;
+        // Fallback: max touch <= 5 usually indicates a pool bout
+        if (typeof b.ts === 'number' && typeof b.tr === 'number') {
+          return Math.max(b.ts, b.tr) <= 5;
+        }
+        return false;
+      }
+
+      function psNormalizeEventKey(name, dateTs) {
+        const clean = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const dayKey = dateTs ? Math.round(dateTs / 86400000) : 0;
+        return `${clean}|${dayKey}`;
+      }
+
+      function setPersonalStatsOpen(isOpen) {
+        psState.open = Boolean(isOpen);
+        const mainGrid = document.getElementById('app-main-grid');
+        const loader = document.getElementById('app-boot-loader');
+
+        if (psEl.view) {
+          psEl.view.classList.toggle('hidden', !psState.open);
+          psEl.view.classList.toggle('flex', psState.open);
+        }
+        if (psState.open) {
+          if (mainGrid) {
+            mainGrid.classList.add('hidden');
+            mainGrid.classList.remove('grid');
+          }
+          if (loader) loader.classList.add('hidden');
+          // Collapse lookup & settings panels if open
+          if (el.lookupPanel && !el.lookupPanel.classList.contains('hidden')) {
+            el.lookupPanel.classList.add('hidden');
+            if (el.toggleLookupBtn) el.toggleLookupBtn.setAttribute('aria-expanded', 'false');
+          }
+          if (el.settingsPanel && !el.settingsPanel.classList.contains('hidden')) {
+            el.settingsPanel.classList.add('hidden');
+            if (el.toggleSettingsBtn) el.toggleSettingsBtn.setAttribute('aria-expanded', 'false');
+          }
+        } else {
+          if (appBootFinished) {
+            if (mainGrid) {
+              mainGrid.classList.remove('hidden');
+              mainGrid.classList.add('grid');
+            }
+          } else if (loader) {
+            loader.classList.remove('hidden');
+          }
+        }
+
+        if (psEl.headerBtn) {
+          psEl.headerBtn.setAttribute('aria-pressed', String(psState.open));
+          psEl.headerBtn.className = psState.open
+            ? 'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0f294a] text-white ring-2 ring-blue-300/70 transition-colors whitespace-nowrap shadow-xs cursor-pointer'
+            : 'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors whitespace-nowrap shadow-xs cursor-pointer';
+        }
+
+        if (psState.open) {
+          ensurePersonalStatsData({ force: false });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        refreshIcons();
+      }
+
+      function renderPersonalStats() {
+        if (!psEl.view) return;
+        const fKey = psState.fencerKey;
+        const profMeta = PS_PROFILES[fKey];
+        const histObj = paState.historyByKey[fKey] || { bouts: [], loaded: false, error: '' };
+        const profObj = psState.profilesByKey[fKey] || { rating: '', club: profMeta.club, results: [], loaded: false, error: '' };
+        const tfInfo = psGetTimeframeRange(psState.timeframe);
+
+        // Toggle button styles
+        const fActive = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white shadow-2xs transition-all cursor-pointer';
+        const fInactive = 'px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer';
+        if (psEl.fencerNatalieBtn) psEl.fencerNatalieBtn.className = fKey === 'natalie' ? fActive : fInactive;
+        if (psEl.fencerRylieBtn) psEl.fencerRylieBtn.className = fKey === 'rylie' ? fActive : fInactive;
+
+        const tfActive = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer whitespace-nowrap';
+        const tfInactive = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer whitespace-nowrap';
+        if (psEl.tfSeasonBtn) psEl.tfSeasonBtn.className = psState.timeframe === 'season' ? tfActive : tfInactive;
+        if (psEl.tfYearBtn) psEl.tfYearBtn.className = psState.timeframe === 'year' ? tfActive : tfInactive;
+        if (psEl.tfAllBtn) psEl.tfAllBtn.className = psState.timeframe === 'all' ? tfActive : tfInactive;
+
+        // Loading banner
+        const isLoading = Boolean(paState.h2hLoading || psState.profileLoading);
+        const allBouts = Array.isArray(histObj.bouts) ? histObj.bouts : [];
+        const allResults = Array.isArray(profObj.results) ? profObj.results : [];
+
+        if (psEl.loadingBanner) {
+          const showLoader = isLoading && allBouts.length === 0;
+          psEl.loadingBanner.classList.toggle('hidden', !showLoader);
+          psEl.loadingBanner.classList.toggle('flex', showLoader);
+        }
+
+        // Retrieve pre-computed stats from in-memory or daily localStorage cache (compute at most once per day / data update)
+        const computePersonalStatsSummary = () => {
+          const todayKey = psTodayLocalKey();
+          const sig = `${fKey}|${psState.timeframe}|${todayKey}|${allBouts.length}|${allResults.length}|${paH2hCacheUpdatedAt}|${psProfileCacheUpdatedAt}`;
+          if (psComputedMemCache.has(sig)) return psComputedMemCache.get(sig);
+
+          let storedMap = {};
+          try {
+            const raw = readStorage(PS_COMPUTED_CACHE_KEY, '');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && parsed.day === todayKey && parsed.entries) {
+                storedMap = parsed.entries;
+                if (storedMap[sig]) {
+                  psComputedMemCache.set(sig, storedMap[sig]);
+                  return storedMap[sig];
+                }
+              }
+            }
+          } catch (e) {}
+
+          const filteredBouts = allBouts.filter((b) => tfInfo.startTs === 0 || (b.dateTs || 0) >= tfInfo.startTs);
+          const filteredResults = allResults.filter((r) => tfInfo.startTs === 0 || (r.dateTs || 0) >= tfInfo.startTs);
+
+          let wins = 0, losses = 0;
+          let poolW = 0, poolL = 0, poolTs = 0, poolTr = 0, poolScoredBouts = 0;
+          let deW = 0, deL = 0, deTs = 0, deTr = 0, deScoredBouts = 0;
+          let totalTs = 0, totalTr = 0;
+
+          const makeTier = (short) => ({
+            short, w: 0, l: 0, poolW: 0, poolL: 0, deW: 0, deL: 0,
+            poolWinTs: [], poolWinTr: [], poolLossTs: [], poolLossTr: [],
+            deWinTs: [], deWinTr: [], deLossTs: [], deLossTr: [],
+            poolCloseW: 0, poolCloseL: 0, deCloseW: 0, deCloseL: 0
+          });
+          const tiers = {
+            stronger: makeTier('Stronger'),
+            tossup: makeTier('Toss-Up'),
+            weaker: makeTier('Weaker')
+          };
+          const ratingKeys = ['A', 'B', 'C', 'D', 'E', 'U'];
+          const ratingBuckets = {};
+          for (const rk of ratingKeys) ratingBuckets[rk] = makeTier(rk);
+
+          let strengthTrackedBouts = 0;
+          let ratingTrackedBouts = 0;
+
+          const recordBucket = (bucket, isWin, isPool, ts, tr, isY10) => {
+            if (isWin) bucket.w++; else bucket.l++;
+            if (isPool) {
+              if (isWin) bucket.poolW++; else bucket.poolL++;
+            } else {
+              if (isWin) bucket.deW++; else bucket.deL++;
+            }
+            if (ts !== null && tr !== null) {
+              const margin = Math.abs(ts - tr);
+              if (isPool) {
+                if (isWin) {
+                  bucket.poolWinTs.push(ts); bucket.poolWinTr.push(tr);
+                  if (margin <= 1) bucket.poolCloseW++;
+                } else {
+                  bucket.poolLossTs.push(ts); bucket.poolLossTr.push(tr);
+                  if (margin <= 1) bucket.poolCloseL++;
+                }
+              } else {
+                const deCloseThresh = isY10 ? 2 : 3;
+                if (isWin) {
+                  bucket.deWinTs.push(ts); bucket.deWinTr.push(tr);
+                  if (margin <= deCloseThresh) bucket.deCloseW++;
+                } else {
+                  bucket.deLossTs.push(ts); bucket.deLossTr.push(tr);
+                  if (margin <= deCloseThresh) bucket.deCloseL++;
+                }
+              }
+            }
+          };
+
+          const eventMap = new Map();
+          const oppMap = new Map();
+
+          for (const b of filteredBouts) {
+            const isWin = b.outcome === 'V';
+            const isLoss = b.outcome === 'D';
+            if (!isWin && !isLoss) continue;
+
+            if (isWin) wins++; else losses++;
+            const isPool = psIsPoolBout(b);
+
+            let ts = typeof b.ts === 'number' ? b.ts : null;
+            let tr = typeof b.tr === 'number' ? b.tr : null;
+            if ((ts === null || tr === null) && b.score) {
+              const sm = String(b.score).match(/^(\d{1,2})\s*[–:-]\s*(\d{1,2})$/);
+              if (sm) {
+                ts = parseInt(sm[1], 10);
+                tr = parseInt(sm[2], 10);
+              }
+            }
+
+            if (isPool) {
+              if (isWin) poolW++; else poolL++;
+              if (ts !== null && tr !== null) {
+                poolTs += ts; poolTr += tr; poolScoredBouts++;
+              }
+            } else {
+              if (isWin) deW++; else deL++;
+              if (ts !== null && tr !== null) {
+                deTs += ts; deTr += tr; deScoredBouts++;
+              }
+            }
+
+            if (ts !== null && tr !== null) {
+              totalTs += ts; totalTr += tr;
+            }
+
+            const isY10 = psIsY10Event(b);
+            if (typeof b.oppStrength === 'number' && typeof b.myStrength === 'number') {
+              strengthTrackedBouts++;
+              const diff = b.oppStrength - b.myStrength;
+              const bucket = diff < -150 ? tiers.weaker : (diff > 150 ? tiers.stronger : tiers.tossup);
+              recordBucket(bucket, isWin, isPool, ts, tr, isY10);
+            }
+            if (b.oppRating && ratingBuckets[b.oppRating]) {
+              ratingTrackedBouts++;
+              recordBucket(ratingBuckets[b.oppRating], isWin, isPool, ts, tr, isY10);
+            }
+
+            // Per-event summary for Tournament Results drill-down
+            const evKey = `${b.dateTs || 0}|${b.tournament || ''}|${b.category || ''}`;
+            if (!eventMap.has(evKey)) {
+              eventMap.set(evKey, {
+                tournament: b.tournament || 'Tournament',
+                category: b.category || '',
+                dateTs: b.dateTs || 0,
+                poolW: 0, poolL: 0, deW: 0, deL: 0
+              });
+            }
+            const ev = eventMap.get(evKey);
+            if (isPool) { if (isWin) ev.poolW++; else ev.poolL++; }
+            else { if (isWin) ev.deW++; else ev.deL++; }
+
+            // Most Fenced aggregation
+            const oppKey = b.oppFtId ? `ft:${b.oppFtId}` : `nm:${String(b.oppName || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}`;
+            if (oppKey && oppKey !== 'nm:') {
+              if (!oppMap.has(oppKey)) {
+                oppMap.set(oppKey, {
+                  key: oppKey,
+                  name: b.oppName || 'Opponent',
+                  url: b.oppUrl || '',
+                  wins: 0,
+                  losses: 0,
+                  bouts: []
+                });
+              }
+              const entry = oppMap.get(oppKey);
+              if (!entry.url && b.oppUrl) entry.url = b.oppUrl;
+              if (isWin) entry.wins++; else entry.losses++;
+              entry.bouts.push({
+                outcome: b.outcome,
+                score: b.score || '',
+                date: b.date || '',
+                dateTs: b.dateTs || 0,
+                tournament: b.tournament || '',
+                category: b.category || ''
+              });
+            }
+          }
+
+          const finalizeBucket = (s) => ({
+            short: s.short,
+            poolW: s.poolW,
+            poolL: s.poolL,
+            deW: s.deW,
+            deL: s.deL,
+            pWin: psFmtMedScore(s.poolWinTs, s.poolWinTr),
+            pLoss: psFmtMedScore(s.poolLossTs, s.poolLossTr),
+            dWin: psFmtMedScore(s.deWinTs, s.deWinTr),
+            dLoss: psFmtMedScore(s.deLossTs, s.deLossTr),
+            pCloseW: psFmtClosePct(s.poolCloseW, s.poolWinTs.length),
+            pCloseL: psFmtClosePct(s.poolCloseL, s.poolLossTs.length),
+            dCloseW: psFmtClosePct(s.deCloseW, s.deWinTs.length),
+            dCloseL: psFmtClosePct(s.deCloseL, s.deLossTs.length)
+          });
+
+          const finalizedTiers = {
+            stronger: finalizeBucket(tiers.stronger),
+            tossup: finalizeBucket(tiers.tossup),
+            weaker: finalizeBucket(tiers.weaker)
+          };
+          const finalizedRatings = {};
+          for (const rk of ratingKeys) finalizedRatings[rk] = finalizeBucket(ratingBuckets[rk]);
+
+          // Match Tournament Results with per-event Pool/DE records once
+          const allEventSummaries = Array.from(eventMap.values());
+          const eventSummaryByKey = new Map();
+          for (const ev of allEventSummaries) {
+            const ek = psNormalizeEventKey(ev.tournament, ev.dateTs);
+            if (!eventSummaryByKey.has(ek)) eventSummaryByKey.set(ek, []);
+            eventSummaryByKey.get(ek).push(ev);
+          }
+          const findBoutSummaryForResult = (r) => {
+            const rk = psNormalizeEventKey(r.tournament, r.dateTs);
+            let cands = eventSummaryByKey.get(rk);
+            if (!cands || !cands.length) {
+              cands = allEventSummaries.filter((ev) => Math.abs((ev.dateTs || 0) - (r.dateTs || 0)) <= 2 * 86400000);
+            }
+            if (!cands.length) return null;
+            if (cands.length === 1) return cands[0];
+            return cands.find((ev) => r.category && ev.category && ev.category === r.category) || cands[0];
+          };
+
+          const bucketItems = { t8: [], top40: [], bottom60: [] };
+          for (const r of filteredResults) {
+            const ev = findBoutSummaryForResult(r);
+            const enriched = {
+              tournament: r.tournament,
+              category: r.category || '',
+              event: r.event || '',
+              date: r.date || '',
+              dateTs: r.dateTs || 0,
+              place: r.place,
+              fieldSize: r.fieldSize,
+              pct: r.pct,
+              ev: ev ? { poolW: ev.poolW, poolL: ev.poolL, deW: ev.deW, deL: ev.deL } : null
+            };
+            if (r.place <= 8) bucketItems.t8.push(enriched);
+            else if (r.pct <= 40) bucketItems.top40.push(enriched);
+            else bucketItems.bottom60.push(enriched);
+          }
+          Object.values(bucketItems).forEach((arr) => arr.sort((a, b) => (b.dateTs || 0) - (a.dateTs || 0)));
+
+          const mfMinBouts = psState.timeframe === 'season' ? 2 : 3;
+          const mostFenced = Array.from(oppMap.values())
+            .map((o) => {
+              const total = o.wins + o.losses;
+              o.total = total;
+              o.winRate = total > 0 ? (o.wins / total) * 100 : 0;
+              o.bouts.sort((a, b) => (b.dateTs || 0) - (a.dateTs || 0));
+              return o;
+            })
+            .filter((o) => o.total >= mfMinBouts);
+
+          const totalBouts = wins + losses;
+          const summary = {
+            wins, losses, totalBouts,
+            winPct: psPct(wins, losses),
+            poolW, poolL, poolPct: psPct(poolW, poolL), poolTs, poolTr, poolScoredBouts,
+            deW, deL, dePct: psPct(deW, deL), deTs, deTr, deScoredBouts,
+            totalTs, totalTr,
+            ind: totalTs - totalTr,
+            tsShare: (totalTs + totalTr) > 0 ? (totalTs / (totalTs + totalTr)) * 100 : 50,
+            strengthTrackedBouts,
+            ratingTrackedBouts,
+            tiers: finalizedTiers,
+            ratings: finalizedRatings,
+            tCount: filteredResults.length,
+            bucketItems,
+            mfMinBouts,
+            mostFenced
+          };
+
+          psComputedMemCache.set(sig, summary);
+          if (allBouts.length > 0 || allResults.length > 0) {
+            try {
+              storedMap[sig] = summary;
+              writeStorage(PS_COMPUTED_CACHE_KEY, JSON.stringify({ day: todayKey, entries: storedMap }));
+            } catch (e) {}
+          }
+          return summary;
+        };
+
+        const stats = computePersonalStatsSummary();
+
+        // 1. Profile Header
+        if (psEl.name) psEl.name.textContent = profMeta.name;
+        if (psEl.ftLink) psEl.ftLink.href = profMeta.profileUrl;
+        if (psEl.rating) {
+          if (profObj.rating) {
+            psEl.rating.textContent = profObj.rating;
+            psEl.rating.classList.remove('hidden');
+          } else {
+            psEl.rating.classList.add('hidden');
+          }
+        }
+        if (psEl.meta) {
+          psEl.meta.textContent = profObj.club || profMeta.club;
+        }
+        if (psEl.bigPct) psEl.bigPct.textContent = stats.totalBouts ? `${stats.winPct.toFixed(1)}%` : '—';
+        if (psEl.bigWl) psEl.bigWl.textContent = stats.totalBouts ? `${stats.wins}–${stats.losses} (${stats.totalBouts} bouts)` : 'No bouts in range';
+
+        // 2. Pool vs DE Bars
+        if (psEl.poolTxt) psEl.poolTxt.textContent = (stats.poolW + stats.poolL) ? `${stats.poolW}–${stats.poolL} (${stats.poolPct.toFixed(1)}%)` : '0–0';
+        if (psEl.poolBar) psEl.poolBar.style.width = `${stats.poolPct.toFixed(1)}%`;
+        if (psEl.poolSub) {
+          const pAvg = stats.poolScoredBouts ? ` · Avg ${(stats.poolTs / stats.poolScoredBouts).toFixed(1)}–${(stats.poolTr / stats.poolScoredBouts).toFixed(1)}` : '';
+          psEl.poolSub.textContent = (stats.poolW + stats.poolL) ? `${stats.poolTs.toLocaleString()} TS · ${stats.poolTr.toLocaleString()} TR (${psFmtSigned(stats.poolTs - stats.poolTr)})${pAvg}` : 'No pool bouts';
+        }
+
+        if (psEl.deTxt) psEl.deTxt.textContent = (stats.deW + stats.deL) ? `${stats.deW}–${stats.deL} (${stats.dePct.toFixed(1)}%)` : '0–0';
+        if (psEl.deBar) psEl.deBar.style.width = `${stats.dePct.toFixed(1)}%`;
+        if (psEl.deSub) {
+          const dAvg = stats.deScoredBouts ? ` · Avg ${(stats.deTs / stats.deScoredBouts).toFixed(1)}–${(stats.deTr / stats.deScoredBouts).toFixed(1)}` : '';
+          psEl.deSub.textContent = (stats.deW + stats.deL) ? `${stats.deTs.toLocaleString()} TS · ${stats.deTr.toLocaleString()} TR (${psFmtSigned(stats.deTs - stats.deTr)})${dAvg}` : 'No DE bouts';
+        }
+
+        // 3. Touches Given vs Received
+        if (psEl.indBadge) {
+          psEl.indBadge.textContent = `Ind ${psFmtSigned(stats.ind)}`;
+          psEl.indBadge.className = stats.ind >= 0
+            ? 'text-xs font-bold text-emerald-700 tabular-nums'
+            : 'text-xs font-bold text-rose-700 tabular-nums';
+        }
+        if (psEl.tsBar) psEl.tsBar.style.width = `${stats.tsShare.toFixed(1)}%`;
+        if (psEl.tsLbl) psEl.tsLbl.textContent = `Given: ${stats.totalTs.toLocaleString()} (${stats.tsShare.toFixed(1)}%)`;
+        if (psEl.trLbl) psEl.trLbl.textContent = `Received: ${stats.totalTr.toLocaleString()} (${(100 - stats.tsShare).toFixed(1)}%)`;
+
+        const renderMatchupCard = (s, tone, divTone, titleCls) => {
+          const poolTot = s.poolW + s.poolL;
+          const deTot = s.deW + s.deL;
+          const poolP = psPct(s.poolW, s.poolL);
+          const deP = psPct(s.deW, s.deL);
+          return `<div class="rounded-xl border p-2 sm:p-2.5 text-center flex flex-col ${tone}">
+            <div class="flex-1">
+              <div class="${titleCls}">${s.short}</div>
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center mt-1 text-sm sm:text-base font-bold tabular-nums leading-tight">
+                <span class="text-center whitespace-nowrap">${poolTot ? poolP.toFixed(0) + '%' : '—'}</span>
+                <span class="px-1 font-normal opacity-35">|</span>
+                <span class="text-center whitespace-nowrap">${deTot ? deP.toFixed(0) + '%' : '—'}</span>
+              </div>
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center mt-0.5 text-[9.5px] sm:text-[10px] font-medium tabular-nums opacity-80 leading-tight">
+                <span class="text-center whitespace-nowrap"><span class="sm:hidden">P</span><span class="hidden sm:inline">Pools</span> ${s.poolW}–${s.poolL}</span>
+                <span class="px-1 font-normal opacity-35">|</span>
+                <span class="text-center whitespace-nowrap">DE ${s.deW}–${s.deL}</span>
+              </div>
+            </div>
+            <div class="mt-2 pt-1.5 border-t ${divTone} text-[10px] sm:text-[11px] tabular-nums flex flex-col gap-0.5">
+              <div class="text-[9.5px] font-medium italic opacity-55 mb-0.5">Median Score</div>
+              <div class="grid grid-cols-[18px_1fr_1fr] sm:grid-cols-[62px_1fr_1fr] items-center opacity-60 font-semibold">
+                <span></span>
+                <span class="text-center whitespace-nowrap"><span class="sm:hidden">In W</span><span class="hidden sm:inline">In Wins</span></span>
+                <span class="text-center whitespace-nowrap"><span class="sm:hidden">In L</span><span class="hidden sm:inline">In Losses</span></span>
+              </div>
+              <div class="grid grid-cols-[18px_1fr_1fr] sm:grid-cols-[62px_1fr_1fr] items-center">
+                <span class="text-left font-semibold opacity-75 whitespace-nowrap"><span class="sm:hidden">P</span><span class="hidden sm:inline">Pools</span></span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.pWin}</span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.pLoss}</span>
+              </div>
+              <div class="grid grid-cols-[18px_1fr_1fr] sm:grid-cols-[62px_1fr_1fr] items-center">
+                <span class="text-left font-semibold opacity-75 whitespace-nowrap">DE</span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.dWin}</span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.dLoss}</span>
+              </div>
+            </div>
+            <div class="mt-2 pt-1.5 border-t ${divTone} text-[10px] sm:text-[11px] tabular-nums flex flex-col gap-0.5">
+              <div class="text-[9.5px] font-medium italic opacity-55 mb-0.5">Close Bout %</div>
+              <div class="grid grid-cols-[18px_1fr_1fr] sm:grid-cols-[62px_1fr_1fr] items-center opacity-60 font-semibold">
+                <span></span>
+                <span class="text-center whitespace-nowrap"><span class="sm:hidden">In W</span><span class="hidden sm:inline">In Wins</span></span>
+                <span class="text-center whitespace-nowrap"><span class="sm:hidden">In L</span><span class="hidden sm:inline">In Losses</span></span>
+              </div>
+              <div class="grid grid-cols-[18px_1fr_1fr] sm:grid-cols-[62px_1fr_1fr] items-center">
+                <span class="text-left font-semibold opacity-75 whitespace-nowrap"><span class="sm:hidden">P</span><span class="hidden sm:inline">Pools (≤1)</span></span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.pCloseW}</span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.pCloseL}</span>
+              </div>
+              <div class="grid grid-cols-[18px_1fr_1fr] sm:grid-cols-[62px_1fr_1fr] items-center">
+                <span class="text-left font-semibold opacity-75 whitespace-nowrap"><span class="sm:hidden">DE</span><span class="hidden sm:inline">DE (≤3)</span></span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.dCloseW}</span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.dCloseL}</span>
+              </div>
+            </div>
+          </div>`;
+        };
+
+        // 4. Win Rate by Opponent Strength (±150) — Stronger (rose) -> Toss-Up (amber) -> Weaker (emerald)
+        if (psEl.tiersNote) {
+          psEl.tiersNote.textContent = stats.strengthTrackedBouts ? `${stats.strengthTrackedBouts.toLocaleString()} rated bouts` : '';
+        }
+        if (psEl.tiers) {
+          const tierSpecs = [
+            { s: stats.tiers.stronger, tone: 'bg-rose-50 border-rose-200 text-rose-900', div: 'border-rose-200/80' },
+            { s: stats.tiers.tossup, tone: 'bg-amber-50 border-amber-200 text-amber-900', div: 'border-amber-200/80' },
+            { s: stats.tiers.weaker, tone: 'bg-emerald-50 border-emerald-200 text-emerald-900', div: 'border-emerald-200/80' }
+          ];
+          psEl.tiers.innerHTML = tierSpecs.map((item) =>
+            renderMatchupCard(item.s, item.tone, item.div, 'text-[10px] font-semibold uppercase tracking-wide opacity-80')
+          ).join('');
+        }
+
+        // 5. Win Rate by Opponent Rating (A–U) — column-aligned with Strength tiers (A/B rose, C/D amber, E/U emerald)
+        if (psEl.ratingsNote) {
+          psEl.ratingsNote.textContent = stats.ratingTrackedBouts ? `${stats.ratingTrackedBouts.toLocaleString()} bouts` : '';
+        }
+        if (psEl.ratings) {
+          const ratingSpecs = [
+            { k: 'A', tone: 'bg-rose-50 border-rose-200 text-rose-900', div: 'border-rose-200/80' },
+            { k: 'C', tone: 'bg-amber-50 border-amber-200 text-amber-900', div: 'border-amber-200/80' },
+            { k: 'E', tone: 'bg-emerald-50 border-emerald-200 text-emerald-900', div: 'border-emerald-200/80' },
+            { k: 'B', tone: 'bg-rose-50 border-rose-200 text-rose-900', div: 'border-rose-200/80' },
+            { k: 'D', tone: 'bg-amber-50 border-amber-200 text-amber-900', div: 'border-amber-200/80' },
+            { k: 'U', tone: 'bg-emerald-50 border-emerald-200 text-emerald-900', div: 'border-emerald-200/80' }
+          ];
+          psEl.ratings.innerHTML = ratingSpecs.map((item) =>
+            renderMatchupCard(stats.ratings[item.k], item.tone, item.div, 'text-xs font-bold uppercase tracking-wide opacity-85')
+          ).join('');
+        }
+
+        // 6. Tournament Results: Clickable T8 (place <= 8) / Top 40% / Bottom 60% Bar + Drill-Down Drawer
+        const tCount = stats.tCount;
+        const bucketItems = stats.bucketItems;
+        if (psEl.tournTotalBadge) {
+          psEl.tournTotalBadge.textContent = `${tCount} ${tCount === 1 ? 'event' : 'events'}`;
+        }
+        const tBuckets = [
+          { key: 't8', label: 'T8', items: bucketItems.t8, barCls: 'bg-emerald-500 hover:bg-emerald-600 text-white', dotCls: 'bg-emerald-500', textCls: 'text-emerald-800' },
+          { key: 'top40', label: 'Top 40%', items: bucketItems.top40, barCls: 'bg-blue-500 hover:bg-blue-600 text-white', dotCls: 'bg-blue-500', textCls: 'text-blue-800' },
+          { key: 'bottom60', label: 'Bottom 60%', items: bucketItems.bottom60, barCls: 'bg-slate-300 hover:bg-slate-400/80 text-slate-800', dotCls: 'bg-slate-400', textCls: 'text-slate-600' }
+        ];
+        if (psState.selectedTournBucket && !(bucketItems[psState.selectedTournBucket] && bucketItems[psState.selectedTournBucket].length)) {
+          psState.selectedTournBucket = null;
+        }
+        if (psEl.tournBar) {
+          if (tCount === 0) {
+            psEl.tournBar.innerHTML = '<div class="h-8 w-full rounded-xl bg-slate-100 flex items-center justify-center text-[11px] font-medium text-slate-400">No tournament results in this timeframe</div>';
+          } else {
+            const visibleBuckets = tBuckets.filter((bk) => bk.items.length > 0);
+            psEl.tournBar.innerHTML = visibleBuckets.map((bk, idx) => {
+              const cnt = bk.items.length;
+              const share = (cnt / tCount) * 100;
+              const isSel = psState.selectedTournBucket === bk.key;
+              const innerLabel = `${cnt} (${share.toFixed(0)}%)`;
+              const roundCls = visibleBuckets.length === 1
+                ? 'rounded-xl'
+                : (idx === 0 ? 'rounded-l-xl' : (idx === visibleBuckets.length - 1 ? 'rounded-r-xl' : ''));
+              const activeRing = isSel ? 'ring-2 ring-inset ring-slate-900/25 brightness-95' : '';
+              const labelCls = isSel ? 'font-bold underline underline-offset-2' : 'font-semibold';
+              return `<button type="button" data-ps-tourn-bucket="${bk.key}" aria-pressed="${isSel}" style="width: ${share.toFixed(2)}%" class="min-w-[64px] flex flex-col items-center cursor-pointer focus:outline-none group" title="${bk.label}: ${cnt} events (${share.toFixed(1)}%) — click to view">
+                <span class="w-full h-8 ${bk.barCls} ${roundCls} ${activeRing} flex items-center justify-center text-[11px] font-bold tabular-nums whitespace-nowrap overflow-hidden px-1 transition-all">${innerLabel}</span>
+                <span class="mt-1.5 text-[11px] ${bk.textCls} ${labelCls} text-center leading-tight whitespace-nowrap">${bk.label}</span>
+              </button>`;
+            }).join('');
+
+            psEl.tournBar.querySelectorAll('button[data-ps-tourn-bucket]').forEach((btn) => {
+              btn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                const bk = btn.getAttribute('data-ps-tourn-bucket');
+                psState.selectedTournBucket = (psState.selectedTournBucket === bk) ? null : bk;
+                psState.tournDrawerLimit = 5;
+                renderPersonalStats();
+              });
+            });
+          }
+        }
+        if (psEl.tournDrawer) {
+          const activeBk = psState.selectedTournBucket ? tBuckets.find((b) => b.key === psState.selectedTournBucket) : null;
+          if (!activeBk || !activeBk.items.length) {
+            psEl.tournDrawer.classList.add('hidden');
+            psEl.tournDrawer.classList.remove('flex');
+            psEl.tournDrawer.innerHTML = '';
+          } else {
+            psEl.tournDrawer.classList.remove('hidden');
+            psEl.tournDrawer.classList.add('flex');
+            const cap = psState.tournDrawerLimit || 5;
+            const visibleItems = activeBk.items.slice(0, cap);
+            const remaining = Math.max(0, activeBk.items.length - visibleItems.length);
+            const rowsHtml = visibleItems.map((r) => {
+              const ev = r.ev;
+              const metaSub = [r.category || r.event, r.date].filter(Boolean).join(' · ');
+              const poolCell = ev && (ev.poolW + ev.poolL) > 0
+                ? `<span class="inline-block w-full text-center px-1 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px] whitespace-nowrap">P ${ev.poolW}–${ev.poolL}</span>`
+                : `<span class="inline-block w-full text-center text-[11px] text-slate-300">—</span>`;
+              const deCell = ev && (ev.deW + ev.deL) > 0
+                ? `<span class="inline-block w-full text-center px-1 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px] whitespace-nowrap">DE ${ev.deW}–${ev.deL}</span>`
+                : `<span class="inline-block w-full text-center text-[11px] text-slate-300">—</span>`;
+              return `<div class="px-3 py-2 bg-white grid grid-cols-[minmax(0,1fr)_52px_58px_56px] sm:grid-cols-[minmax(0,1fr)_58px_64px_64px] items-center gap-1.5 sm:gap-2 text-xs tabular-nums">
+                <div class="min-w-0">
+                  <div class="font-semibold text-slate-900 truncate">${escapeHtml(r.tournament)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml(metaSub)}</div>
+                </div>
+                <div>${poolCell}</div>
+                <div>${deCell}</div>
+                <div>
+                  <span class="inline-block w-full text-center px-1.5 py-0.5 rounded-md border text-[11px] font-bold bg-blue-50 text-blue-700 border-blue-200 whitespace-nowrap">${r.place}/${r.fieldSize}</span>
+                </div>
+              </div>`;
+            }).join('');
+            const footerHtml = (remaining > 0 || cap > 5)
+              ? `<div class="px-3 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-center gap-4 text-xs">
+                  ${remaining > 0 ? `<button type="button" data-ps-tourn-more="1" class="font-semibold text-blue-600 hover:text-blue-700 cursor-pointer">Show more (${remaining} left)</button>` : ''}
+                  ${cap > 5 ? `<button type="button" data-ps-tourn-less="1" class="font-medium text-slate-500 hover:text-slate-700 cursor-pointer">Show less</button>` : ''}
+                </div>`
+              : '';
+            psEl.tournDrawer.innerHTML = `
+              <div class="px-3 py-2 bg-slate-100/90 border-b border-slate-200/80 flex items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-1.5 font-semibold text-slate-700">
+                  <span class="w-2 h-2 rounded-full ${activeBk.dotCls} shrink-0"></span>
+                  <span>${activeBk.label} Finishes (${activeBk.items.length})</span>
+                </div>
+                <button type="button" data-ps-tourn-close="1" class="text-slate-400 hover:text-slate-700 p-0.5 rounded cursor-pointer" aria-label="Close list">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="divide-y divide-slate-100">${rowsHtml}</div>
+              ${footerHtml}
+            `;
+            const closeBtn = psEl.tournDrawer.querySelector('[data-ps-tourn-close]');
+            if (closeBtn) {
+              closeBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                psState.selectedTournBucket = null;
+                psState.tournDrawerLimit = 5;
+                renderPersonalStats();
+              });
+            }
+            const moreBtn = psEl.tournDrawer.querySelector('[data-ps-tourn-more]');
+            if (moreBtn) {
+              moreBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                psState.tournDrawerLimit = (psState.tournDrawerLimit || 5) + 10;
+                renderPersonalStats();
+              });
+            }
+            const lessBtn = psEl.tournDrawer.querySelector('[data-ps-tourn-less]');
+            if (lessBtn) {
+              lessBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                psState.tournDrawerLimit = 5;
+                renderPersonalStats();
+              });
+            }
+          }
+        }
+
+        // 7. Most Fenced (cached list, shallow-copied for sort)
+        const mfMinBouts = stats.mfMinBouts;
+        const mostFenced = stats.mostFenced.slice();
+        const dir = psState.mfSortDir === 'asc' ? 1 : -1;
+        mostFenced.sort((a, b) => {
+          if (psState.mfSortBy === 'name') {
+            const c = a.name.localeCompare(b.name);
+            if (c !== 0) return c * dir;
+            return b.total - a.total;
+          }
+          if (psState.mfSortBy === 'winrate') {
+            if (a.winRate !== b.winRate) return (a.winRate - b.winRate) * dir;
+            if (a.total !== b.total) return b.total - a.total;
+            return a.name.localeCompare(b.name);
+          }
+          // Default: total bouts
+          if (a.total !== b.total) return (a.total - b.total) * dir;
+          if (a.winRate !== b.winRate) return b.winRate - a.winRate;
+          return a.name.localeCompare(b.name);
+        });
+
+        // Update sort header indicators
+        const setSortStyle = (btn, indEl, colKey) => {
+          const isActive = psState.mfSortBy === colKey;
+          if (indEl) indEl.textContent = isActive ? (psState.mfSortDir === 'asc' ? '↑' : '↓') : '';
+          if (btn) {
+            btn.classList.toggle('text-blue-700', isActive);
+            btn.classList.toggle('text-slate-500', !isActive);
+          }
+        };
+        setSortStyle(psEl.mfSortName, psEl.mfIndName, 'name');
+        setSortStyle(psEl.mfSortBouts, psEl.mfIndBouts, 'bouts');
+        setSortStyle(psEl.mfSortWinrate, psEl.mfIndWinrate, 'winrate');
+
+        if (psEl.mostFencedList) {
+          if (!mostFenced.length) {
+            psEl.mostFencedList.innerHTML = `<div class="px-4 py-5 text-xs text-slate-400 text-center">No opponents fenced ${mfMinBouts} or more times in ${escapeHtml(tfInfo.label.toLowerCase())}.</div>`;
+          } else {
+            const mfCap = psState.mfLimit || 10;
+            const visibleMostFenced = mostFenced.slice(0, mfCap);
+            const mfRemaining = Math.max(0, mostFenced.length - visibleMostFenced.length);
+            const mfRowsHtml = visibleMostFenced.map((opp) => {
+              const isExpanded = psState.expandedOppKeys.has(opp.key);
+              const wrTone = opp.winRate >= 60
+                ? 'text-emerald-700 bg-emerald-50 border-emerald-200/80'
+                : (opp.winRate <= 40 ? 'text-rose-700 bg-rose-50 border-rose-200/80' : 'text-amber-800 bg-amber-50 border-amber-200/80');
+              const chevronCls = isExpanded ? 'rotate-90 text-blue-600' : 'text-slate-400';
+
+              const boutsHtml = isExpanded
+                ? `<div class="bg-slate-50/90 border-t border-slate-100 px-3 sm:px-4 py-2 flex flex-col gap-1.5">
+                    ${opp.bouts.map((b) => {
+                      const isV = b.outcome === 'V';
+                      const badgeCls = isV
+                        ? 'px-1.5 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 shrink-0 tabular-nums'
+                        : 'px-1.5 py-0.5 rounded font-bold bg-rose-100 text-rose-800 shrink-0 tabular-nums';
+                      const badgeText = `${isV ? 'V' : 'D'}${b.score ? ' ' + b.score : ''}`;
+                      const fmtDate = paFormatDateMMDDYY(b.date, b.dateTs);
+                      const metaParts = [fmtDate, b.tournament, b.category].filter(Boolean).join(' · ');
+                      return `<div class="flex items-center gap-1.5 text-[11px] leading-snug min-w-0">
+                        <span class="${badgeCls}">${escapeHtml(badgeText)}</span>
+                        <span class="text-slate-600 truncate" title="${escapeHtml(metaParts)}">${escapeHtml(metaParts)}</span>
+                      </div>`;
+                    }).join('')}
+                  </div>`
+                : '';
+
+              return `<div>
+                <div data-ps-opp-key="${escapeHtml(opp.key)}" role="button" tabindex="0" aria-expanded="${isExpanded}" class="ps-mf-row px-3 sm:px-4 py-2.5 hover:bg-blue-50/40 transition-colors cursor-pointer grid grid-cols-[minmax(0,1fr)_58px_108px] sm:grid-cols-[minmax(0,1fr)_72px_132px] items-center gap-2 text-xs">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 transition-transform ${chevronCls}"></i>
+                    <span class="font-semibold text-slate-900 truncate">${escapeHtml(opp.name)}</span>
+                    ${opp.url ? `<a href="${escapeHtml(opp.url)}" target="_blank" rel="noopener noreferrer" data-ps-ft-link="1" class="text-slate-400 hover:text-blue-600 shrink-0 p-0.5" title="Open on FencingTracker" aria-label="Open ${escapeHtml(opp.name)} on FencingTracker"><i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+                  </div>
+                  <div class="text-right font-bold text-slate-800 tabular-nums">${opp.total}</div>
+                  <div class="flex items-center justify-end gap-1.5 tabular-nums">
+                    <span class="text-[11px] font-medium text-slate-500">${opp.wins}–${opp.losses}</span>
+                    <span class="px-1.5 py-0.5 rounded-md border text-[11px] font-bold ${wrTone} min-w-[42px] text-center">${opp.winRate.toFixed(0)}%</span>
+                  </div>
+                </div>
+                ${boutsHtml}
+              </div>`;
+            }).join('');
+            const mfFooterHtml = (mfRemaining > 0 || mfCap > 10)
+              ? `<div class="px-3 py-2.5 bg-slate-50 flex items-center justify-center gap-4 text-xs">
+                  ${mfRemaining > 0 ? `<button type="button" data-ps-mf-more="1" class="font-semibold text-blue-600 hover:text-blue-700 cursor-pointer">Show more (${mfRemaining} left)</button>` : ''}
+                  ${mfCap > 10 ? `<button type="button" data-ps-mf-less="1" class="font-medium text-slate-500 hover:text-slate-700 cursor-pointer">Show less</button>` : ''}
+                </div>`
+              : '';
+            psEl.mostFencedList.innerHTML = mfRowsHtml + mfFooterHtml;
+            const mfMoreBtn = psEl.mostFencedList.querySelector('[data-ps-mf-more]');
+            if (mfMoreBtn) {
+              mfMoreBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                psState.mfLimit = (psState.mfLimit || 10) + 15;
+                renderPersonalStats();
+              });
+            }
+            const mfLessBtn = psEl.mostFencedList.querySelector('[data-ps-mf-less]');
+            if (mfLessBtn) {
+              mfLessBtn.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                psState.mfLimit = 10;
+                renderPersonalStats();
+              });
+            }
+          }
+        }
+
+        refreshIcons();
+      }
+
+      // Wire Personal Stats listeners
+      if (psEl.headerBtn) {
+        psEl.headerBtn.addEventListener('click', () => setPersonalStatsOpen(!psState.open));
+      }
+      if (psEl.backBtn) {
+        psEl.backBtn.addEventListener('click', () => setPersonalStatsOpen(false));
+      }
+      if (psEl.fencerNatalieBtn) {
+        psEl.fencerNatalieBtn.addEventListener('click', () => {
+          psState.fencerKey = 'natalie';
+          psState.expandedOppKeys.clear();
+          psState.selectedTournBucket = null;
+        psState.mfLimit = 10;
+          renderPersonalStats();
+        });
+      }
+      if (psEl.fencerRylieBtn) {
+        psEl.fencerRylieBtn.addEventListener('click', () => {
+          psState.fencerKey = 'rylie';
+          psState.expandedOppKeys.clear();
+          psState.selectedTournBucket = null;
+        psState.mfLimit = 10;
+          renderPersonalStats();
+        });
+      }
+      const setPsTimeframe = (tf) => {
+        psState.timeframe = tf;
+        psState.expandedOppKeys.clear();
+        psState.selectedTournBucket = null;
+        psState.mfLimit = 10;
+        renderPersonalStats();
+      };
+
+
+      if (psEl.tfSeasonBtn) psEl.tfSeasonBtn.addEventListener('click', () => setPsTimeframe('season'));
+      if (psEl.tfYearBtn) psEl.tfYearBtn.addEventListener('click', () => setPsTimeframe('year'));
+      if (psEl.tfAllBtn) psEl.tfAllBtn.addEventListener('click', () => setPsTimeframe('all'));
+
+      const handleMfSort = (col) => {
+        if (psState.mfSortBy === col) {
+          psState.mfSortDir = psState.mfSortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          psState.mfSortBy = col;
+          psState.mfSortDir = col === 'name' ? 'asc' : 'desc';
+        }
+        renderPersonalStats();
+      };
+      if (psEl.mfSortName) psEl.mfSortName.addEventListener('click', () => handleMfSort('name'));
+      if (psEl.mfSortBouts) psEl.mfSortBouts.addEventListener('click', () => handleMfSort('bouts'));
+      if (psEl.mfSortWinrate) psEl.mfSortWinrate.addEventListener('click', () => handleMfSort('winrate'));
+
+      if (psEl.mostFencedList) {
+        const toggleOppRow = (row) => {
+          const oppKey = row && row.getAttribute('data-ps-opp-key');
+          if (!oppKey) return;
+          if (psState.expandedOppKeys.has(oppKey)) {
+            psState.expandedOppKeys.delete(oppKey);
+          } else {
+            psState.expandedOppKeys.add(oppKey);
+          }
+          renderPersonalStats();
+        };
+        psEl.mostFencedList.addEventListener('click', (e) => {
+          if (e.target && e.target.closest('a[data-ps-ft-link]')) return;
+          const row = e.target && e.target.closest('.ps-mf-row');
+          if (row) toggleOppRow(row);
+        });
+        psEl.mostFencedList.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          const row = e.target && e.target.closest('.ps-mf-row');
+          if (row) {
+            e.preventDefault();
+            toggleOppRow(row);
+          }
+        });
+      }
+
+      // Start app boot only after all declarations (including Pool Analyzer & Personal Stats state) are initialized
       bootApp();
 
-      // Kick off non-blocking H2H pre-fetch shortly after initial pools render
+      // Kick off non-blocking H2H & stats pre-fetch in the background after front page renders
       setTimeout(() => {
         try {
           prefetchFamilyH2hHistory();
         } catch (e) {}
-      }, 300);
+      }, 1200);
     })();
   </script>
 </body>
