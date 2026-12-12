@@ -6756,7 +6756,7 @@
         const otherTag = targetKey === 'rylie' ? 'N' : 'R';
         const targetFencer = roster.find((f) => getFamilyMemberTag(f) === targetTag);
         const otherFencer = roster.find((f) => getFamilyMemberTag(f) === otherTag);
-        if (swapOther && otherFencer) {
+        if (swapOther && targetFencer && otherFencer) {
           paState.selectedKeys.delete(paGetFencerKey(otherFencer));
         }
         if (targetFencer) {
@@ -7096,6 +7096,8 @@
         const inactiveCls = 'px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer';
         natBtn.className = isNat ? activeCls : inactiveCls;
         rylBtn.className = !isNat ? activeCls : inactiveCls;
+        natBtn.setAttribute('aria-pressed', String(isNat));
+        rylBtn.setAttribute('aria-pressed', String(!isNat));
       }
 
       function paGetLiveScoreStorageKey(fencerKey) {
@@ -8308,29 +8310,35 @@
           renderPaAll();
         });
       }
-      if (paEl.targetNatalieBtn) {
-        paEl.targetNatalieBtn.addEventListener('click', () => {
-          paState.targetKey = 'natalie';
-          paState.manualTargetOverride = true;
-          if (!paHasUploadedPoolSheet()) {
-            paPreselectTargetFencer('natalie', { swapOther: true });
-            paState.lastProjectedPoolSig = paGetProjectedPoolSignature('natalie');
+      const selectPaTarget = (key) => {
+        const nextKey = key === 'rylie' ? 'rylie' : 'natalie';
+        paState.targetKey = nextKey;
+        paState.manualTargetOverride = true;
+        paState.selectedScoreFencerKey = null;
+        if (paHasUploadedPoolSheet()) {
+          const targetTag = nextKey === 'rylie' ? 'R' : 'N';
+          const matchIdx = paState.ftlPools.findIndex((p) =>
+            Array.isArray(p.fencers) && p.fencers.some((f) => getFamilyMemberTag(f) === targetTag)
+          );
+          if (matchIdx !== -1) {
+            paState.activeFtlPoolIdx = matchIdx;
+            const matchPool = paState.ftlPools[matchIdx];
+            if (matchPool && Array.isArray(matchPool.fencers)) {
+              paSyncPoolToRosterSelection(matchPool.fencers);
+            }
           }
-          paSaveCurrentEventState();
-          renderPaAll();
-        });
+        } else {
+          paPreselectTargetFencer(nextKey, { swapOther: true });
+          paState.lastProjectedPoolSig = paGetProjectedPoolSignature(nextKey);
+        }
+        paSaveCurrentEventState();
+        renderPaAll();
+      };
+      if (paEl.targetNatalieBtn) {
+        paEl.targetNatalieBtn.addEventListener('click', () => selectPaTarget('natalie'));
       }
       if (paEl.targetRylieBtn) {
-        paEl.targetRylieBtn.addEventListener('click', () => {
-          paState.targetKey = 'rylie';
-          paState.manualTargetOverride = true;
-          if (!paHasUploadedPoolSheet()) {
-            paPreselectTargetFencer('rylie', { swapOther: true });
-            paState.lastProjectedPoolSig = paGetProjectedPoolSignature('rylie');
-          }
-          paSaveCurrentEventState();
-          renderPaAll();
-        });
+        paEl.targetRylieBtn.addEventListener('click', () => selectPaTarget('rylie'));
       }
       if (paEl.sortSeedBtn) {
         paEl.sortSeedBtn.addEventListener('click', () => {
