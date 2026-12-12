@@ -453,6 +453,44 @@
           </div>
         </div>
 
+        <!-- Live Score Input Bar -->
+        <form id="pa-live-score-form" class="px-3.5 sm:px-4 py-2 border-b border-slate-200/80 bg-slate-50/80 flex flex-wrap items-center gap-2">
+          <label for="pa-live-score-left" class="text-[11px] sm:text-xs font-semibold text-slate-700 whitespace-nowrap shrink-0">Add score</label>
+          <span id="pa-live-score-target" class="text-[11px] font-medium text-slate-500 truncate max-w-[170px] sm:max-w-[220px]">Select a fencer below</span>
+          <div class="flex items-center gap-1.5 ml-auto">
+            <div id="pa-live-score-box" class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-1.5 py-0.5 focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-400 transition-shadow cursor-text">
+              <input
+                id="pa-live-score-left"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]"
+                maxlength="1"
+                autocomplete="off"
+                aria-label="Your score digit"
+                placeholder="5"
+                class="w-6 py-0.5 bg-transparent text-center text-xs font-semibold text-slate-900 tabular-nums placeholder:text-slate-300 focus:outline-none"
+              />
+              <span class="text-xs font-bold text-slate-400 select-none px-0.5">–</span>
+              <input
+                id="pa-live-score-right"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]"
+                maxlength="1"
+                autocomplete="off"
+                aria-label="Opponent score digit"
+                placeholder="2"
+                class="w-6 py-0.5 bg-transparent text-center text-xs font-semibold text-slate-900 tabular-nums placeholder:text-slate-300 focus:outline-none"
+              />
+            </div>
+            <button
+              id="pa-live-score-add-btn"
+              type="submit"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white hover:bg-[#173966] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >Add</button>
+          </div>
+        </form>
+
         <!-- Mobile Column Header / Sort Bar (aligned with card Str & W-L columns) -->
         <div class="sm:hidden px-3.5 py-2 border-b border-slate-100 bg-white flex items-center justify-between gap-2 text-[11px]">
           <button id="pa-mobile-sort-name-btn" type="button" class="text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap">Fencer</button>
@@ -469,7 +507,7 @@
         <div class="hidden sm:block overflow-x-auto">
           <table class="w-full border-collapse table-fixed">
             <colgroup>
-              <col class="w-[210px]">
+              <col class="w-[240px]">
               <col class="w-10">
               <col class="w-16">
               <col class="w-[72px]">
@@ -496,7 +534,7 @@
                     <span id="pa-sort-wl-ind" class="text-[10px]"></span>
                   </button>
                 </th>
-                <th class="py-2.5 pl-2 pr-4 text-left text-[11px] font-semibold text-slate-400">Last 10 H2H Bouts</th>
+                <th class="py-2.5 pl-2 pr-4 text-left text-[11px] font-semibold text-slate-400">H2H History</th>
               </tr>
             </thead>
             <tbody id="pa-output-tbody" class="divide-y divide-slate-100"></tbody>
@@ -6035,7 +6073,11 @@
         targetKey: 'natalie',
         manualTargetOverride: false,
         sortBy: 'str', // 'str' | 'wl'
-        sortDir: 'desc' // 'desc' | 'asc'
+        sortDir: 'desc', // 'desc' | 'asc'
+        selectedScoreFencerKey: null,
+        liveScores: {}, // key: `${targetKey}::${fencerKey}` -> score string
+        expandedH2hKeys: new Set(),
+        h2hLimits: {} // key: `${targetKey}::${fencerKey}` -> visible bout count
       };
 
       const paEl = {
@@ -6084,7 +6126,13 @@
         mobileSortWlBtn: document.getElementById('pa-mobile-sort-wl-btn'),
         outputMobileList: document.getElementById('pa-output-mobile-list'),
         togglePickerDesktopBtn: document.getElementById('pa-toggle-picker-desktop-btn'),
-        outputTbody: document.getElementById('pa-output-tbody')
+        outputTbody: document.getElementById('pa-output-tbody'),
+        liveScoreForm: document.getElementById('pa-live-score-form'),
+        liveScoreTarget: document.getElementById('pa-live-score-target'),
+        liveScoreBox: document.getElementById('pa-live-score-box'),
+        liveScoreLeft: document.getElementById('pa-live-score-left'),
+        liveScoreRight: document.getElementById('pa-live-score-right'),
+        liveScoreAddBtn: document.getElementById('pa-live-score-add-btn')
       };
 
       function setPaActiveTab(tab) {
@@ -6588,6 +6636,7 @@
             poolSheetUpdatedAt: paState.poolSheetUpdatedAt || 0,
             targetKey: paState.targetKey || 'natalie',
             manualTargetOverride: Boolean(paState.manualTargetOverride),
+            liveScores: (paState.liveScores && typeof paState.liveScores === 'object') ? { ...paState.liveScores } : {},
             updatedAt: Date.now()
           };
           writeStorage(PA_EVENT_STATE_KEY, JSON.stringify(store));
@@ -6663,6 +6712,10 @@
           paState.poolSheetUpdatedAt = typeof saved.poolSheetUpdatedAt === 'number' ? saved.poolSheetUpdatedAt : 0;
           paState.targetKey = saved.targetKey === 'rylie' ? 'rylie' : 'natalie';
           paState.manualTargetOverride = Boolean(saved.manualTargetOverride);
+          paState.liveScores = (saved.liveScores && typeof saved.liveScores === 'object') ? { ...saved.liveScores } : {};
+          paState.selectedScoreFencerKey = null;
+          paState.expandedH2hKeys.clear();
+          paState.h2hLimits = {};
           const savedFtlStamp = typeof saved.ftlStamp === 'number' ? saved.ftlStamp : 0;
           // Reset roster selection if FTL state changed (e.g. pre-FTL cache vs FTL-seeded roster) or nothing selected yet
           if (paState.inputMode === 'roster' && (savedFtlStamp !== curFtlStamp || paState.selectedKeys.size <= 1)) {
@@ -6678,6 +6731,10 @@
           paState.activeFtlPoolIdx = 0;
           paState.poolSheetUpdatedAt = 0;
           paState.manualTargetOverride = false;
+          paState.liveScores = {};
+          paState.selectedScoreFencerKey = null;
+          paState.expandedH2hKeys.clear();
+          paState.h2hLimits = {};
           paState.targetKey = paResolveDefaultTargetKey([]);
           paPreselectTargetFencer(paState.targetKey, { useProjectedPool: true });
         }
@@ -6762,7 +6819,7 @@
       function paFindH2hBouts(targetKey, opponent) {
         const hist = paState.historyByKey[targetKey];
         if (!hist || !Array.isArray(hist.bouts) || !hist.bouts.length || !opponent) {
-          return { wins: 0, losses: 0, total: 0, recent: [] };
+          return { wins: 0, losses: 0, total: 0, recent: [], all: [] };
         }
         const idx = paEnsureHistoryIndex(hist);
         const oppFtId = paExtractFtIdFromHref(opponent.ftUrl);
@@ -6791,7 +6848,8 @@
           wins,
           losses,
           total: wins + losses,
-          recent: matched.slice(0, 10)
+          recent: matched.slice(0, 10),
+          all: matched
         };
       }
 
@@ -6959,6 +7017,198 @@
         rylBtn.className = !isNat ? activeCls : inactiveCls;
       }
 
+      function paGetLiveScoreStorageKey(fencerKey) {
+        return `${paState.targetKey || 'natalie'}::${fencerKey}`;
+      }
+
+      function paGetLiveScore(fencerKey) {
+        if (!fencerKey || !paState.liveScores) return '';
+        return paState.liveScores[paGetLiveScoreStorageKey(fencerKey)] || '';
+      }
+
+      function paClassifyLiveScore(rawScore) {
+        const s = String(rawScore || '').trim();
+        if (!s) return 'neutral';
+        if (/^[vw]\b|^[vw]\d/i.test(s)) return 'win';
+        if (/^[dl]\b|^[dl]\d/i.test(s)) return 'loss';
+        const m = s.match(/(\d+)\s*[-–:/]\s*(\d+)/);
+        if (m) {
+          const a = parseInt(m[1], 10);
+          const b = parseInt(m[2], 10);
+          if (a > b) return 'win';
+          if (a < b) return 'loss';
+        }
+        return 'neutral';
+      }
+
+      function paCreateLiveScorePill(fencerKey, scoreText) {
+        const kind = paClassifyLiveScore(scoreText);
+        const colorCls = kind === 'win'
+          ? 'bg-emerald-600 text-white border border-emerald-700/80 shadow-2xs'
+          : (kind === 'loss'
+              ? 'bg-rose-600 text-white border border-rose-700/80 shadow-2xs'
+              : 'bg-blue-600 text-white border border-blue-700/80 shadow-2xs');
+        const pill = document.createElement('span');
+        pill.className = `inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-full text-[11px] font-bold tabular-nums leading-none shrink-0 ${colorCls}`;
+        const txt = document.createElement('span');
+        txt.textContent = scoreText;
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.title = 'Remove score';
+        rmBtn.setAttribute('aria-label', `Remove score ${scoreText}`);
+        rmBtn.className = 'inline-flex items-center justify-center w-3.5 h-3.5 rounded-full text-white/85 hover:text-white hover:bg-white/20 transition-colors cursor-pointer text-[11px] leading-none';
+        rmBtn.textContent = '×';
+        rmBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (paState.liveScores) {
+            delete paState.liveScores[paGetLiveScoreStorageKey(fencerKey)];
+            paSaveCurrentEventState();
+            renderPaOutput();
+          }
+        });
+        pill.appendChild(txt);
+        pill.appendChild(rmBtn);
+        return pill;
+      }
+
+      function paIsSelfFencer(f) {
+        if (!f) return false;
+        const targetProf = PA_FAMILY_PROFILES[paState.targetKey] || PA_FAMILY_PROFILES.natalie;
+        const famTag = getFamilyMemberTag(f);
+        return (paState.targetKey === 'natalie' && famTag === 'N') ||
+               (paState.targetKey === 'rylie' && famTag === 'R') ||
+               (paExtractFtIdFromHref(f.ftUrl) === targetProf.ftId);
+      }
+
+      function paSyncLiveScoreBar(selectedFencers) {
+        if (!paEl.liveScoreTarget) return;
+        const list = Array.isArray(selectedFencers) ? selectedFencers : [];
+        const match = paState.selectedScoreFencerKey
+          ? list.find((f) => !paIsSelfFencer(f) && paGetFencerKey(f) === paState.selectedScoreFencerKey)
+          : null;
+        if (!match) {
+          paState.selectedScoreFencerKey = null;
+          paEl.liveScoreTarget.textContent = 'Select a fencer below';
+          paEl.liveScoreTarget.className = 'text-[11px] font-medium text-slate-500 truncate max-w-[170px] sm:max-w-[220px]';
+        } else {
+          paEl.liveScoreTarget.textContent = match.name;
+          paEl.liveScoreTarget.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800 border border-blue-200/80 truncate max-w-[170px] sm:max-w-[220px]';
+        }
+      }
+
+      const PA_H2H_INITIAL_LIMIT = 5;
+      const PA_H2H_STEP_LIMIT = 10;
+
+      function paToggleH2hExpanded(fKey) {
+        const hKey = paGetLiveScoreStorageKey(fKey);
+        if (paState.expandedH2hKeys.has(hKey)) {
+          paState.expandedH2hKeys.delete(hKey);
+        } else {
+          paState.expandedH2hKeys.add(hKey);
+          if (!paState.h2hLimits[hKey]) paState.h2hLimits[hKey] = PA_H2H_INITIAL_LIMIT;
+        }
+        renderPaOutput();
+      }
+
+      function paBuildCollapsibleH2hBlock(fKey, h2h, isMobile) {
+        const allBouts = (h2h && Array.isArray(h2h.all)) ? h2h.all : [];
+        if (!allBouts.length) {
+          const emptyEl = document.createElement('span');
+          emptyEl.className = isMobile ? 'text-[11px] text-slate-400' : 'text-xs text-slate-400';
+          emptyEl.textContent = 'No recorded H2H bouts';
+          return emptyEl;
+        }
+        const hKey = paGetLiveScoreStorageKey(fKey);
+        const isExpanded = paState.expandedH2hKeys.has(hKey);
+        const limit = paState.h2hLimits[hKey] || PA_H2H_INITIAL_LIMIT;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col gap-1.5';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.setAttribute('aria-expanded', String(isExpanded));
+        toggleBtn.className = 'inline-flex items-center gap-1 self-start text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer transition-colors';
+        const chevCls = isExpanded ? 'w-3.5 h-3.5 shrink-0 transition-transform rotate-90 text-blue-600' : 'w-3.5 h-3.5 shrink-0 transition-transform text-slate-400';
+        const boutLabel = `${allBouts.length} ${allBouts.length === 1 ? 'bout' : 'bouts'}`;
+        toggleBtn.innerHTML = `<i data-lucide="chevron-right" class="${chevCls}"></i><span>${isExpanded ? `Hide history (${boutLabel})` : `Show history (${boutLabel})`}</span>`;
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          paToggleH2hExpanded(fKey);
+        });
+        wrap.appendChild(toggleBtn);
+
+        if (isExpanded) {
+          const visible = allBouts.slice(0, limit);
+          const remaining = Math.max(0, allBouts.length - visible.length);
+
+          const drawer = document.createElement('div');
+          drawer.className = isMobile
+            ? 'bg-slate-50/90 border border-slate-100 rounded-lg px-2.5 py-2 flex flex-col gap-1.5'
+            : 'bg-slate-50/90 border border-slate-100 rounded-lg px-2.5 py-2 flex flex-col gap-1';
+
+          visible.forEach((b) => {
+            const item = document.createElement('div');
+            item.className = isMobile
+              ? 'flex items-start gap-1.5 text-[11px] leading-snug'
+              : 'flex items-center gap-1.5 text-[11px] leading-snug min-w-0';
+            const badge = document.createElement('span');
+            badge.className = b.outcome === 'V'
+              ? 'px-1.5 py-0.2 rounded font-bold bg-emerald-100 text-emerald-800 shrink-0 tabular-nums'
+              : 'px-1.5 py-0.2 rounded font-bold bg-rose-100 text-rose-800 shrink-0 tabular-nums';
+            badge.textContent = `${b.outcome}${b.score ? ' ' + b.score : ''}`;
+
+            const meta = document.createElement('span');
+            meta.className = isMobile ? 'text-slate-600 min-w-0 break-words' : 'text-slate-600 truncate';
+            const metaParts = [];
+            const fmtDate = paFormatDateMMDDYY(b.date, b.dateTs);
+            if (fmtDate) metaParts.push(fmtDate);
+            if (b.tournament) metaParts.push(b.tournament);
+            if (b.category) metaParts.push(b.category);
+            meta.textContent = metaParts.join(' · ');
+            meta.title = meta.textContent;
+
+            item.appendChild(badge);
+            item.appendChild(meta);
+            drawer.appendChild(item);
+          });
+
+          if (remaining > 0 || limit > PA_H2H_INITIAL_LIMIT) {
+            const footer = document.createElement('div');
+            footer.className = 'pt-1.5 mt-0.5 border-t border-slate-200/70 flex items-center gap-3 text-[11px]';
+            if (remaining > 0) {
+              const moreBtn = document.createElement('button');
+              moreBtn.type = 'button';
+              moreBtn.className = 'font-semibold text-blue-600 hover:text-blue-700 cursor-pointer';
+              moreBtn.textContent = `Show more (${remaining} left)`;
+              moreBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                paState.h2hLimits[hKey] = limit + PA_H2H_STEP_LIMIT;
+                renderPaOutput();
+              });
+              footer.appendChild(moreBtn);
+            }
+            if (limit > PA_H2H_INITIAL_LIMIT) {
+              const lessBtn = document.createElement('button');
+              lessBtn.type = 'button';
+              lessBtn.className = 'font-medium text-slate-500 hover:text-slate-700 cursor-pointer';
+              lessBtn.textContent = 'Show less';
+              lessBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                paState.h2hLimits[hKey] = PA_H2H_INITIAL_LIMIT;
+                renderPaOutput();
+              });
+              footer.appendChild(lessBtn);
+            }
+            drawer.appendChild(footer);
+          }
+
+          wrap.appendChild(drawer);
+        }
+
+        return wrap;
+      }
+
       function renderPaOutput() {
         const activePool = paGetActivePool();
         const selected = activePool.fencers;
@@ -6978,6 +7228,7 @@
         paEl.outputCard.classList.add('flex');
         paEl.outputEmpty.classList.add('hidden');
 
+        paSyncLiveScoreBar(selected);
         const targetProf = PA_FAMILY_PROFILES[paState.targetKey] || PA_FAMILY_PROFILES.natalie;
 
         if (paEl.outputTitle) {
@@ -7040,12 +7291,33 @@
 
         rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal }) => {
           const isFamily = famTag !== null;
+          const fKey = paGetFencerKey(f);
+          const isSelectedForScore = !isSelf && paState.selectedScoreFencerKey === fKey;
+          const liveScore = isSelf ? '' : paGetLiveScore(fKey);
           const tr = document.createElement('tr');
-          tr.className = isFamily
-            ? 'bg-blue-100/80 hover:bg-blue-100 transition-colors'
-            : 'bg-white hover:bg-slate-50/80 transition-colors';
+          if (isSelf) {
+            tr.className = 'bg-blue-100/80 transition-colors';
+          } else {
+            tr.className = isSelectedForScore
+              ? (isFamily
+                  ? 'bg-blue-100 ring-2 ring-inset ring-blue-500 transition-colors cursor-pointer'
+                  : 'bg-blue-50/80 ring-2 ring-inset ring-blue-500 transition-colors cursor-pointer')
+              : (isFamily
+                  ? 'bg-blue-100/80 hover:bg-blue-100 transition-colors cursor-pointer'
+                  : 'bg-white hover:bg-slate-50/80 transition-colors cursor-pointer');
+            tr.setAttribute('aria-selected', String(isSelectedForScore));
+            tr.addEventListener('click', (e) => {
+              if (e.target && e.target.closest('a, button')) return;
+              paState.selectedScoreFencerKey = isSelectedForScore ? null : fKey;
+              renderPaOutput();
+              if (paState.selectedScoreFencerKey && paEl.liveScoreLeft) {
+                paEl.liveScoreLeft.focus();
+                paEl.liveScoreLeft.select();
+              }
+            });
+          }
 
-          // 1. Fencer (Name, Club, Rating)
+          // 1. Fencer (Name, Club, Rating, Live Score Pill)
           const tdName = document.createElement('td');
           tdName.className = 'py-2.5 pl-4 pr-2 align-top';
           const nameRow = document.createElement('div');
@@ -7059,6 +7331,9 @@
             rtgPill.className = 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums';
             rtgPill.textContent = f.rating.label;
             nameRow.appendChild(rtgPill);
+          }
+          if (liveScore) {
+            nameRow.appendChild(paCreateLiveScorePill(fKey, liveScore));
           }
           const clubDiv = document.createElement('div');
           clubDiv.className = 'text-[11px] text-slate-500 mt-0.5 truncate max-w-[220px]';
@@ -7106,50 +7381,32 @@
             tdWl.innerHTML = '<span class="text-[11px] text-slate-400">...</span>';
           } else if (h2h && h2h.total > 0) {
             const cls = h2h.wins > h2h.losses
-              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100/80'
               : (h2h.wins < h2h.losses
-                  ? 'bg-rose-50 text-rose-700 border border-rose-200/80'
-                  : 'bg-amber-50 text-amber-800 border border-amber-200/80');
-            tdWl.innerHTML = `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${cls}">${h2h.wins}–${h2h.losses}</span>`;
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200/80 hover:bg-rose-100/80'
+                  : 'bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100/80');
+            const wlBtn = document.createElement('button');
+            wlBtn.type = 'button';
+            wlBtn.title = 'Toggle H2H history';
+            wlBtn.className = `inline-flex px-2 py-0.5 rounded-full text-xs font-bold cursor-pointer transition-colors ${cls}`;
+            wlBtn.textContent = `${h2h.wins}–${h2h.losses}`;
+            wlBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              paToggleH2hExpanded(fKey);
+            });
+            tdWl.appendChild(wlBtn);
           } else {
             tdWl.innerHTML = '<span class="text-xs text-slate-400">0–0</span>';
           }
           tr.appendChild(tdWl);
 
-          // 5. Last 5 H2H Bouts
+          // 5. Collapsible H2H History (uncapped, Show more / Show less)
           const tdBouts = document.createElement('td');
           tdBouts.className = 'py-2.5 pl-2 pr-4 align-top';
           if (isSelf) {
             tdBouts.innerHTML = `<span class="text-xs text-blue-800/80">Comparing opponents against ${targetProf.name}</span>`;
-          } else if (h2h && h2h.recent.length > 0) {
-            const list = document.createElement('div');
-            list.className = 'flex flex-col gap-1';
-            h2h.recent.forEach((b) => {
-              const item = document.createElement('div');
-              item.className = 'flex items-center gap-1.5 text-[11px] leading-snug';
-              const badge = document.createElement('span');
-              badge.className = b.outcome === 'V'
-                ? 'px-1.5 py-0.2 rounded font-bold bg-emerald-100 text-emerald-800 shrink-0'
-                : 'px-1.5 py-0.2 rounded font-bold bg-rose-100 text-rose-800 shrink-0';
-              badge.textContent = `${b.outcome}${b.score ? ' ' + b.score : ''}`;
-
-              const meta = document.createElement('span');
-              meta.className = 'text-slate-600 truncate';
-              const metaParts = [];
-              const fmtDate = paFormatDateMMDDYY(b.date, b.dateTs);
-              if (fmtDate) metaParts.push(fmtDate);
-              if (b.tournament) metaParts.push(b.tournament);
-              if (b.category) metaParts.push(b.category);
-              meta.textContent = metaParts.join(' · ');
-              meta.title = meta.textContent;
-
-              item.appendChild(badge);
-              item.appendChild(meta);
-              list.appendChild(item);
-            });
-            tdBouts.appendChild(list);
           } else {
-            tdBouts.innerHTML = '<span class="text-xs text-slate-400">No recorded H2H bouts</span>';
+            tdBouts.appendChild(paBuildCollapsibleH2hBlock(fKey, h2h, false));
           }
           tr.appendChild(tdBouts);
 
@@ -7186,12 +7443,29 @@
           const mFrag = document.createDocumentFragment();
           rows.forEach(({ fencer: f, famTag, isSelf, h2h, strVal }) => {
             const isFamily = famTag !== null;
+            const fKey = paGetFencerKey(f);
+            const isSelectedForScore = !isSelf && paState.selectedScoreFencerKey === fKey;
+            const liveScore = isSelf ? '' : paGetLiveScore(fKey);
             const card = document.createElement('div');
-            card.className = isFamily
-              ? 'px-3.5 py-3 bg-blue-100/80 flex flex-col gap-1.5'
-              : 'px-3.5 py-3 bg-white flex flex-col gap-1.5';
+            if (isSelf) {
+              card.className = 'px-3.5 py-3 bg-blue-100/80 flex flex-col gap-1.5 transition-colors';
+            } else {
+              card.className = isSelectedForScore
+                ? (isFamily
+                    ? 'px-3.5 py-3 bg-blue-100 ring-2 ring-inset ring-blue-500 flex flex-col gap-1.5 cursor-pointer transition-colors'
+                    : 'px-3.5 py-3 bg-blue-50/80 ring-2 ring-inset ring-blue-500 flex flex-col gap-1.5 cursor-pointer transition-colors')
+                : (isFamily
+                    ? 'px-3.5 py-3 bg-blue-100/80 flex flex-col gap-1.5 cursor-pointer transition-colors'
+                    : 'px-3.5 py-3 bg-white flex flex-col gap-1.5 cursor-pointer transition-colors');
+              card.setAttribute('aria-selected', String(isSelectedForScore));
+              card.addEventListener('click', (e) => {
+                if (e.target && e.target.closest('a, button')) return;
+                paState.selectedScoreFencerKey = isSelectedForScore ? null : fKey;
+                renderPaOutput();
+              });
+            }
 
-            // Top row: Name + Rating + FT link | Str + W-L
+            // Top row: Name + Rating + Score Pill + FT link | Str + W-L
             const topRow = document.createElement('div');
             topRow.className = 'flex items-start justify-between gap-2';
 
@@ -7208,6 +7482,9 @@
               rPill.className = 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 tabular-nums';
               rPill.textContent = f.rating.label;
               nameLine.appendChild(rPill);
+            }
+            if (liveScore) {
+              nameLine.appendChild(paCreateLiveScorePill(fKey, liveScore));
             }
             if (f.ftUrl) {
               const a = document.createElement('a');
@@ -7241,20 +7518,28 @@
             const wlCell = document.createElement('div');
             wlCell.className = 'w-12 flex justify-end';
             if (!isSelf) {
-              const wlWrap = document.createElement('span');
               if (h2h && h2h.total > 0) {
                 const cls = h2h.wins > h2h.losses
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100/80'
                   : (h2h.wins < h2h.losses
-                      ? 'bg-rose-50 text-rose-700 border border-rose-200/80'
-                      : 'bg-amber-50 text-amber-800 border border-amber-200/80');
-                wlWrap.className = `px-1.5 py-0.5 rounded-full text-[11px] font-bold ${cls}`;
-                wlWrap.textContent = `${h2h.wins}–${h2h.losses}`;
+                      ? 'bg-rose-50 text-rose-700 border border-rose-200/80 hover:bg-rose-100/80'
+                      : 'bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100/80');
+                const wlBtn = document.createElement('button');
+                wlBtn.type = 'button';
+                wlBtn.title = 'Toggle H2H history';
+                wlBtn.className = `px-1.5 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${cls}`;
+                wlBtn.textContent = `${h2h.wins}–${h2h.losses}`;
+                wlBtn.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  paToggleH2hExpanded(fKey);
+                });
+                wlCell.appendChild(wlBtn);
               } else {
+                const wlWrap = document.createElement('span');
                 wlWrap.className = 'text-[11px] text-slate-400';
                 wlWrap.textContent = '0–0';
+                wlCell.appendChild(wlWrap);
               }
-              wlCell.appendChild(wlWrap);
             }
             rightStats.appendChild(wlCell);
 
@@ -7262,38 +7547,11 @@
             topRow.appendChild(rightStats);
             card.appendChild(topRow);
 
-            // H2H bouts list (last 5 on mobile)
+            // Collapsible H2H History (uncapped, Show more / Show less)
             if (!isSelf) {
-              if (h2h && h2h.recent.length > 0) {
-                const bList = document.createElement('div');
-                bList.className = 'flex flex-col gap-1 pt-1';
-                h2h.recent.forEach((b) => {
-                  const row = document.createElement('div');
-                  row.className = 'flex items-start gap-1.5 text-[11px] leading-snug';
-                  const badge = document.createElement('span');
-                  badge.className = b.outcome === 'V'
-                    ? 'px-1.5 py-0.2 rounded font-bold bg-emerald-100 text-emerald-800 shrink-0'
-                    : 'px-1.5 py-0.2 rounded font-bold bg-rose-100 text-rose-800 shrink-0';
-                  badge.textContent = `${b.outcome}${b.score ? ' ' + b.score : ''}`;
-                  const meta = document.createElement('span');
-                  meta.className = 'text-slate-600 min-w-0 break-words';
-                  const parts = [];
-                  const fmtDate = paFormatDateMMDDYY(b.date, b.dateTs);
-                  if (fmtDate) parts.push(fmtDate);
-                  if (b.tournament) parts.push(b.tournament);
-                  if (b.category) parts.push(b.category);
-                  meta.textContent = parts.join(' · ');
-                  row.appendChild(badge);
-                  row.appendChild(meta);
-                  bList.appendChild(row);
-                });
-                card.appendChild(bList);
-              } else {
-                const none = document.createElement('div');
-                none.className = 'text-[11px] text-slate-400';
-                none.textContent = 'No recorded H2H bouts';
-                card.appendChild(none);
-              }
+              const h2hBlock = paBuildCollapsibleH2hBlock(fKey, h2h, true);
+              h2hBlock.classList.add('pt-0.5');
+              card.appendChild(h2hBlock);
             }
             mFrag.appendChild(card);
           });
@@ -7950,6 +8208,105 @@
       }
       if (paEl.mobileSortWlBtn && paEl.sortWlBtn) {
         paEl.mobileSortWlBtn.addEventListener('click', () => paEl.sortWlBtn.click());
+      }
+      if (paEl.liveScoreForm && paEl.liveScoreLeft && paEl.liveScoreRight) {
+        const leftEl = paEl.liveScoreLeft;
+        const rightEl = paEl.liveScoreRight;
+
+        if (paEl.liveScoreBox) {
+          paEl.liveScoreBox.addEventListener('click', (e) => {
+            if (e.target === leftEl || e.target === rightEl) return;
+            if (!leftEl.value) leftEl.focus();
+            else rightEl.focus();
+          });
+        }
+
+        leftEl.addEventListener('focus', () => leftEl.select());
+        rightEl.addEventListener('focus', () => rightEl.select());
+
+        leftEl.addEventListener('input', () => {
+          const digits = (leftEl.value || '').replace(/\D/g, '');
+          if (digits.length >= 2) {
+            leftEl.value = digits[0];
+            rightEl.value = digits[1];
+            rightEl.focus();
+            rightEl.select();
+          } else {
+            leftEl.value = digits.slice(0, 1);
+            if (leftEl.value.length === 1) {
+              rightEl.focus();
+              rightEl.select();
+            }
+          }
+        });
+
+        rightEl.addEventListener('input', () => {
+          const digits = (rightEl.value || '').replace(/\D/g, '');
+          rightEl.value = digits.slice(0, 1);
+        });
+
+        leftEl.addEventListener('paste', (e) => {
+          const text = (e.clipboardData && e.clipboardData.getData('text')) || '';
+          const digits = text.replace(/\D/g, '');
+          if (digits.length) {
+            e.preventDefault();
+            leftEl.value = digits[0] || '';
+            if (digits[1]) rightEl.value = digits[1];
+            rightEl.focus();
+            rightEl.select();
+          }
+        });
+
+        rightEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !rightEl.value) {
+            e.preventDefault();
+            leftEl.value = '';
+            leftEl.focus();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            leftEl.focus();
+            leftEl.select();
+          }
+        });
+
+        leftEl.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === '-' || e.key === '–') {
+            e.preventDefault();
+            rightEl.focus();
+            rightEl.select();
+          }
+        });
+
+        paEl.liveScoreForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const lVal = (leftEl.value || '').replace(/\D/g, '').slice(0, 1);
+          const rVal = (rightEl.value || '').replace(/\D/g, '').slice(0, 1);
+          leftEl.value = lVal;
+          rightEl.value = rVal;
+          if (!paState.selectedScoreFencerKey) {
+            if (paEl.liveScoreTarget) {
+              paEl.liveScoreTarget.textContent = 'Tap a fencer row first';
+              paEl.liveScoreTarget.className = 'text-[11px] font-semibold text-rose-600 truncate max-w-[170px] sm:max-w-[220px]';
+            }
+            return;
+          }
+          if (!lVal) {
+            leftEl.focus();
+            return;
+          }
+          if (!rVal) {
+            rightEl.focus();
+            return;
+          }
+          if (!paState.liveScores || typeof paState.liveScores !== 'object') {
+            paState.liveScores = {};
+          }
+          paState.liveScores[paGetLiveScoreStorageKey(paState.selectedScoreFencerKey)] = `${lVal}–${rVal}`;
+          leftEl.value = '';
+          rightEl.value = '';
+          paSaveCurrentEventState();
+          renderPaOutput();
+        });
       }
 
       // Mobile collapsible Registered Events drawer
