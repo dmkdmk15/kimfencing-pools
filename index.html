@@ -446,11 +446,12 @@
 
       <!-- Analysis Output Card -->
       <div id="pa-output-card" class="hidden surface-card rounded-2xl overflow-hidden flex-col">
-        <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#0a1d36] bg-[#0f294a] flex items-center justify-between gap-2">
+        <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#0a1d36] bg-[#0f294a] flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <h3 id="pa-output-title" class="text-xs sm:text-sm font-bold text-white truncate">Pool Analysis</h3>
             <span id="pa-output-avg-str" class="hidden px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/15 text-blue-100 tabular-nums whitespace-nowrap shrink-0"></span>
           </div>
+          <div id="pa-output-live-summary" class="hidden flex items-center gap-1.5 tabular-nums whitespace-nowrap shrink-0"></div>
         </div>
 
         <!-- Live Score Input Bar -->
@@ -4232,6 +4233,7 @@
 
         state.savedEvents = sortSavedEventsList(state.savedEvents);
         state.activeSavedId = id;
+        if (typeof saveUiViewState === 'function') saveUiViewState({ activeEventId: id });
         persistSavedEvents();
         renderSavedEvents();
       }
@@ -4248,6 +4250,7 @@
       async function openSavedEvent(entry) {
         if (!entry) return;
         state.activeSavedId = entry.id;
+        if (typeof saveUiViewState === 'function') saveUiViewState({ activeEventId: entry.id });
         renderSavedEvents();
 
         el.urlInput.value = entry.url || '';
@@ -5995,6 +5998,26 @@
       renderSavedEvents();
       refreshIcons();
 
+      const UI_VIEW_STATE_KEY = 'fpp_ui_view_state_v1';
+      function readUiViewState() {
+        try {
+          const raw = readStorage(UI_VIEW_STATE_KEY, '');
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+      function saveUiViewState(patch) {
+        if (!patch || typeof patch !== 'object') return;
+        try {
+          const cur = readUiViewState();
+          const next = { ...cur, ...patch };
+          writeStorage(UI_VIEW_STATE_KEY, JSON.stringify(next));
+        } catch (e) {}
+      }
+
       let appBootFinished = false;
       function revealMainApp() {
         appBootFinished = true;
@@ -6004,6 +6027,9 @@
         if (mainGrid && !(typeof psState !== 'undefined' && psState.open)) {
           mainGrid.classList.remove('hidden');
           mainGrid.classList.add('grid');
+        }
+        if (typeof paState !== 'undefined' && typeof setPaActiveTab === 'function') {
+          setPaActiveTab(paState.activeTab, { skipSave: true });
         }
         refreshIcons();
       }
@@ -6025,7 +6051,8 @@
 
         if (hasCachedEvents) {
           // Warm cache: render immediately from localStorage with zero spinner; sync cloud FTL silently in background
-          const firstEv = state.savedEvents[0];
+          const savedViewForEvent = readUiViewState();
+          const firstEv = (savedViewForEvent.activeEventId && state.savedEvents.find((e) => e.id === savedViewForEvent.activeEventId)) || state.savedEvents[0];
           const hasLocalRoster = firstEv && Array.isArray(firstEv.rawFencers) && firstEv.rawFencers.length > 0;
           if (hasLocalRoster) {
             state.activeSavedId = firstEv.id;
@@ -6072,7 +6099,9 @@
             applyCloudFtlRecords(cachedCloudFtlRecords, { renderActive: false });
           }
           if (state.savedEvents.length > 0) {
-            await openSavedEvent(state.savedEvents[0]);
+            const savedViewCold = readUiViewState();
+            const coldTargetEv = (savedViewCold.activeEventId && state.savedEvents.find((e) => e.id === savedViewCold.activeEventId)) || state.savedEvents[0];
+            await openSavedEvent(coldTargetEv);
           }
           revealMainApp();
           preloadRegisteredEvents({ force: false, skipId: state.activeSavedId });
@@ -6167,6 +6196,7 @@
         outputEmpty: document.getElementById('pa-output-empty'),
         outputTitle: document.getElementById('pa-output-title'),
         outputAvgStr: document.getElementById('pa-output-avg-str'),
+        outputLiveSummary: document.getElementById('pa-output-live-summary'),
         targetNatalieBtn: document.getElementById('pa-target-natalie-btn'),
         targetRylieBtn: document.getElementById('pa-target-rylie-btn'),
         sortSeedBtn: document.getElementById('pa-sort-seed-btn'),
@@ -6192,8 +6222,9 @@
         liveScoreAddBtn: document.getElementById('pa-live-score-add-btn')
       };
 
-      function setPaActiveTab(tab) {
+      function setPaActiveTab(tab, options = {}) {
         paState.activeTab = (tab === 'analyzer' || tab === 'de') ? tab : 'pools';
+        if (!options.skipSave) saveUiViewState({ activeTab: paState.activeTab });
         const isPools = paState.activeTab === 'pools';
         const isAnalyzer = paState.activeTab === 'analyzer';
         const isDe = paState.activeTab === 'de';
@@ -7329,6 +7360,66 @@
             paEl.outputAvgStr.classList.remove('hidden');
           } else {
             paEl.outputAvgStr.classList.add('hidden');
+          }
+        }
+
+        if (paEl.outputLiveSummary) {
+          let liveWins = 0;
+          let liveLosses = 0;
+          let liveTs = 0;
+          let liveTr = 0;
+          let liveCount = 0;
+          let hasNumericTouches = false;
+
+          selected.forEach((f) => {
+            if (paIsSelfFencer(f)) return;
+            const rawScore = paGetLiveScore(paGetFencerKey(f));
+            if (!rawScore) return;
+            liveCount++;
+            const kind = paClassifyLiveScore(rawScore);
+            if (kind === 'win') liveWins++;
+            else if (kind === 'loss') liveLosses++;
+            const m = String(rawScore).trim().match(/(\d+)\s*[-–:/]\s*(\d+)/);
+            if (m) {
+              liveTs += parseInt(m[1], 10);
+              liveTr += parseInt(m[2], 10);
+              hasNumericTouches = true;
+            }
+          });
+
+          paEl.outputLiveSummary.innerHTML = '';
+          if (liveCount > 0) {
+            const recCls = liveWins > liveLosses
+              ? 'bg-emerald-500/25 text-emerald-100 border border-emerald-400/40'
+              : (liveLosses > liveWins
+                  ? 'bg-rose-500/25 text-rose-100 border border-rose-400/40'
+                  : 'bg-white/15 text-white border border-white/20');
+            const recPill = document.createElement('span');
+            recPill.className = `px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold leading-tight ${recCls}`;
+            recPill.textContent = `${liveWins}–${liveLosses}`;
+            recPill.title = `Pool record: ${liveWins} wins, ${liveLosses} losses`;
+            paEl.outputLiveSummary.appendChild(recPill);
+
+            if (hasNumericTouches) {
+              const ind = liveTs - liveTr;
+              const indStr = ind > 0 ? `+${ind}` : (ind < 0 ? `−${Math.abs(ind)}` : '0');
+              const indColor = ind > 0 ? 'text-emerald-300' : (ind < 0 ? 'text-rose-300' : 'text-blue-100');
+              const totalsPill = document.createElement('span');
+              totalsPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/12 text-blue-100 border border-white/15 leading-tight';
+              totalsPill.title = `Touches Scored: ${liveTs}, Touches Received: ${liveTr}, Indicator: ${indStr}`;
+              const tsTrSpan = document.createElement('span');
+              tsTrSpan.textContent = `TS ${liveTs} · TR ${liveTr} ·`;
+              const indSpan = document.createElement('span');
+              indSpan.className = `font-bold ${indColor}`;
+              indSpan.textContent = indStr;
+              totalsPill.appendChild(tsTrSpan);
+              totalsPill.appendChild(indSpan);
+              paEl.outputLiveSummary.appendChild(totalsPill);
+            }
+
+            paEl.outputLiveSummary.classList.remove('hidden');
+          } else {
+            paEl.outputLiveSummary.classList.add('hidden');
           }
         }
 
@@ -10303,8 +10394,9 @@
         return `${clean}|${dayKey}`;
       }
 
-      function setPersonalStatsOpen(isOpen) {
+      function setPersonalStatsOpen(isOpen, options = {}) {
         psState.open = Boolean(isOpen);
+        if (!options.skipSave) saveUiViewState({ statsOpen: psState.open });
         const mainGrid = document.getElementById('app-main-grid');
         const loader = document.getElementById('app-boot-loader');
 
@@ -10347,7 +10439,7 @@
 
         if (psState.open) {
           ensurePersonalStatsData({ force: false });
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (!options.skipScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         refreshIcons();
       }
@@ -11164,23 +11256,26 @@
       if (psEl.fencerNatalieBtn) {
         psEl.fencerNatalieBtn.addEventListener('click', () => {
           psState.fencerKey = 'natalie';
+          saveUiViewState({ statsFencerKey: 'natalie' });
           psState.expandedOppKeys.clear();
           psState.selectedTournBucket = null;
-        psState.mfLimit = 10;
+          psState.mfLimit = 10;
           renderPersonalStats();
         });
       }
       if (psEl.fencerRylieBtn) {
         psEl.fencerRylieBtn.addEventListener('click', () => {
           psState.fencerKey = 'rylie';
+          saveUiViewState({ statsFencerKey: 'rylie' });
           psState.expandedOppKeys.clear();
           psState.selectedTournBucket = null;
-        psState.mfLimit = 10;
+          psState.mfLimit = 10;
           renderPersonalStats();
         });
       }
       const setPsTimeframe = (tf) => {
         psState.timeframe = tf;
+        saveUiViewState({ statsTimeframe: tf });
         psState.expandedOppKeys.clear();
         psState.selectedTournBucket = null;
         psState.mfLimit = 10;
@@ -11229,6 +11324,21 @@
             toggleOppRow(row);
           }
         });
+      }
+
+      // Restore last active tab / Fencing Stats page before boot so refreshes stay on the current view
+      const initialUiView = readUiViewState();
+      if (initialUiView.statsFencerKey === 'rylie' || initialUiView.statsFencerKey === 'natalie') {
+        psState.fencerKey = initialUiView.statsFencerKey;
+      }
+      if (initialUiView.statsTimeframe === 'season' || initialUiView.statsTimeframe === 'year' || initialUiView.statsTimeframe === 'all') {
+        psState.timeframe = initialUiView.statsTimeframe;
+      }
+      if (initialUiView.activeTab === 'analyzer' || initialUiView.activeTab === 'de' || initialUiView.activeTab === 'pools') {
+        setPaActiveTab(initialUiView.activeTab, { skipSave: true });
+      }
+      if (initialUiView.statsOpen) {
+        setPersonalStatsOpen(true, { skipSave: true, skipScroll: true });
       }
 
       // Start app boot only after all declarations (including Pool Analyzer & Personal Stats state) are initialized
