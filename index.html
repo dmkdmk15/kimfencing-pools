@@ -908,6 +908,20 @@
         </div>
 
         <div class="p-4 sm:p-5 flex flex-col gap-5">
+          <!-- Current Strength Scores Row (Single-Line Pool & DE + Delta from Last Event) -->
+          <div id="ps-strength-row" class="rounded-xl bg-slate-50/90 border border-slate-200/90 px-2 sm:px-4 py-2.5 grid grid-cols-2 divide-x divide-slate-200/90 items-center">
+            <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 pr-2 sm:pr-3 min-w-0 whitespace-nowrap">
+              <span class="text-xs sm:text-sm font-semibold uppercase tracking-wide text-slate-500 shrink-0">Pool<span class="hidden sm:inline"> Str</span></span>
+              <span id="ps-cur-pool-str" class="text-lg sm:text-xl font-bold text-slate-900 tabular-nums leading-none shrink-0">—</span>
+              <span id="ps-cur-pool-delta" class="hidden inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-xs sm:text-sm font-bold tabular-nums leading-none whitespace-nowrap shrink-0"></span>
+            </div>
+            <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 pl-2 sm:pl-3 min-w-0 whitespace-nowrap">
+              <span class="text-xs sm:text-sm font-semibold uppercase tracking-wide text-slate-500 shrink-0">DE<span class="hidden sm:inline"> Str</span></span>
+              <span id="ps-cur-de-str" class="text-lg sm:text-xl font-bold text-slate-900 tabular-nums leading-none shrink-0">—</span>
+              <span id="ps-cur-de-delta" class="hidden inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-xs sm:text-sm font-bold tabular-nums leading-none whitespace-nowrap shrink-0"></span>
+            </div>
+          </div>
+
           <!-- Section 1: Tournament Results -->
           <div class="rounded-xl border border-slate-200 p-3.5 flex flex-col gap-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -6519,6 +6533,7 @@
             };
             let oppStrength = null;
             let myStrength = null;
+            let strChange = null;
             let winChance = null;
             // Primary: anchor from the trailing Win Chance (%) column -> [rating, place, club, oppStrength, myStrength, change, winChance%]
             let winChanceIdx = -1;
@@ -6533,6 +6548,12 @@
             if (winChanceIdx >= 3) {
               oppStrength = parseStrVal(cellTexts[winChanceIdx - 3]);
               myStrength = parseStrVal(cellTexts[winChanceIdx - 2]);
+              const chRaw = String(cellTexts[winChanceIdx - 1] || '').replace(/,/g, '').trim();
+              const chMatch = chRaw.match(/^[+-]?(\d+(?:\.\d+)?)$/);
+              if (chMatch) {
+                const chVal = parseFloat(chMatch[1]);
+                if (Number.isFinite(chVal) && chVal >= 0 && chVal <= 500) strChange = chVal;
+              }
             }
             // Fallback: header index lookup (when header & body column counts align)
             if (oppStrength === null && idxOppStr >= 0 && idxOppStr < cellTexts.length) {
@@ -6576,6 +6597,7 @@
               tr: trTouches,
               oppStrength,
               myStrength,
+              strChange,
               winChance,
               oppRating,
               oppName,
@@ -6605,7 +6627,7 @@
         if (deSum) deSum.textContent = statusMsg;
       }
 
-      const PA_H2H_CACHE_KEY = 'fpp_pa_h2h_cache_v8';
+      const PA_H2H_CACHE_KEY = 'fpp_pa_h2h_cache_v9';
       const PA_H2H_TTL_MS = 24 * 60 * 60 * 1000; // Once-daily refresh
       let paH2hCacheUpdatedAt = 0;
 
@@ -8484,14 +8506,33 @@
 
         if (paEl.liveScoreBox) {
           paEl.liveScoreBox.addEventListener('click', (e) => {
+            if (!leftEl.value) {
+              leftEl.focus();
+              leftEl.select();
+              return;
+            }
             if (e.target === leftEl || e.target === rightEl) return;
-            if (!leftEl.value) leftEl.focus();
-            else rightEl.focus();
+            rightEl.focus();
+            rightEl.select();
           });
         }
 
         leftEl.addEventListener('focus', () => leftEl.select());
-        rightEl.addEventListener('focus', () => rightEl.select());
+        rightEl.addEventListener('mousedown', (e) => {
+          if (!leftEl.value) {
+            e.preventDefault();
+            leftEl.focus();
+            leftEl.select();
+          }
+        });
+        rightEl.addEventListener('focus', () => {
+          if (!leftEl.value) {
+            leftEl.focus();
+            leftEl.select();
+            return;
+          }
+          rightEl.select();
+        });
 
         leftEl.addEventListener('input', () => {
           const digits = (leftEl.value || '').replace(/\D/g, '');
@@ -8541,8 +8582,10 @@
         leftEl.addEventListener('keydown', (e) => {
           if (e.key === 'ArrowRight' || e.key === '-' || e.key === '–') {
             e.preventDefault();
-            rightEl.focus();
-            rightEl.select();
+            if (leftEl.value) {
+              rightEl.focus();
+              rightEl.select();
+            }
           }
         });
 
@@ -9988,7 +10031,7 @@
       // =========================================================================
       const PS_PROFILE_CACHE_KEY = 'fpp_ps_profile_cache_v1';
       const PS_PROFILE_TTL_MS = 24 * 60 * 60 * 1000; // Once-daily refresh
-      const PS_COMPUTED_CACHE_KEY = 'fpp_ps_computed_cache_v3';
+      const PS_COMPUTED_CACHE_KEY = 'fpp_ps_computed_cache_v6';
       try {
         if (typeof localStorage !== 'undefined') {
           localStorage.removeItem('fpp_ps_computed_cache_v1');
@@ -10063,6 +10106,10 @@
         meta: document.getElementById('ps-meta'),
         bigPct: document.getElementById('ps-big-pct'),
         bigWl: document.getElementById('ps-big-wl'),
+        curPoolStr: document.getElementById('ps-cur-pool-str'),
+        curPoolDelta: document.getElementById('ps-cur-pool-delta'),
+        curDeStr: document.getElementById('ps-cur-de-str'),
+        curDeDelta: document.getElementById('ps-cur-de-delta'),
         poolTxt: document.getElementById('ps-pool-txt'),
         poolBar: document.getElementById('ps-pool-bar'),
         poolSub: document.getElementById('ps-pool-sub'),
@@ -10599,7 +10646,8 @@
             short, w: 0, l: 0, poolW: 0, poolL: 0, deW: 0, deL: 0,
             poolWinTs: [], poolWinTr: [], poolLossTs: [], poolLossTr: [],
             deWinTs: [], deWinTr: [], deLossTs: [], deLossTr: [],
-            poolCloseW: 0, poolCloseL: 0, deCloseW: 0, deCloseL: 0
+            poolCloseW: 0, poolCloseL: 0, deCloseW: 0, deCloseL: 0,
+            poolEasyW: 0, poolEasyL: 0, deEasyW: 0, deEasyL: 0
           });
           const tiers = {
             stronger: makeTier('Stronger'),
@@ -10626,18 +10674,23 @@
                 if (isWin) {
                   bucket.poolWinTs.push(ts); bucket.poolWinTr.push(tr);
                   if (margin <= 1) bucket.poolCloseW++;
+                  if (margin >= 4) bucket.poolEasyW++;
                 } else {
                   bucket.poolLossTs.push(ts); bucket.poolLossTr.push(tr);
                   if (margin <= 1) bucket.poolCloseL++;
+                  if (margin >= 4) bucket.poolEasyL++;
                 }
               } else {
                 const deCloseThresh = isY10 ? 2 : 3;
+                const deEasyThresh = isY10 ? 6 : 8;
                 if (isWin) {
                   bucket.deWinTs.push(ts); bucket.deWinTr.push(tr);
                   if (margin <= deCloseThresh) bucket.deCloseW++;
+                  if (margin >= deEasyThresh) bucket.deEasyW++;
                 } else {
                   bucket.deLossTs.push(ts); bucket.deLossTr.push(tr);
                   if (margin <= deCloseThresh) bucket.deCloseL++;
+                  if (margin >= deEasyThresh) bucket.deEasyL++;
                 }
               }
             }
@@ -10746,7 +10799,11 @@
             pCloseW: psFmtClosePct(s.poolCloseW, s.poolWinTs.length),
             pCloseL: psFmtClosePct(s.poolCloseL, s.poolLossTs.length),
             dCloseW: psFmtClosePct(s.deCloseW, s.deWinTs.length),
-            dCloseL: psFmtClosePct(s.deCloseL, s.deLossTs.length)
+            dCloseL: psFmtClosePct(s.deCloseL, s.deLossTs.length),
+            pEasyW: psFmtClosePct(s.poolEasyW, s.poolWinTs.length),
+            pEasyL: psFmtClosePct(s.poolEasyL, s.poolLossTs.length),
+            dEasyW: psFmtClosePct(s.deEasyW, s.deWinTs.length),
+            dEasyL: psFmtClosePct(s.deEasyL, s.deLossTs.length)
           });
 
           const finalizedTiers = {
@@ -10899,6 +10956,78 @@
         if (psEl.bigPct) psEl.bigPct.textContent = stats.totalBouts ? `${stats.winPct.toFixed(1)}%` : '—';
         if (psEl.bigWl) psEl.bigWl.textContent = stats.totalBouts ? `${stats.wins}–${stats.losses} (${stats.totalBouts} bouts)` : 'No bouts in range';
 
+        // 1B. Current Pool & DE Strength Scores + Delta from Before Most Recent Event
+        const computeCurrentStrengths = (boutsList) => {
+          const list = Array.isArray(boutsList) ? boutsList : [];
+          if (!list.length) return { pool: null, de: null, latestEventLabel: '' };
+          const evKeyOf = (b) => `${b.date || ''}||${b.tournament || ''}||${b.category || ''}`;
+          const latestEventKey = evKeyOf(list[0]);
+          const latestEventLabel = [list[0].tournament, list[0].category].filter(Boolean).join(' · ') || list[0].date || 'last event';
+
+          const calcForType = (wantPool) => {
+            let firstEvKey = null;
+            const evBouts = [];
+            for (const b of list) {
+              if (typeof b.myStrength !== 'number' || !Number.isFinite(b.myStrength)) continue;
+              const isPool = /^pool$/i.test(String(b.boutType || '').trim());
+              if (wantPool ? !isPool : isPool) continue;
+              const k = evKeyOf(b);
+              if (firstEvKey === null) firstEvKey = k;
+              if (k !== firstEvKey) break;
+              evBouts.push(b);
+            }
+            if (!evBouts.length) return null;
+            const preStr = Math.round(evBouts[0].myStrength);
+            const lastB = evBouts[evBouts.length - 1];
+            const sign = lastB.outcome === 'V' ? 1 : (lastB.outcome === 'D' ? -1 : 0);
+            const ch = (typeof lastB.strChange === 'number' && Number.isFinite(lastB.strChange)) ? lastB.strChange : 0;
+            const curStr = Math.round(lastB.myStrength + sign * ch);
+            const inLatestEvent = firstEvKey === latestEventKey;
+            const delta = inLatestEvent ? (curStr - preStr) : 0;
+            return { curStr, preStr, delta, inLatestEvent };
+          };
+
+          return {
+            pool: calcForType(true),
+            de: calcForType(false),
+            latestEventLabel
+          };
+        };
+
+        const curStrInfo = computeCurrentStrengths(allBouts);
+        const renderStrTile = (info, strEl, deltaEl, label) => {
+          if (!strEl || !deltaEl) return;
+          if (!info) {
+            strEl.textContent = '—';
+            deltaEl.classList.add('hidden');
+            return;
+          }
+          strEl.textContent = String(info.curStr);
+          const basePill = 'inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-xs sm:text-sm font-bold tabular-nums leading-none whitespace-nowrap shrink-0';
+          if (info.inLatestEvent && info.delta !== 0) {
+            const up = info.delta > 0;
+            deltaEl.className = up
+              ? `${basePill} bg-emerald-100 text-emerald-700`
+              : `${basePill} bg-rose-100 text-rose-700`;
+            deltaEl.textContent = up ? `▲${info.delta}` : `▼${Math.abs(info.delta)}`;
+            deltaEl.title = `${label} change in ${curStrInfo.latestEventLabel} (was ${info.preStr})`;
+            deltaEl.classList.remove('hidden');
+          } else if (info.inLatestEvent) {
+            deltaEl.className = `${basePill} bg-slate-200/80 text-slate-600`;
+            deltaEl.textContent = '0';
+            deltaEl.title = `Unchanged in ${curStrInfo.latestEventLabel}`;
+            deltaEl.classList.remove('hidden');
+          } else {
+            deltaEl.className = `${basePill} bg-slate-200/80 text-slate-500`;
+            deltaEl.textContent = '—';
+            deltaEl.title = `No ${label.toLowerCase()} bouts in ${curStrInfo.latestEventLabel}`;
+            deltaEl.classList.remove('hidden');
+          }
+        };
+
+        renderStrTile(curStrInfo.pool, psEl.curPoolStr, psEl.curPoolDelta, 'Pool Strength');
+        renderStrTile(curStrInfo.de, psEl.curDeStr, psEl.curDeDelta, 'DE Strength');
+
         // 2. Pool vs DE Bars
         if (psEl.poolTxt) psEl.poolTxt.textContent = (stats.poolW + stats.poolL) ? `${stats.poolW}–${stats.poolL} (${stats.poolPct.toFixed(1)}%)` : '0–0';
         if (psEl.poolBar) psEl.poolBar.style.width = `${stats.poolPct.toFixed(1)}%`;
@@ -10978,6 +11107,24 @@
                 <span class="text-left font-semibold opacity-75 whitespace-nowrap"><span class="sm:hidden">DE</span><span class="hidden sm:inline">DE (≤3)</span></span>
                 <span class="text-center opacity-85 whitespace-nowrap">${s.dCloseW}</span>
                 <span class="text-center opacity-85 whitespace-nowrap">${s.dCloseL}</span>
+              </div>
+            </div>
+            <div class="mt-2 pt-1.5 border-t ${divTone} text-[10px] sm:text-[11px] tabular-nums flex flex-col gap-0.5">
+              <div class="text-[9.5px] font-medium italic opacity-55 mb-0.5">Easy Bout %</div>
+              <div class="grid grid-cols-[18px_1fr_1fr] sm:grid-cols-[62px_1fr_1fr] items-center opacity-60 font-semibold">
+                <span></span>
+                <span class="text-center whitespace-nowrap"><span class="sm:hidden">In W</span><span class="hidden sm:inline">In Wins</span></span>
+                <span class="text-center whitespace-nowrap"><span class="sm:hidden">In L</span><span class="hidden sm:inline">In Losses</span></span>
+              </div>
+              <div class="grid grid-cols-[18px_1fr_1fr] sm:grid-cols-[62px_1fr_1fr] items-center">
+                <span class="text-left font-semibold opacity-75 whitespace-nowrap"><span class="sm:hidden">P</span><span class="hidden sm:inline">Pools (≥4)</span></span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.pEasyW}</span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.pEasyL}</span>
+              </div>
+              <div class="grid grid-cols-[18px_1fr_1fr] sm:grid-cols-[62px_1fr_1fr] items-center">
+                <span class="text-left font-semibold opacity-75 whitespace-nowrap"><span class="sm:hidden">DE</span><span class="hidden sm:inline">DE (≥8)</span></span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.dEasyW}</span>
+                <span class="text-center opacity-85 whitespace-nowrap">${s.dEasyL}</span>
               </div>
             </div>
           </div>`;
