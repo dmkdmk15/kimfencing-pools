@@ -99,7 +99,7 @@
     <!-- Header -->
     <header class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-[#0f294a] flex items-center justify-center text-white shrink-0 shadow-xs">
+        <div class="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white shrink-0 shadow-xs">
           <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <!-- Crossed Fencing Foils -->
             <path d="M4 20 L20.5 3.5" />
@@ -286,17 +286,17 @@
     <div id="app-main-grid" class="hidden grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_430px] gap-4 lg:gap-5 items-start flex-1">
       <div class="order-2 lg:order-1 flex flex-col gap-4 sm:gap-5 min-w-0">
     <!-- Event Header (above Event Stats) -->
-    <div id="event-header" class="hidden flex-col gap-1 rounded-2xl bg-[#0f294a] border border-[#0a1d36] px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-xs">
+    <div id="event-header" class="hidden flex-col gap-1 rounded-2xl bg-[#fbcfe8] border border-[#f9a8d4] px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-xs">
       <div class="flex items-center justify-between gap-2.5">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <h2 id="event-title-text" class="text-base sm:text-xl font-bold text-white tracking-tight leading-snug truncate min-w-0"></h2>
-            <span id="event-cat-badge" class="px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-bold bg-white/15 text-blue-100 border border-white/20 tracking-wide whitespace-nowrap shrink-0"></span>
+            <h2 id="event-title-text" class="text-base sm:text-xl font-bold text-[#500724] tracking-tight leading-snug truncate min-w-0"></h2>
+            <span id="event-cat-badge" class="px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-bold bg-white/75 text-[#831843] border border-[#f472b6]/40 tracking-wide whitespace-nowrap shrink-0"></span>
           </div>
-          <p id="event-subtitle-text" class="text-xs sm:text-sm text-blue-200/90 mt-0.5"></p>
+          <p id="event-subtitle-text" class="text-xs sm:text-sm text-[#831843] mt-0.5"></p>
         </div>
         <button id="open-ftl-btn" type="button" title="Update with FTL Seeding" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 border border-blue-400/30 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0">
-          <span id="ftl-applied-check" class="hidden w-3.5 h-3.5 rounded-full bg-white text-emerald-600 items-center justify-center shrink-0" aria-label="FTL seeding applied"><i data-lucide="check" class="w-2.5 h-2.5" stroke-width="3"></i></span>
+          <span id="ftl-applied-check" class="hidden w-3.5 h-3.5 rounded-full bg-white text-[#db2777] items-center justify-center shrink-0" aria-label="FTL seeding applied"><i data-lucide="check" class="w-2.5 h-2.5" stroke-width="3"></i></span>
           <span id="open-ftl-label">Add FTL</span>
         </button>
       </div>
@@ -345,17 +345,17 @@
 
     <!-- Mode Switcher: Projected Pools | Pool Analyzer | DE Analyzer -->
     <div id="pa-tabs-bar" class="flex items-center justify-between gap-2 flex-wrap">
-      <div class="w-full sm:w-auto grid grid-cols-3 sm:inline-flex p-1 rounded-xl bg-blue-50 border border-blue-200/80" role="tablist" aria-label="Workspace View">
-        <button id="pa-tab-pools" type="button" role="tab" aria-selected="true" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
+      <div class="w-full sm:w-auto grid grid-cols-3 sm:inline-flex p-1 rounded-xl bg-pink-50 border border-pink-200/80" role="tablist" aria-label="Workspace View">
+        <button id="pa-tab-pools" type="button" role="tab" aria-selected="true" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold bg-[#fbcfe8] text-[#500724] shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="layout-grid" class="hidden sm:inline-block w-3.5 h-3.5"></i>
           <span class="sm:hidden">Pools</span>
           <span class="hidden sm:inline">Projected Pools</span>
         </button>
-        <button id="pa-tab-analyzer" type="button" role="tab" aria-selected="false" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
+        <button id="pa-tab-analyzer" type="button" role="tab" aria-selected="false" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="bar-chart-3" class="hidden sm:inline-block w-3.5 h-3.5"></i>
           <span>Pool Analyzer</span>
         </button>
-        <button id="pa-tab-de" type="button" role="tab" aria-selected="false" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
+        <button id="pa-tab-de" type="button" role="tab" aria-selected="false" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="git-branch" class="hidden sm:inline-block w-3.5 h-3.5"></i>
           <span>DE Analyzer</span>
         </button>
@@ -438,18 +438,18 @@
         </div>
 
         <!-- H2H Reference Toggle: Natalie | Rylie (top right) -->
-        <div class="inline-flex p-0.5 rounded-xl bg-blue-50 border border-blue-200/80 shrink-0" role="group" aria-label="Select Fencer">
-          <button id="pa-target-natalie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white shadow-2xs transition-all cursor-pointer">Natalie</button>
-          <button id="pa-target-rylie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer">Rylie</button>
+        <div class="inline-flex p-0.5 rounded-xl bg-pink-50 border border-pink-200/80 shrink-0" role="group" aria-label="Select Fencer">
+          <button id="pa-target-natalie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#fbcfe8] text-[#500724] shadow-2xs transition-all cursor-pointer">Natalie</button>
+          <button id="pa-target-rylie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer">Rylie</button>
         </div>
       </div>
 
       <!-- Analysis Output Card -->
       <div id="pa-output-card" class="hidden surface-card rounded-2xl overflow-hidden flex-col">
-        <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#0a1d36] bg-[#0f294a] flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+        <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#f9a8d4] bg-[#fbcfe8] flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <h3 id="pa-output-title" class="text-xs sm:text-sm font-bold text-white truncate">Pool Analysis</h3>
-            <span id="pa-output-avg-str" class="hidden px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/15 text-blue-100 tabular-nums whitespace-nowrap shrink-0"></span>
+            <h3 id="pa-output-title" class="text-xs sm:text-sm font-bold text-[#500724] truncate">Pool Analysis</h3>
+            <span id="pa-output-avg-str" class="hidden px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/75 text-[#831843] border border-[#f472b6]/35 tabular-nums whitespace-nowrap shrink-0"></span>
           </div>
           <div id="pa-output-live-summary" class="hidden flex items-center gap-1.5 tabular-nums whitespace-nowrap shrink-0"></div>
         </div>
@@ -487,7 +487,7 @@
             <button
               id="pa-live-score-add-btn"
               type="submit"
-              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white hover:bg-[#173966] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#fbcfe8] text-[#500724] border border-[#f9a8d4] hover:bg-[#f9a8d4] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >Add</button>
           </div>
         </form>
@@ -658,18 +658,18 @@
         </div>
 
         <!-- H2H Reference Toggle: Natalie | Rylie (top right) -->
-        <div class="inline-flex p-0.5 rounded-xl bg-blue-50 border border-blue-200/80 shrink-0" role="group" aria-label="Select Fencer">
-          <button id="de-target-natalie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white shadow-2xs transition-all cursor-pointer">Natalie</button>
-          <button id="de-target-rylie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer">Rylie</button>
+        <div class="inline-flex p-0.5 rounded-xl bg-pink-50 border border-pink-200/80 shrink-0" role="group" aria-label="Select Fencer">
+          <button id="de-target-natalie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#fbcfe8] text-[#500724] shadow-2xs transition-all cursor-pointer">Natalie</button>
+          <button id="de-target-rylie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer">Rylie</button>
         </div>
       </div>
 
       <!-- DE Analysis Output Card -->
       <div id="de-output-card" class="hidden surface-card rounded-2xl overflow-hidden flex-col">
-        <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#0a1d36] bg-[#0f294a] flex items-center justify-between gap-2">
+        <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#f9a8d4] bg-[#fbcfe8] flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <h3 id="de-output-title" class="text-xs sm:text-sm font-bold text-white truncate">DE Analysis</h3>
-            <span id="de-output-avg-str" class="hidden px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/15 text-blue-100 tabular-nums whitespace-nowrap shrink-0"></span>
+            <h3 id="de-output-title" class="text-xs sm:text-sm font-bold text-[#500724] truncate">DE Analysis</h3>
+            <span id="de-output-avg-str" class="hidden px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/75 text-[#831843] border border-[#f472b6]/35 tabular-nums whitespace-nowrap shrink-0"></span>
           </div>
         </div>
 
@@ -865,17 +865,17 @@
           </div>
 
           <!-- Fencer Toggle (pinned top right) -->
-          <div class="inline-flex p-0.5 rounded-xl bg-blue-50 border border-blue-200/80 shrink-0" role="group" aria-label="Select Fencer">
-            <button id="ps-fencer-natalie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white shadow-2xs transition-all cursor-pointer">Natalie</button>
-            <button id="ps-fencer-rylie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer">Rylie</button>
+          <div class="inline-flex p-0.5 rounded-xl bg-pink-50 border border-pink-200/80 shrink-0" role="group" aria-label="Select Fencer">
+            <button id="ps-fencer-natalie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#fbcfe8] text-[#500724] shadow-2xs transition-all cursor-pointer">Natalie</button>
+            <button id="ps-fencer-rylie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer">Rylie</button>
           </div>
         </div>
 
         <!-- Timeframe Filter -->
-        <div class="w-full grid grid-cols-3 sm:inline-flex sm:w-auto p-1 rounded-xl bg-blue-50 border border-blue-200/80 self-start" role="group" aria-label="Timeframe Filter">
-          <button id="ps-tf-season-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer whitespace-nowrap">This Season</button>
-          <button id="ps-tf-year-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer whitespace-nowrap">Past Year</button>
-          <button id="ps-tf-all-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer whitespace-nowrap">All-Time</button>
+        <div class="w-full grid grid-cols-3 sm:inline-flex sm:w-auto p-1 rounded-xl bg-pink-50 border border-pink-200/80 self-start" role="group" aria-label="Timeframe Filter">
+          <button id="ps-tf-season-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#fbcfe8] text-[#500724] shadow-xs transition-all cursor-pointer whitespace-nowrap">This Season</button>
+          <button id="ps-tf-year-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer whitespace-nowrap">Past Year</button>
+          <button id="ps-tf-all-btn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer whitespace-nowrap">All-Time</button>
         </div>
       </div>
 
@@ -888,22 +888,22 @@
       <!-- Athlete Card -->
       <div id="ps-athlete-card" class="surface-card rounded-2xl overflow-hidden shadow-xs">
         <!-- Navy Profile Top -->
-        <div class="bg-[#0f294a] text-white px-4 sm:px-5 py-4 flex items-center justify-between gap-3">
+        <div class="bg-[#fbcfe8] text-[#500724] border-b border-[#f9a8d4] px-4 sm:px-5 py-4 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <h3 id="ps-name" class="text-base sm:text-lg font-bold truncate">Natalie Kim</h3>
-                <span id="ps-rating" class="hidden px-1.5 py-0.5 rounded text-[11px] font-bold bg-white/15 text-blue-100"></span>
-                <a id="ps-ft-link" href="https://fencingtracker.com/p/100305624/Natalie-Kim" target="_blank" rel="noopener noreferrer" class="text-blue-200/80 hover:text-white transition-colors shrink-0" title="Open FencingTracker Profile" aria-label="Open FencingTracker Profile">
+                <span id="ps-rating" class="hidden px-1.5 py-0.5 rounded text-[11px] font-bold bg-white/75 text-[#831843] border border-[#f472b6]/35"></span>
+                <a id="ps-ft-link" href="https://fencingtracker.com/p/100305624/Natalie-Kim" target="_blank" rel="noopener noreferrer" class="text-[#831843]/80 hover:text-[#500724] transition-colors shrink-0" title="Open FencingTracker Profile" aria-label="Open FencingTracker Profile">
                   <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                 </a>
               </div>
-              <p id="ps-meta" class="text-xs text-blue-200/85 truncate">Maximum Fencing Club</p>
+              <p id="ps-meta" class="text-xs text-[#831843] truncate">Maximum Fencing Club</p>
             </div>
           </div>
           <div class="text-right shrink-0">
             <div id="ps-big-pct" class="text-2xl font-bold tabular-nums leading-none">—</div>
-            <div id="ps-big-wl" class="text-[11px] text-blue-200/85 mt-1 tabular-nums">—</div>
+            <div id="ps-big-wl" class="text-[11px] text-[#831843] mt-1 tabular-nums">—</div>
           </div>
         </div>
 
@@ -3307,7 +3307,7 @@
         }
         if (el.openFtlBtn) {
           el.openFtlBtn.className = state.ftlMerged
-            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-500 border border-emerald-400/30 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0'
+            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#db2777] text-white hover:bg-[#ec4899] border border-[#f472b6]/40 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0'
             : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 border border-blue-400/30 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0';
           el.openFtlBtn.title = state.ftlMerged
             ? (state.ftlMeta && state.ftlMeta.fileName ? `FTL Applied: ${state.ftlMeta.fileName}` : 'Updated with FencingTimeLive seeding')
@@ -3595,10 +3595,10 @@
 
           // Pool Header: Navy blue bar with white/light contrast text
           const header = document.createElement('div');
-          header.className = 'px-4 py-3 bg-[#0f294a] border-b border-[#0a1d36] flex items-center justify-between gap-2';
+          header.className = 'px-4 py-3 bg-[#fbcfe8] border-b border-[#f9a8d4] flex items-center justify-between gap-2';
 
           const titleEl = document.createElement('h3');
-          titleEl.className = 'text-base font-bold text-white tracking-tight';
+          titleEl.className = 'text-base font-bold text-[#500724] tracking-tight';
           titleEl.textContent = `Pool ${pIdx + 1}`;
           header.appendChild(titleEl);
 
@@ -3606,7 +3606,7 @@
           headerRight.className = 'flex items-center gap-2.5';
 
           const avgEl = document.createElement('span');
-          avgEl.className = 'text-xs font-medium text-blue-100/90 tabular-nums';
+          avgEl.className = 'text-xs font-medium text-[#831843] tabular-nums';
           avgEl.textContent = avgStr !== null ? `Avg ${Math.round(avgStr)}` : 'Avg —';
           headerRight.appendChild(avgEl);
 
@@ -6242,8 +6242,8 @@
         const isPools = paState.activeTab === 'pools';
         const isAnalyzer = paState.activeTab === 'analyzer';
         const isDe = paState.activeTab === 'de';
-        const activeCls = 'justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap';
-        const inactiveCls = 'justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap';
+        const activeCls = 'justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold bg-[#fbcfe8] text-[#500724] shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap';
+        const inactiveCls = 'justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap';
 
         if (paEl.poolsSection) {
           paEl.poolsSection.classList.toggle('hidden', !isPools);
@@ -7145,8 +7145,8 @@
       function syncHeaderFencerToggle(natBtn, rylBtn, targetKey) {
         if (!natBtn || !rylBtn) return;
         const isNat = targetKey === 'natalie';
-        const activeCls = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white shadow-2xs transition-all cursor-pointer';
-        const inactiveCls = 'px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer';
+        const activeCls = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#fbcfe8] text-[#500724] shadow-2xs transition-all cursor-pointer';
+        const inactiveCls = 'px-2.5 py-1 rounded-lg text-xs font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer';
         natBtn.className = isNat ? activeCls : inactiveCls;
         rylBtn.className = !isNat ? activeCls : inactiveCls;
         natBtn.setAttribute('aria-pressed', String(isNat));
@@ -7412,10 +7412,10 @@
           paEl.outputLiveSummary.innerHTML = '';
           if (liveCount > 0) {
             const recCls = liveWins > liveLosses
-              ? 'bg-emerald-500/25 text-emerald-100 border border-emerald-400/40'
+              ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
               : (liveLosses > liveWins
-                  ? 'bg-rose-500/25 text-rose-100 border border-rose-400/40'
-                  : 'bg-white/15 text-white border border-white/20');
+                  ? 'bg-rose-100 text-rose-900 border border-rose-300'
+                  : 'bg-white/80 text-[#500724] border border-[#f472b6]/40');
             const recPill = document.createElement('span');
             recPill.className = `px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold leading-tight ${recCls}`;
             recPill.textContent = `${liveWins}–${liveLosses}`;
@@ -7425,9 +7425,9 @@
             if (hasNumericTouches) {
               const ind = liveTs - liveTr;
               const indStr = ind > 0 ? `+${ind}` : (ind < 0 ? `−${Math.abs(ind)}` : '0');
-              const indColor = ind > 0 ? 'text-emerald-300' : (ind < 0 ? 'text-rose-300' : 'text-blue-100');
+              const indColor = ind > 0 ? 'text-emerald-700' : (ind < 0 ? 'text-rose-700' : 'text-slate-600');
               const totalsPill = document.createElement('span');
-              totalsPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/12 text-blue-100 border border-white/15 leading-tight';
+              totalsPill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/80 text-slate-800 border border-[#f472b6]/35 leading-tight';
               totalsPill.title = `Touches Scored: ${liveTs}, Touches Received: ${liveTr}, Indicator: ${indStr}`;
               const tsTrSpan = document.createElement('span');
               tsTrSpan.textContent = `TS ${liveTs} · TR ${liveTr} ·`;
@@ -10571,7 +10571,7 @@
         if (psEl.headerBtn) {
           psEl.headerBtn.setAttribute('aria-pressed', String(psState.open));
           psEl.headerBtn.className = psState.open
-            ? 'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0f294a] text-white ring-2 ring-blue-300/70 transition-colors whitespace-nowrap shadow-xs cursor-pointer'
+            ? 'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#fbcfe8] text-[#500724] ring-2 ring-[#f472b6]/60 transition-colors whitespace-nowrap shadow-xs cursor-pointer'
             : 'inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors whitespace-nowrap shadow-xs cursor-pointer';
         }
 
@@ -10591,13 +10591,13 @@
         const tfInfo = psGetTimeframeRange(psState.timeframe);
 
         // Toggle button styles
-        const fActive = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0f294a] text-white shadow-2xs transition-all cursor-pointer';
-        const fInactive = 'px-2.5 py-1 rounded-lg text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer';
+        const fActive = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#fbcfe8] text-[#500724] shadow-2xs transition-all cursor-pointer';
+        const fInactive = 'px-2.5 py-1 rounded-lg text-xs font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer';
         if (psEl.fencerNatalieBtn) psEl.fencerNatalieBtn.className = fKey === 'natalie' ? fActive : fInactive;
         if (psEl.fencerRylieBtn) psEl.fencerRylieBtn.className = fKey === 'rylie' ? fActive : fInactive;
 
-        const tfActive = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#0f294a] text-white shadow-xs transition-all cursor-pointer whitespace-nowrap';
-        const tfInactive = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#0f294a]/75 hover:text-[#0f294a] transition-all cursor-pointer whitespace-nowrap';
+        const tfActive = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#fbcfe8] text-[#500724] shadow-xs transition-all cursor-pointer whitespace-nowrap';
+        const tfInactive = 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer whitespace-nowrap';
         if (psEl.tfSeasonBtn) psEl.tfSeasonBtn.className = psState.timeframe === 'season' ? tfActive : tfInactive;
         if (psEl.tfYearBtn) psEl.tfYearBtn.className = psState.timeframe === 'year' ? tfActive : tfInactive;
         if (psEl.tfAllBtn) psEl.tfAllBtn.className = psState.timeframe === 'all' ? tfActive : tfInactive;
