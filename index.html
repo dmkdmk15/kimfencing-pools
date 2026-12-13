@@ -726,7 +726,7 @@
                     <span id="de-sort-wl-ind" class="text-[10px]"></span>
                   </button>
                 </th>
-                <th class="py-2.5 pl-2 pr-4 text-left text-[11px] font-semibold text-slate-400">Last 10 H2H Bouts</th>
+                <th class="py-2.5 pl-2 pr-4 text-left text-[11px] font-semibold text-slate-400">H2H History</th>
               </tr>
             </thead>
             <tbody id="de-output-tbody" class="divide-y divide-slate-100"></tbody>
@@ -4999,7 +4999,7 @@
       }
 
       function parseFtlSeededHtml(rawText, fileName, excludeScratches) {
-        const isMhtml = /\.mhtml?$/i.test(fileName || '') || /MIME-Version:/i.test(rawText.slice(0, 1200));
+        const isMhtml = /\.mht(ml?)?$/i.test(fileName || '') || /MIME-Version:/i.test(rawText.slice(0, 1200));
         const htmlStr = isMhtml ? extractHtmlFromMhtml(rawText) : rawText;
         const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
 
@@ -5313,7 +5313,7 @@
           .replace(/https?:\/\/\S+/gi, ' ')
           .replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, ' ')
           .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?\b/gi, ' ')
-          .replace(/\.(mhtml?|html?|pdf)$/i, '')
+          .replace(/\.(mht(ml?)?|html?|pdf)$/i, '')
           .replace(/[-–—_|/,:]+/g, ' ')
           .replace(/\b(am|pm)\b/gi, ' ')
           .replace(/\bfencing\s+time\s+live\b/gi, ' ')
@@ -5504,7 +5504,7 @@
         setFtlFeedback('info', `Parsing ${file.name}...`);
 
         try {
-          const isSupportedExt = /\.(html?|mhtml?|pdf)$/i.test(file.name || '');
+          const isSupportedExt = /\.(html?|mht(ml?)?|pdf)$/i.test(file.name || '') || /multipart\/related|rfc822|mht|html|pdf/i.test(file.type || '');
           const isSupportedMime = /^(text\/html|application\/pdf|multipart\/related|message\/rfc822|application\/x-mimearchive)$/i.test(file.type || '');
           if (!isSupportedExt && !isSupportedMime) {
             setFtlFeedback('error', 'Unsupported file type. Please choose a saved .html, .mhtml, or .pdf file from FencingTimeLive.');
@@ -7845,7 +7845,7 @@
       }
 
       function paParseFtlPoolSheetHtml(rawText, fileName) {
-        const isMhtml = /\.mhtml?$/i.test(fileName || '') || /MIME-Version:/i.test(rawText.slice(0, 1200));
+        const isMhtml = /\.mht(ml?)?$/i.test(fileName || '') || /MIME-Version:/i.test(rawText.slice(0, 1200));
         const htmlStr = isMhtml ? extractHtmlFromMhtml(rawText) : rawText;
         const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
 
@@ -8274,7 +8274,7 @@
         paSetFtlFeedback('info', `Parsing pools from ${file.name}...`);
 
         try {
-          const isSupportedExt = /\.(html?|mhtml?|pdf)$/i.test(file.name || '');
+          const isSupportedExt = /\.(html?|mht(ml?)?|pdf)$/i.test(file.name || '') || /multipart\/related|rfc822|mht|html|pdf/i.test(file.type || '');
           const isSupportedMime = /^(text\/html|application\/pdf|multipart\/related|message\/rfc822|application\/x-mimearchive)$/i.test(file.type || '');
           if (!isSupportedExt && !isSupportedMime) {
             paSetFtlFeedback('error', 'Unsupported file type. Please choose a saved .html, .mhtml, or .pdf file from FencingTimeLive.');
@@ -8627,8 +8627,10 @@
         tableauUpdatedAt: 0,
         targetKey: 'natalie',
         manualTargetOverride: false,
-        sortBy: 'str', // 'name' | 'str' | 'wl'
-        sortDir: 'desc'
+        sortBy: 'str', // 'seed' | 'name' | 'str' | 'wl'
+        sortDir: 'desc',
+        expandedH2hKeys: new Set(),
+        h2hLimits: {}
       };
 
       const deEl = {
@@ -9129,7 +9131,7 @@
         const nameLower = String(file.name || '').toLowerCase();
         const mimeLower = String(file.type || '').toLowerCase();
         const isPdf = nameLower.endsWith('.pdf') || mimeLower === 'application/pdf';
-        const isHtml = /\.(html?|mhtml?)$/.test(nameLower) || mimeLower.includes('html') || mimeLower.includes('rfc822') || mimeLower.includes('mht');
+        const isHtml = /\.(html?|mht(ml?)?)$/.test(nameLower) || mimeLower.includes('html') || mimeLower.includes('rfc822') || mimeLower.includes('mht') || mimeLower.includes('multipart/related');
         if (!isPdf && !isHtml) {
           deSetFeedback('error', 'Unsupported file type. Please upload an FTL Tableau (.html, .mhtml, .mht, or .pdf).');
           return;
@@ -9375,6 +9377,120 @@
         deEl.rosterList.appendChild(frag);
       }
 
+      function deGetH2hStorageKey(fKey) {
+        return `${deState.targetKey || 'natalie'}::${fKey}`;
+      }
+
+      function deToggleH2hExpanded(fKey) {
+        const hKey = deGetH2hStorageKey(fKey);
+        if (deState.expandedH2hKeys.has(hKey)) {
+          deState.expandedH2hKeys.delete(hKey);
+        } else {
+          deState.expandedH2hKeys.add(hKey);
+          if (!deState.h2hLimits[hKey]) deState.h2hLimits[hKey] = PA_H2H_INITIAL_LIMIT;
+        }
+        renderDeOutput();
+      }
+
+      function deBuildCollapsibleH2hBlock(fKey, h2h, isMobile) {
+        const allBouts = (h2h && Array.isArray(h2h.all)) ? h2h.all : [];
+        if (!allBouts.length) {
+          const emptyEl = document.createElement('span');
+          emptyEl.className = isMobile ? 'text-[11px] text-slate-400' : 'text-xs text-slate-400';
+          emptyEl.textContent = 'No recorded H2H bouts';
+          return emptyEl;
+        }
+        const hKey = deGetH2hStorageKey(fKey);
+        const isExpanded = deState.expandedH2hKeys.has(hKey);
+        const limit = deState.h2hLimits[hKey] || PA_H2H_INITIAL_LIMIT;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col gap-1.5';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.setAttribute('aria-expanded', String(isExpanded));
+        toggleBtn.className = 'inline-flex items-center gap-1 self-start text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer transition-colors';
+        const chevCls = isExpanded ? 'w-3.5 h-3.5 shrink-0 transition-transform rotate-90 text-blue-600' : 'w-3.5 h-3.5 shrink-0 transition-transform text-slate-400';
+        const boutLabel = `${allBouts.length} ${allBouts.length === 1 ? 'bout' : 'bouts'}`;
+        toggleBtn.innerHTML = `<i data-lucide="chevron-right" class="${chevCls}"></i><span>${isExpanded ? `Hide history (${boutLabel})` : `Show history (${boutLabel})`}</span>`;
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deToggleH2hExpanded(fKey);
+        });
+        wrap.appendChild(toggleBtn);
+
+        if (isExpanded) {
+          const visible = allBouts.slice(0, limit);
+          const remaining = Math.max(0, allBouts.length - visible.length);
+
+          const drawer = document.createElement('div');
+          drawer.className = isMobile
+            ? 'bg-slate-50/90 border border-slate-100 rounded-lg px-2.5 py-2 flex flex-col gap-1.5'
+            : 'bg-slate-50/90 border border-slate-100 rounded-lg px-2.5 py-2 flex flex-col gap-1';
+
+          visible.forEach((b) => {
+            const item = document.createElement('div');
+            item.className = isMobile
+              ? 'flex items-start gap-1.5 text-[11px] leading-snug'
+              : 'flex items-center gap-1.5 text-[11px] leading-snug min-w-0';
+            const badge = document.createElement('span');
+            badge.className = b.outcome === 'V'
+              ? 'px-1.5 py-0.2 rounded font-bold bg-emerald-100 text-emerald-800 shrink-0 tabular-nums'
+              : 'px-1.5 py-0.2 rounded font-bold bg-rose-100 text-rose-800 shrink-0 tabular-nums';
+            badge.textContent = `${b.outcome}${b.score ? ' ' + b.score : ''}`;
+
+            const meta = document.createElement('span');
+            meta.className = isMobile ? 'text-slate-600 min-w-0 break-words' : 'text-slate-600 truncate';
+            const metaParts = [];
+            const fmtDate = paFormatDateMMDDYY(b.date, b.dateTs);
+            if (fmtDate) metaParts.push(fmtDate);
+            if (b.tournament) metaParts.push(b.tournament);
+            if (b.category) metaParts.push(b.category);
+            meta.textContent = metaParts.join(' · ');
+            meta.title = meta.textContent;
+
+            item.appendChild(badge);
+            item.appendChild(meta);
+            drawer.appendChild(item);
+          });
+
+          if (remaining > 0 || limit > PA_H2H_INITIAL_LIMIT) {
+            const footer = document.createElement('div');
+            footer.className = 'pt-1.5 mt-0.5 border-t border-slate-200/70 flex items-center gap-3 text-[11px]';
+            if (remaining > 0) {
+              const moreBtn = document.createElement('button');
+              moreBtn.type = 'button';
+              moreBtn.className = 'font-semibold text-blue-600 hover:text-blue-700 cursor-pointer';
+              moreBtn.textContent = `Show more (${remaining} left)`;
+              moreBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deState.h2hLimits[hKey] = limit + PA_H2H_STEP_LIMIT;
+                renderDeOutput();
+              });
+              footer.appendChild(moreBtn);
+            }
+            if (limit > PA_H2H_INITIAL_LIMIT) {
+              const lessBtn = document.createElement('button');
+              lessBtn.type = 'button';
+              lessBtn.className = 'font-medium text-slate-500 hover:text-slate-700 cursor-pointer';
+              lessBtn.textContent = 'Show less';
+              lessBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deState.h2hLimits[hKey] = PA_H2H_INITIAL_LIMIT;
+                renderDeOutput();
+              });
+              footer.appendChild(lessBtn);
+            }
+            drawer.appendChild(footer);
+          }
+
+          wrap.appendChild(drawer);
+        }
+
+        return wrap;
+      }
+
       function renderDeOutput() {
         const active = deGetActiveFencers();
         const selected = active.fencers;
@@ -9555,6 +9671,7 @@
           }
           tr.appendChild(tdStr);
 
+          const fKey = paGetFencerKey(f);
           const tdWl = document.createElement('td');
           tdWl.className = 'py-2.5 px-2 text-center align-top tabular-nums';
           if (isSelf) {
@@ -9563,11 +9680,20 @@
             tdWl.innerHTML = '<span class="text-[11px] text-slate-400">...</span>';
           } else if (h2h && h2h.total > 0) {
             const cls = h2h.wins > h2h.losses
-              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100/80'
               : (h2h.wins < h2h.losses
-                  ? 'bg-rose-50 text-rose-700 border border-rose-200/80'
-                  : 'bg-amber-50 text-amber-800 border border-amber-200/80');
-            tdWl.innerHTML = `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${cls}">${h2h.wins}–${h2h.losses}</span>`;
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200/80 hover:bg-rose-100/80'
+                  : 'bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100/80');
+            const wlBtn = document.createElement('button');
+            wlBtn.type = 'button';
+            wlBtn.title = 'Toggle H2H history';
+            wlBtn.className = `inline-flex px-2 py-0.5 rounded-full text-xs font-bold cursor-pointer transition-colors ${cls}`;
+            wlBtn.textContent = `${h2h.wins}–${h2h.losses}`;
+            wlBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              deToggleH2hExpanded(fKey);
+            });
+            tdWl.appendChild(wlBtn);
           } else {
             tdWl.innerHTML = '<span class="text-xs text-slate-400">0–0</span>';
           }
@@ -9577,35 +9703,8 @@
           tdBouts.className = 'py-2.5 pl-2 pr-4 align-top';
           if (isSelf) {
             tdBouts.innerHTML = `<span class="text-xs text-blue-800/80">Comparing opponents against ${targetProf.name}</span>`;
-          } else if (h2h && h2h.recent.length > 0) {
-            const list = document.createElement('div');
-            list.className = 'flex flex-col gap-1';
-            h2h.recent.forEach((b) => {
-              const item = document.createElement('div');
-              item.className = 'flex items-center gap-1.5 text-[11px] leading-snug';
-              const badge = document.createElement('span');
-              badge.className = b.outcome === 'V'
-                ? 'px-1.5 py-0.2 rounded font-bold bg-emerald-100 text-emerald-800 shrink-0'
-                : 'px-1.5 py-0.2 rounded font-bold bg-rose-100 text-rose-800 shrink-0';
-              badge.textContent = `${b.outcome}${b.score ? ' ' + b.score : ''}`;
-
-              const meta = document.createElement('span');
-              meta.className = 'text-slate-600 truncate';
-              const metaParts = [];
-              const fmtDate = paFormatDateMMDDYY(b.date, b.dateTs);
-              if (fmtDate) metaParts.push(fmtDate);
-              if (b.tournament) metaParts.push(b.tournament);
-              if (b.category) metaParts.push(b.category);
-              meta.textContent = metaParts.join(' · ');
-              meta.title = meta.textContent;
-
-              item.appendChild(badge);
-              item.appendChild(meta);
-              list.appendChild(item);
-            });
-            tdBouts.appendChild(list);
           } else {
-            tdBouts.innerHTML = '<span class="text-xs text-slate-400">No recorded H2H bouts</span>';
+            tdBouts.appendChild(deBuildCollapsibleH2hBlock(fKey, h2h, false));
           }
           tr.appendChild(tdBouts);
 
@@ -9714,6 +9813,7 @@
             strBox.textContent = strVal !== null ? String(Math.round(strVal)) : '—';
             rightStats.appendChild(strBox);
 
+            const fKey = paGetFencerKey(f);
             const wlBox = document.createElement('div');
             wlBox.className = 'w-12 flex justify-end';
             if (isSelf) {
@@ -9722,11 +9822,20 @@
               wlBox.innerHTML = '<span class="text-[11px] text-slate-400">...</span>';
             } else if (h2h && h2h.total > 0) {
               const cls = h2h.wins > h2h.losses
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100/80'
                 : (h2h.wins < h2h.losses
-                    ? 'bg-rose-50 text-rose-700 border border-rose-200/80'
-                    : 'bg-amber-50 text-amber-800 border border-amber-200/80');
-              wlBox.innerHTML = `<span class="inline-flex px-1.5 py-0.5 rounded-full text-[11px] font-bold ${cls}">${h2h.wins}–${h2h.losses}</span>`;
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200/80 hover:bg-rose-100/80'
+                    : 'bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100/80');
+              const wlBtn = document.createElement('button');
+              wlBtn.type = 'button';
+              wlBtn.title = 'Toggle H2H history';
+              wlBtn.className = `inline-flex px-1.5 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${cls}`;
+              wlBtn.textContent = `${h2h.wins}–${h2h.losses}`;
+              wlBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deToggleH2hExpanded(fKey);
+              });
+              wlBox.appendChild(wlBtn);
             } else {
               wlBox.innerHTML = '<span class="text-[11px] text-slate-400">0–0</span>';
             }
@@ -9738,37 +9847,9 @@
             card.appendChild(topRow);
 
             if (!isSelf) {
-              if (h2h && h2h.recent.length > 0) {
-                const mList = document.createElement('div');
-                mList.className = 'flex flex-col gap-1 pt-0.5';
-                h2h.recent.forEach((b) => {
-                  const item = document.createElement('div');
-                  item.className = 'flex items-center gap-1.5 text-[11px] leading-snug';
-                  const badge = document.createElement('span');
-                  badge.className = b.outcome === 'V'
-                    ? 'px-1.5 py-0.2 rounded font-bold bg-emerald-100 text-emerald-800 shrink-0'
-                    : 'px-1.5 py-0.2 rounded font-bold bg-rose-100 text-rose-800 shrink-0';
-                  badge.textContent = `${b.outcome}${b.score ? ' ' + b.score : ''}`;
-
-                  const meta = document.createElement('span');
-                  meta.className = 'text-slate-600 truncate';
-                  const metaParts = [];
-                  const fmtDate = paFormatDateMMDDYY(b.date, b.dateTs);
-                  if (fmtDate) metaParts.push(fmtDate);
-                  if (b.tournament) metaParts.push(b.tournament);
-                  if (b.category) metaParts.push(b.category);
-                  meta.textContent = metaParts.join(' · ');
-                  item.appendChild(badge);
-                  item.appendChild(meta);
-                  mList.appendChild(item);
-                });
-                card.appendChild(mList);
-              } else {
-                const none = document.createElement('div');
-                none.className = 'text-[11px] text-slate-400';
-                none.textContent = 'No recorded H2H bouts';
-                card.appendChild(none);
-              }
+              const h2hWrap = deBuildCollapsibleH2hBlock(fKey, h2h, true);
+              h2hWrap.classList.add('pt-0.5');
+              card.appendChild(h2hWrap);
             }
 
             mFrag.appendChild(card);
