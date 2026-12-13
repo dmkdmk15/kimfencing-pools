@@ -671,6 +671,10 @@
             <h3 id="de-output-title" class="text-xs sm:text-sm font-bold text-[#500724] truncate">DE Analysis</h3>
             <span id="de-output-avg-str" class="hidden px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white/75 text-[#831843] border border-[#f472b6]/35 tabular-nums whitespace-nowrap shrink-0"></span>
           </div>
+          <button id="de-restore-eliminated-btn" type="button" title="Restore eliminated fencers" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/80 text-[#831843] border border-[#f472b6]/40 hover:bg-white transition-colors cursor-pointer whitespace-nowrap shrink-0">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+            <span id="de-restore-eliminated-label">Restore</span>
+          </button>
         </div>
 
         <!-- Mobile Column Header / Sort Bar -->
@@ -682,6 +686,7 @@
           <div class="flex items-center gap-2 shrink-0">
             <button id="de-mobile-sort-str-btn" type="button" class="w-11 text-right font-semibold text-blue-700 cursor-pointer whitespace-nowrap">Str ↓</button>
             <button id="de-mobile-sort-wl-btn" type="button" class="w-12 text-right font-semibold text-slate-400 cursor-pointer whitespace-nowrap">W–L</button>
+            <span class="w-6 shrink-0" aria-hidden="true"></span>
           </div>
         </div>
 
@@ -698,6 +703,7 @@
               <col class="w-16">
               <col class="w-[72px]">
               <col>
+              <col class="w-9">
             </colgroup>
             <thead>
               <tr class="border-b border-slate-100 bg-white">
@@ -726,7 +732,8 @@
                     <span id="de-sort-wl-ind" class="text-[10px]"></span>
                   </button>
                 </th>
-                <th class="py-2.5 pl-2 pr-4 text-left text-[11px] font-semibold text-slate-400">H2H History</th>
+                <th class="py-2.5 pl-2 pr-2 text-left text-[11px] font-semibold text-slate-400">H2H History</th>
+                <th class="py-2.5 pr-2 text-center text-[11px] font-semibold text-slate-400" aria-label="Remove"></th>
               </tr>
             </thead>
             <tbody id="de-output-tbody" class="divide-y divide-slate-100"></tbody>
@@ -8717,7 +8724,9 @@
         mobileSortStrBtn: document.getElementById('de-mobile-sort-str-btn'),
         mobileSortWlBtn: document.getElementById('de-mobile-sort-wl-btn'),
         outputMobileList: document.getElementById('de-output-mobile-list'),
-        outputTbody: document.getElementById('de-output-tbody')
+        outputTbody: document.getElementById('de-output-tbody'),
+        restoreEliminatedBtn: document.getElementById('de-restore-eliminated-btn'),
+        restoreEliminatedLabel: document.getElementById('de-restore-eliminated-label')
       };
 
       function deReadAllEventStates() {
@@ -9119,13 +9128,59 @@
         deEl.tableauFeedback.textContent = msg;
       }
 
+      function deGetEliminatedSet() {
+        const list = (deState.tableauData && Array.isArray(deState.tableauData.eliminatedKeys))
+          ? deState.tableauData.eliminatedKeys
+          : [];
+        return new Set(list);
+      }
+
+      function deEliminateFencer(fKey) {
+        if (!fKey) return;
+        if (deState.inputMode === 'tableau' && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length > 0) {
+          const elimSet = deGetEliminatedSet();
+          elimSet.add(fKey);
+          deState.tableauData.eliminatedKeys = Array.from(elimSet);
+          deState.tableauUpdatedAt = Date.now();
+          deSaveCurrentEventState();
+          const savedEntry = state.savedEvents.find((e) => e.id === state.activeSavedId);
+          if (savedEntry && buildCloudFtlRecord(savedEntry)) {
+            pushFtlStateToCloud(savedEntry, { silent: true });
+          }
+        } else {
+          deState.selectedKeys.delete(fKey);
+          deSaveCurrentEventState();
+        }
+        renderDeAll();
+      }
+
+      function deRestoreEliminatedForActivePath() {
+        if (!deState.tableauData || !Array.isArray(deState.tableauData.paths)) return;
+        const activePath = deState.tableauData.paths.find((p) => p.key === deState.activePathKey) || deState.tableauData.paths[0];
+        if (!activePath || !Array.isArray(activePath.fencers)) return;
+        const pathKeys = new Set(activePath.fencers.map(paGetFencerKey));
+        const prev = Array.isArray(deState.tableauData.eliminatedKeys) ? deState.tableauData.eliminatedKeys : [];
+        deState.tableauData.eliminatedKeys = prev.filter((k) => !pathKeys.has(k));
+        deState.tableauUpdatedAt = Date.now();
+        deSaveCurrentEventState();
+        const savedEntry = state.savedEvents.find((e) => e.id === state.activeSavedId);
+        if (savedEntry && buildCloudFtlRecord(savedEntry)) {
+          pushFtlStateToCloud(savedEntry, { silent: true });
+        }
+        renderDeAll();
+      }
+
       function deGetActiveFencers() {
         if (deState.inputMode === 'tableau' && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length > 0) {
           const activePath = deState.tableauData.paths.find((p) => p.key === deState.activePathKey) || deState.tableauData.paths[0];
+          const allFencers = activePath.fencers || [];
+          const elimSet = deGetEliminatedSet();
+          const remaining = allFencers.filter((f) => !elimSet.has(paGetFencerKey(f)));
           return {
             label: activePath.label || 'DE Analysis',
             path: activePath,
-            fencers: activePath.fencers || []
+            fencers: remaining,
+            eliminatedCount: allFencers.length - remaining.length
           };
         }
         const roster = state.fencers || [];
@@ -9133,7 +9188,8 @@
         return {
           label: 'DE Analysis',
           path: null,
-          fencers: selected
+          fencers: selected,
+          eliminatedCount: 0
         };
       }
 
@@ -9266,8 +9322,10 @@
             ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#db2777] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5'
             : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100 transition-all cursor-pointer inline-flex items-center gap-1.5';
 
+          const elimSet = deGetEliminatedSet();
+          const remainingCount = (p.fencers || []).filter((f) => !elimSet.has(paGetFencerKey(f))).length;
           const lbl = document.createElement('span');
-          lbl.textContent = `${p.label} (${p.fencers.length})`;
+          lbl.textContent = `${p.label} (${remainingCount})`;
           btn.appendChild(lbl);
 
           if (p.famTag) {
@@ -9568,6 +9626,19 @@
           const baseTitle = active.label || 'DE Analysis';
           deEl.outputTitle.textContent = `${baseTitle} (${selected.length})`;
         }
+        if (deEl.restoreEliminatedBtn) {
+          const elimCount = active.eliminatedCount || 0;
+          if (elimCount > 0) {
+            if (deEl.restoreEliminatedLabel) {
+              deEl.restoreEliminatedLabel.textContent = `Restore (${elimCount})`;
+            }
+            deEl.restoreEliminatedBtn.classList.remove('hidden');
+            deEl.restoreEliminatedBtn.classList.add('inline-flex');
+          } else {
+            deEl.restoreEliminatedBtn.classList.add('hidden');
+            deEl.restoreEliminatedBtn.classList.remove('inline-flex');
+          }
+        }
 
         const withStr = selected.filter((f) => typeof f.strength === 'number' && Number.isFinite(f.strength));
         if (deEl.outputAvgStr) {
@@ -9743,13 +9814,30 @@
           tr.appendChild(tdWl);
 
           const tdBouts = document.createElement('td');
-          tdBouts.className = 'py-2.5 pl-2 pr-4 align-top';
+          tdBouts.className = 'py-2.5 pl-2 pr-2 align-top';
           if (isSelf) {
-            tdBouts.innerHTML = `<span class="text-xs text-blue-800/80">Comparing opponents against ${targetProf.name}</span>`;
+            tdBouts.innerHTML = `<span class="text-xs text-pink-900/80">Comparing opponents against ${targetProf.name}</span>`;
           } else {
             tdBouts.appendChild(deBuildCollapsibleH2hBlock(fKey, h2h, false));
           }
           tr.appendChild(tdBouts);
+
+          const tdRemove = document.createElement('td');
+          tdRemove.className = 'py-2.5 pl-0.5 pr-2 text-center align-top';
+          if (!isSelf) {
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.title = `Remove ${f.name} (eliminated)`;
+            rmBtn.setAttribute('aria-label', `Remove ${f.name}`);
+            rmBtn.className = 'inline-flex items-center justify-center w-6 h-6 rounded-md text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer';
+            rmBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+            rmBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              deEliminateFencer(fKey);
+            });
+            tdRemove.appendChild(rmBtn);
+          }
+          tr.appendChild(tdRemove);
 
           frag.appendChild(tr);
         });
@@ -9884,6 +9972,25 @@
             }
             rightStats.appendChild(wlBox);
 
+            if (!isSelf) {
+              const rmBtn = document.createElement('button');
+              rmBtn.type = 'button';
+              rmBtn.title = `Remove ${f.name} (eliminated)`;
+              rmBtn.setAttribute('aria-label', `Remove ${f.name}`);
+              rmBtn.className = 'inline-flex items-center justify-center w-6 h-6 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0';
+              rmBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+              rmBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deEliminateFencer(fKey);
+              });
+              rightStats.appendChild(rmBtn);
+            } else {
+              const sp = document.createElement('span');
+              sp.className = 'w-6 shrink-0';
+              sp.setAttribute('aria-hidden', 'true');
+              rightStats.appendChild(sp);
+            }
+
             leftGroup.appendChild(leftInfo);
             topRow.appendChild(leftGroup);
             topRow.appendChild(rightStats);
@@ -9932,6 +10039,11 @@
       };
       if (deEl.togglePickerBtn) deEl.togglePickerBtn.addEventListener('click', toggleDePicker);
       if (deEl.togglePickerDesktopBtn) deEl.togglePickerDesktopBtn.addEventListener('click', toggleDePicker);
+      if (deEl.restoreEliminatedBtn) {
+        deEl.restoreEliminatedBtn.addEventListener('click', () => {
+          deRestoreEliminatedForActivePath();
+        });
+      }
 
       if (deEl.tableauUploadBtn && deEl.tableauFileInput) {
         deEl.tableauUploadBtn.addEventListener('click', () => deEl.tableauFileInput.click());
