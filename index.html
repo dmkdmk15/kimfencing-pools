@@ -74,23 +74,23 @@
     }
     .pool-table tbody tr.pool-row-family td {
       border-bottom-color: transparent;
-      box-shadow: inset 0 1px 0 0 #60a5fa, inset 0 -1px 0 0 #60a5fa;
+      box-shadow: inset 0 1px 0 0 #f472b6, inset 0 -1px 0 0 #f472b6;
     }
     .pool-table tbody tr.pool-row-family td:first-child {
-      box-shadow: inset 1px 1px 0 0 #60a5fa, inset 0 -1px 0 0 #60a5fa;
+      box-shadow: inset 1px 1px 0 0 #f472b6, inset 0 -1px 0 0 #f472b6;
     }
     .pool-table tbody tr.pool-row-family td:last-child {
-      box-shadow: inset -1px 1px 0 0 #60a5fa, inset 0 -1px 0 0 #60a5fa;
+      box-shadow: inset -1px 1px 0 0 #f472b6, inset 0 -1px 0 0 #f472b6;
     }
     .pool-table tbody tr.pool-row-match td {
       border-bottom-color: transparent;
-      box-shadow: inset 0 2px 0 0 rgba(59, 130, 246, 0.75), inset 0 -2px 0 0 rgba(59, 130, 246, 0.75);
+      box-shadow: inset 0 2px 0 0 rgba(236, 72, 153, 0.75), inset 0 -2px 0 0 rgba(236, 72, 153, 0.75);
     }
     .pool-table tbody tr.pool-row-match td:first-child {
-      box-shadow: inset 2px 2px 0 0 rgba(59, 130, 246, 0.75), inset 0 -2px 0 0 rgba(59, 130, 246, 0.75);
+      box-shadow: inset 2px 2px 0 0 rgba(236, 72, 153, 0.75), inset 0 -2px 0 0 rgba(236, 72, 153, 0.75);
     }
     .pool-table tbody tr.pool-row-match td:last-child {
-      box-shadow: inset -2px 2px 0 0 rgba(59, 130, 246, 0.75), inset 0 -2px 0 0 rgba(59, 130, 246, 0.75);
+      box-shadow: inset -2px 2px 0 0 rgba(236, 72, 153, 0.75), inset 0 -2px 0 0 rgba(236, 72, 153, 0.75);
     }
   </style>
 </head>
@@ -165,10 +165,10 @@
               <option value="SNRWF">SNRWF</option>
             </select>
             <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" />
-            <div id="file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-medium max-w-[200px]">
+            <div id="file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-pink-50 text-pink-800 text-xs font-medium max-w-[200px]">
               <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i>
               <span id="file-chip-name" class="truncate">file.csv</span>
-              <button id="clear-file-btn" type="button" class="p-0.5 rounded hover:bg-blue-100 text-blue-600" aria-label="Clear CSV file">
+              <button id="clear-file-btn" type="button" class="p-0.5 rounded hover:bg-pink-100 text-pink-700" aria-label="Clear CSV file">
                 <i data-lucide="x" class="w-3 h-3"></i>
               </button>
             </div>
@@ -428,7 +428,7 @@
       <!-- Pool Analyzer Top Header -->
       <div class="flex items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
             <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
@@ -598,10 +598,10 @@
               <i data-lucide="upload" class="w-3.5 h-3.5"></i>
               <span>Choose Pool Sheet (.html, .mhtml, .pdf)</span>
             </button>
-            <div id="pa-ftl-file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium max-w-full">
-              <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
+            <div id="pa-ftl-file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-900 border border-pink-200/80 text-xs font-medium max-w-full">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#db2777] shrink-0"></i>
               <span id="pa-ftl-file-name" class="truncate max-w-[260px]"></span>
-              <button id="pa-ftl-clear-btn" type="button" class="text-slate-400 hover:text-slate-700 ml-1 cursor-pointer" aria-label="Clear FTL pool file">
+              <button id="pa-ftl-clear-btn" type="button" class="text-pink-400 hover:text-pink-700 ml-1 cursor-pointer" aria-label="Clear FTL pool file">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -614,7 +614,7 @@
         <div id="pa-roster-picker-body" class="flex flex-col gap-2.5 pt-2 border-t border-slate-100">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span id="pa-selected-count" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 tabular-nums">0 selected</span>
+              <span id="pa-selected-count" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-50 text-pink-800 tabular-nums">0 selected</span>
               <button id="pa-clear-selection-btn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer">Clear</button>
             </div>
             <button id="pa-toggle-search-btn" type="button" title="Search event roster" aria-label="Search event roster" aria-expanded="false" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer shrink-0">
@@ -648,7 +648,7 @@
       <!-- DE Analyzer Top Header -->
       <div class="flex items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
             <i data-lucide="git-branch" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
@@ -779,10 +779,10 @@
               <i data-lucide="upload" class="w-3.5 h-3.5"></i>
               <span>Choose Tableau (.html, .mhtml, .pdf)</span>
             </button>
-            <div id="de-tableau-file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium max-w-full">
-              <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
+            <div id="de-tableau-file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-900 border border-pink-200/80 text-xs font-medium max-w-full">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#db2777] shrink-0"></i>
               <span id="de-tableau-file-name" class="truncate max-w-[260px]"></span>
-              <button id="de-tableau-clear-btn" type="button" class="text-slate-400 hover:text-slate-700 ml-1 cursor-pointer" aria-label="Clear Tableau file">
+              <button id="de-tableau-clear-btn" type="button" class="text-pink-400 hover:text-pink-700 ml-1 cursor-pointer" aria-label="Clear Tableau file">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -795,7 +795,7 @@
         <div id="de-roster-picker-body" class="flex flex-col gap-2.5 pt-2 border-t border-slate-100">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span id="de-selected-count" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 tabular-nums">0 selected</span>
+              <span id="de-selected-count" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-50 text-pink-800 tabular-nums">0 selected</span>
               <button id="de-clear-selection-btn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer">Clear</button>
             </div>
             <button id="de-toggle-search-btn" type="button" title="Search event roster" aria-label="Search event roster" aria-expanded="false" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer shrink-0">
@@ -939,37 +939,37 @@
           <!-- Pool, DE & Touches Visual Bars -->
           <div class="flex flex-col gap-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rounded-xl bg-blue-50/75 border border-blue-200/70 p-3">
+              <div class="rounded-xl bg-pink-50/75 border border-pink-200/70 p-3">
                 <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
                   <span>Pools</span>
-                  <span id="ps-pool-txt" class="text-blue-700 tabular-nums">—</span>
+                  <span id="ps-pool-txt" class="text-[#be185d] tabular-nums">—</span>
                 </div>
-                <div class="w-full h-2.5 rounded-full bg-blue-200/70 overflow-hidden">
-                  <div id="ps-pool-bar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+                <div class="w-full h-2.5 rounded-full bg-pink-200/70 overflow-hidden">
+                  <div id="ps-pool-bar" class="h-full rounded-full bg-[#ec4899] transition-all duration-300" style="width: 0%"></div>
                 </div>
                 <div id="ps-pool-sub" class="text-[11px] text-slate-500 mt-1.5 tabular-nums">—</div>
               </div>
 
-              <div class="rounded-xl bg-blue-50/75 border border-blue-200/70 p-3">
+              <div class="rounded-xl bg-pink-50/75 border border-pink-200/70 p-3">
                 <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
                   <span>Direct Elimination</span>
-                  <span id="ps-de-txt" class="text-blue-700 tabular-nums">—</span>
+                  <span id="ps-de-txt" class="text-[#be185d] tabular-nums">—</span>
                 </div>
-                <div class="w-full h-2.5 rounded-full bg-blue-200/70 overflow-hidden">
-                  <div id="ps-de-bar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+                <div class="w-full h-2.5 rounded-full bg-pink-200/70 overflow-hidden">
+                  <div id="ps-de-bar" class="h-full rounded-full bg-[#ec4899] transition-all duration-300" style="width: 0%"></div>
                 </div>
                 <div id="ps-de-sub" class="text-[11px] text-slate-500 mt-1.5 tabular-nums">—</div>
               </div>
             </div>
 
             <!-- Touches Given vs Received Split Bar -->
-            <div class="rounded-xl bg-blue-50/75 border border-blue-200/70 p-3">
+            <div class="rounded-xl bg-pink-50/75 border border-pink-200/70 p-3">
               <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
                 <span>Touches Given vs. Received</span>
                 <span id="ps-ind-badge" class="text-xs font-bold text-emerald-700 tabular-nums">—</span>
               </div>
-              <div class="w-full h-2.5 rounded-full bg-blue-200/70 overflow-hidden">
-                <div id="ps-ts-bar" class="h-full rounded-full bg-blue-600 transition-all duration-300" style="width: 50%"></div>
+              <div class="w-full h-2.5 rounded-full bg-pink-200/70 overflow-hidden">
+                <div id="ps-ts-bar" class="h-full rounded-full bg-[#ec4899] transition-all duration-300" style="width: 50%"></div>
               </div>
               <div class="flex items-center justify-between text-[11px] mt-1.5 tabular-nums">
                 <span id="ps-ts-lbl" class="font-semibold text-emerald-700">—</span>
@@ -1059,10 +1059,10 @@
               <i data-lucide="upload" class="w-3.5 h-3.5"></i>
               <span>Choose FTL File</span>
             </button>
-            <div id="ftl-file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium max-w-full">
-              <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
+            <div id="ftl-file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-900 border border-pink-200/80 text-xs font-medium max-w-full">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#db2777] shrink-0"></i>
               <span id="ftl-file-name" class="truncate max-w-[260px]"></span>
-              <button id="ftl-clear-file-btn" type="button" class="text-slate-400 hover:text-slate-700 ml-1 cursor-pointer" aria-label="Clear file">
+              <button id="ftl-clear-file-btn" type="button" class="text-pink-400 hover:text-pink-700 ml-1 cursor-pointer" aria-label="Clear file">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -3491,14 +3491,14 @@
             hits.forEach((h) => {
               const btn = document.createElement('button');
               btn.type = 'button';
-              btn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors';
+              btn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100 transition-colors';
               btn.textContent = `${h.label}: Pool ${h.poolNum} (#${h.seed})`;
               btn.addEventListener('click', () => {
                 const card = document.getElementById(h.cardId);
                 if (card) {
                   card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  card.classList.add('ring-2', 'ring-blue-500');
-                  setTimeout(() => card.classList.remove('ring-2', 'ring-blue-500'), 1400);
+                  card.classList.add('ring-2', 'ring-pink-400');
+                  setTimeout(() => card.classList.remove('ring-2', 'ring-pink-400'), 1400);
                 }
               });
               left.appendChild(btn);
@@ -3652,7 +3652,7 @@
               const famTag = getFamilyMemberTag(fam);
               const famName = famTag === 'N' ? 'Natalie' : 'Rylie';
               const strip = document.createElement('div');
-              strip.className = 'px-4 py-2 bg-blue-50/75 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs';
+              strip.className = 'px-4 py-2 bg-pink-50/75 border-b border-pink-100 flex flex-wrap items-center justify-between gap-2 text-xs';
 
               const leftSummary = document.createElement('div');
               leftSummary.className = 'flex flex-wrap items-center gap-2';
@@ -3736,7 +3736,7 @@
             const tr = document.createElement('tr');
             let rowBg = 'bg-white hover:bg-slate-50/70';
             if (isFamily) {
-              rowBg = 'bg-blue-100/85 hover:bg-blue-100';
+              rowBg = 'bg-pink-100/85 hover:bg-pink-100';
             }
             if (isMatch) {
               rowBg += ' pool-row-match';
@@ -4086,7 +4086,7 @@
         if (el.toggleFilterBtn) {
           el.toggleFilterBtn.setAttribute('aria-expanded', String(isOpen));
           el.toggleFilterBtn.className = (isOpen || hasQuery)
-            ? 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer'
+            ? 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-pink-50 text-pink-700 border border-pink-200 hover:bg-pink-100 transition-colors cursor-pointer'
             : 'inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer';
         }
       }
@@ -5450,14 +5450,14 @@
           el.ftlFeedback.textContent = '';
           return;
         }
-        el.ftlFeedback.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-blue-50', 'text-blue-700', 'border-blue-200');
+        el.ftlFeedback.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-pink-50', 'text-pink-800', 'border-pink-200');
         el.ftlFeedback.classList.add('border');
         if (type === 'error') {
           el.ftlFeedback.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
         } else if (type === 'success') {
           el.ftlFeedback.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
         } else {
-          el.ftlFeedback.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+          el.ftlFeedback.classList.add('bg-pink-50', 'text-pink-800', 'border-pink-200');
         }
         el.ftlFeedback.textContent = message;
       }
@@ -7027,7 +7027,7 @@
               const isFam = getFamilyMemberTag(f) !== null;
               const chip = document.createElement('span');
               chip.className = isFam
-                ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800 border border-blue-200'
+                ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pink-100 text-pink-900 border border-pink-200'
                 : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200';
               const label = document.createElement('span');
               label.textContent = f.name;
@@ -7085,7 +7085,7 @@
 
           const row = document.createElement('label');
           row.className = isFam
-            ? 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-blue-50/70 hover:bg-blue-100/70 transition-colors'
+            ? 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-pink-50/70 hover:bg-pink-100/70 transition-colors'
             : (checked
                 ? 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-slate-50 hover:bg-slate-100/80 transition-colors'
                 : 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-white hover:bg-slate-50 transition-colors');
@@ -7230,7 +7230,7 @@
           paEl.liveScoreTarget.className = 'text-[11px] font-medium text-slate-500 truncate max-w-[170px] sm:max-w-[220px]';
         } else {
           paEl.liveScoreTarget.textContent = match.name;
-          paEl.liveScoreTarget.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800 border border-blue-200/80 truncate max-w-[170px] sm:max-w-[220px]';
+          paEl.liveScoreTarget.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pink-100 text-pink-900 border border-pink-200/80 truncate max-w-[170px] sm:max-w-[220px]';
         }
       }
 
@@ -7504,14 +7504,14 @@
           const liveScore = isSelf ? '' : paGetLiveScore(fKey);
           const tr = document.createElement('tr');
           if (isSelf) {
-            tr.className = 'bg-blue-100/80 transition-colors';
+            tr.className = 'bg-pink-100/80 transition-colors';
           } else {
             tr.className = isSelectedForScore
               ? (isFamily
-                  ? 'bg-blue-100 ring-2 ring-inset ring-blue-500 transition-colors cursor-pointer'
-                  : 'bg-blue-50/80 ring-2 ring-inset ring-blue-500 transition-colors cursor-pointer')
+                  ? 'bg-pink-100 ring-2 ring-inset ring-pink-400 transition-colors cursor-pointer'
+                  : 'bg-pink-50/80 ring-2 ring-inset ring-pink-400 transition-colors cursor-pointer')
               : (isFamily
-                  ? 'bg-blue-100/80 hover:bg-blue-100 transition-colors cursor-pointer'
+                  ? 'bg-pink-100/80 hover:bg-pink-100 transition-colors cursor-pointer'
                   : 'bg-white hover:bg-slate-50/80 transition-colors cursor-pointer');
             tr.setAttribute('aria-selected', String(isSelectedForScore));
             tr.addEventListener('click', (e) => {
@@ -7544,7 +7544,7 @@
           const nameRow = document.createElement('div');
           nameRow.className = 'flex items-center gap-1.5 flex-wrap';
           const nameSpan = document.createElement('span');
-          nameSpan.className = isFamily ? 'text-xs sm:text-sm font-bold text-blue-950' : 'text-xs sm:text-sm font-semibold text-slate-900';
+          nameSpan.className = isFamily ? 'text-xs sm:text-sm font-bold text-pink-950' : 'text-xs sm:text-sm font-semibold text-slate-900';
           nameSpan.textContent = f.name;
           nameRow.appendChild(nameSpan);
           if (f.rating && f.rating.label) {
@@ -7676,14 +7676,14 @@
             const liveScore = isSelf ? '' : paGetLiveScore(fKey);
             const card = document.createElement('div');
             if (isSelf) {
-              card.className = 'px-3.5 py-3 bg-blue-100/80 flex flex-col gap-1.5 transition-colors';
+              card.className = 'px-3.5 py-3 bg-pink-100/80 flex flex-col gap-1.5 transition-colors';
             } else {
               card.className = isSelectedForScore
                 ? (isFamily
-                    ? 'px-3.5 py-3 bg-blue-100 ring-2 ring-inset ring-blue-500 flex flex-col gap-1.5 cursor-pointer transition-colors'
-                    : 'px-3.5 py-3 bg-blue-50/80 ring-2 ring-inset ring-blue-500 flex flex-col gap-1.5 cursor-pointer transition-colors')
+                    ? 'px-3.5 py-3 bg-pink-100 ring-2 ring-inset ring-pink-400 flex flex-col gap-1.5 cursor-pointer transition-colors'
+                    : 'px-3.5 py-3 bg-pink-50/80 ring-2 ring-inset ring-pink-400 flex flex-col gap-1.5 cursor-pointer transition-colors')
                 : (isFamily
-                    ? 'px-3.5 py-3 bg-blue-100/80 flex flex-col gap-1.5 cursor-pointer transition-colors'
+                    ? 'px-3.5 py-3 bg-pink-100/80 flex flex-col gap-1.5 cursor-pointer transition-colors'
                     : 'px-3.5 py-3 bg-white flex flex-col gap-1.5 cursor-pointer transition-colors');
               card.setAttribute('aria-selected', String(isSelectedForScore));
               card.addEventListener('click', (e) => {
@@ -7712,7 +7712,7 @@
             const nameLine = document.createElement('div');
             nameLine.className = 'flex items-center gap-1.5 flex-wrap';
             const nSpan = document.createElement('span');
-            nSpan.className = isFamily ? 'text-xs font-bold text-blue-950' : 'text-xs font-semibold text-slate-900';
+            nSpan.className = isFamily ? 'text-xs font-bold text-pink-950' : 'text-xs font-semibold text-slate-900';
             nSpan.textContent = f.name;
             nameLine.appendChild(nSpan);
             if (f.rating && f.rating.label) {
@@ -7831,11 +7831,11 @@
           paEl.ftlFeedback.textContent = '';
           return;
         }
-        paEl.ftlFeedback.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-blue-50', 'text-blue-700', 'border-blue-200');
+        paEl.ftlFeedback.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-pink-50', 'text-pink-800', 'border-pink-200');
         paEl.ftlFeedback.classList.add('border');
         if (type === 'error') paEl.ftlFeedback.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
         else if (type === 'success') paEl.ftlFeedback.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
-        else paEl.ftlFeedback.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+        else paEl.ftlFeedback.classList.add('bg-pink-50', 'text-pink-800', 'border-pink-200');
         paEl.ftlFeedback.textContent = msg;
       }
 
@@ -8229,9 +8229,9 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = isActive
-            ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1'
+            ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#db2777] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1'
             : (famTags.length
-                ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-all cursor-pointer inline-flex items-center gap-1'
+                ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100 transition-all cursor-pointer inline-flex items-center gap-1'
                 : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200/80 transition-all cursor-pointer inline-flex items-center gap-1');
 
           const labelSpan = document.createElement('span');
@@ -8242,7 +8242,7 @@
             const tagSpan = document.createElement('span');
             tagSpan.className = isActive
               ? 'px-1 rounded text-[10px] font-bold bg-white/20 text-white'
-              : 'px-1 rounded text-[10px] font-bold bg-blue-200/80 text-blue-900';
+              : 'px-1 rounded text-[10px] font-bold bg-pink-200/80 text-pink-900';
             tagSpan.textContent = famTags.join('/');
             btn.appendChild(tagSpan);
           }
@@ -8387,7 +8387,7 @@
         if (paEl.toggleSearchBtn) {
           paEl.toggleSearchBtn.setAttribute('aria-expanded', String(isOpen));
           paEl.toggleSearchBtn.className = (isOpen || hasQuery)
-            ? 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer shrink-0'
+            ? 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-pink-50 text-pink-700 border border-pink-200 hover:bg-pink-100 transition-colors cursor-pointer shrink-0'
             : 'inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer shrink-0';
         }
       }
@@ -9111,11 +9111,11 @@
           deEl.tableauFeedback.textContent = '';
           return;
         }
-        deEl.tableauFeedback.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-blue-50', 'text-blue-700', 'border-blue-200');
+        deEl.tableauFeedback.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-pink-50', 'text-pink-800', 'border-pink-200');
         deEl.tableauFeedback.classList.add('border');
         if (type === 'error') deEl.tableauFeedback.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
         else if (type === 'success') deEl.tableauFeedback.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
-        else deEl.tableauFeedback.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+        else deEl.tableauFeedback.classList.add('bg-pink-50', 'text-pink-800', 'border-pink-200');
         deEl.tableauFeedback.textContent = msg;
       }
 
@@ -9263,8 +9263,8 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = isActive
-            ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5'
-            : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-all cursor-pointer inline-flex items-center gap-1.5';
+            ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#db2777] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5'
+            : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100 transition-all cursor-pointer inline-flex items-center gap-1.5';
 
           const lbl = document.createElement('span');
           lbl.textContent = `${p.label} (${p.fencers.length})`;
@@ -9274,7 +9274,7 @@
             const tagSpan = document.createElement('span');
             tagSpan.className = isActive
               ? 'px-1 rounded text-[10px] font-bold bg-white/20 text-white'
-              : 'px-1 rounded text-[10px] font-bold bg-blue-200/80 text-blue-900';
+              : 'px-1 rounded text-[10px] font-bold bg-pink-200/80 text-pink-900';
             tagSpan.textContent = p.famTag === 'NR' ? 'N/R' : p.famTag;
             btn.appendChild(tagSpan);
           }
@@ -9362,7 +9362,7 @@
 
           const row = document.createElement('label');
           row.className = isFam
-            ? 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-blue-50/70 hover:bg-blue-100/70 transition-colors'
+            ? 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-pink-50/70 hover:bg-pink-100/70 transition-colors'
             : (checked
                 ? 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-slate-50 hover:bg-slate-100/80 transition-colors'
                 : 'flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer bg-white hover:bg-slate-50 transition-colors');
@@ -9639,7 +9639,7 @@
           const isFixedOpp = Boolean(f.deIsFixed) && !isFamily;
           const tr = document.createElement('tr');
           tr.className = isFamily
-            ? 'bg-blue-100/80 hover:bg-blue-100 transition-colors'
+            ? 'bg-pink-100/80 hover:bg-pink-100 transition-colors'
             : (isFixedOpp
                 ? 'bg-amber-50/90 hover:bg-amber-100/70 transition-colors'
                 : 'bg-white hover:bg-slate-50/80 transition-colors');
@@ -9661,14 +9661,14 @@
           const nameRow = document.createElement('div');
           nameRow.className = 'flex items-center gap-1.5 flex-wrap';
           const nameSpan = document.createElement('span');
-          nameSpan.className = isFamily ? 'text-xs sm:text-sm font-bold text-blue-950' : 'text-xs sm:text-sm font-semibold text-slate-900';
+          nameSpan.className = isFamily ? 'text-xs sm:text-sm font-bold text-pink-950' : 'text-xs sm:text-sm font-semibold text-slate-900';
           nameSpan.textContent = f.name;
           nameRow.appendChild(nameSpan);
           if (f.deRoundLabel) {
             const rdPill = document.createElement('span');
             rdPill.className = isFixedOpp
               ? 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-300/80 tabular-nums'
-              : 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 tabular-nums';
+              : 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-pink-50 text-pink-800 border border-pink-200/80 tabular-nums';
             rdPill.textContent = f.deRoundLabel;
             rdPill.title = isFixedOpp ? `Confirmed ${f.deRoundLabel} opponent` : `Potential meeting round: ${f.deRoundLabel}`;
             nameRow.appendChild(rdPill);
@@ -9792,7 +9792,7 @@
             const isFixedOpp = Boolean(f.deIsFixed) && !isFamily;
             const card = document.createElement('div');
             card.className = isFamily
-              ? 'px-3.5 py-3 bg-blue-100/80 flex flex-col gap-1.5'
+              ? 'px-3.5 py-3 bg-pink-100/80 flex flex-col gap-1.5'
               : (isFixedOpp
                   ? 'px-3.5 py-3 bg-amber-50/90 flex flex-col gap-1.5'
                   : 'px-3.5 py-3 bg-white flex flex-col gap-1.5');
@@ -9815,14 +9815,14 @@
             const nameLine = document.createElement('div');
             nameLine.className = 'flex items-center gap-1.5 flex-wrap';
             const nSpan = document.createElement('span');
-            nSpan.className = isFamily ? 'text-xs font-bold text-blue-950' : 'text-xs font-semibold text-slate-900';
+            nSpan.className = isFamily ? 'text-xs font-bold text-pink-950' : 'text-xs font-semibold text-slate-900';
             nSpan.textContent = f.name;
             nameLine.appendChild(nSpan);
             if (f.deRoundLabel) {
               const rdPill = document.createElement('span');
               rdPill.className = isFixedOpp
                 ? 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-300/80 tabular-nums'
-                : 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 tabular-nums';
+                : 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-pink-50 text-pink-800 border border-pink-200/80 tabular-nums';
               rdPill.textContent = f.deRoundLabel;
               nameLine.appendChild(rdPill);
             }
@@ -9961,7 +9961,7 @@
         if (deEl.toggleSearchBtn) {
           deEl.toggleSearchBtn.setAttribute('aria-expanded', String(isOpen));
           deEl.toggleSearchBtn.className = (isOpen || hasQuery)
-            ? 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer shrink-0'
+            ? 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-pink-50 text-pink-700 border border-pink-200 hover:bg-pink-100 transition-colors cursor-pointer shrink-0'
             : 'inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer shrink-0';
         }
       }
@@ -11212,7 +11212,7 @@
             const curSeason = psGetSeasonLabel(Date.now());
             const bodyRows = rows.map((r) => {
               const isCur = r.season === curSeason;
-              const rowBg = isCur ? 'bg-blue-50/55 font-semibold' : 'bg-white';
+              const rowBg = isCur ? 'bg-pink-50/65 font-semibold' : 'bg-white';
               const wx = typeof r.wMinusXw === 'number' ? r.wMinusXw : null;
               const wxStr = wx !== null ? `${wx >= 0 ? '+' : ''}${wx.toFixed(1)}` : '—';
               const wxCls = wx === null ? 'text-slate-400' : (wx >= 1 ? 'text-emerald-700 font-semibold' : (wx <= -1 ? 'text-rose-700 font-semibold' : 'text-slate-600'));
@@ -11440,7 +11440,7 @@
                 : '';
 
               return `<div>
-                <div data-ps-opp-key="${escapeHtml(opp.key)}" role="button" tabindex="0" aria-expanded="${isExpanded}" class="ps-mf-row px-3 sm:px-4 py-2.5 hover:bg-blue-50/40 transition-colors cursor-pointer grid grid-cols-[minmax(0,1fr)_58px_108px] sm:grid-cols-[minmax(0,1fr)_72px_132px] items-center gap-2 text-xs">
+                <div data-ps-opp-key="${escapeHtml(opp.key)}" role="button" tabindex="0" aria-expanded="${isExpanded}" class="ps-mf-row px-3 sm:px-4 py-2.5 hover:bg-pink-50/50 transition-colors cursor-pointer grid grid-cols-[minmax(0,1fr)_58px_108px] sm:grid-cols-[minmax(0,1fr)_72px_132px] items-center gap-2 text-xs">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 transition-transform ${chevronCls}"></i>
                     <span class="font-semibold text-slate-900 truncate">${escapeHtml(opp.name)}</span>
