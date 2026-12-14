@@ -369,7 +369,6 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <h2 class="text-sm sm:text-base font-semibold text-slate-900 whitespace-nowrap shrink-0">Projected Pools</h2>
-            <span id="separation-badge" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-medium bg-emerald-50 text-emerald-700 whitespace-nowrap truncate min-w-0"></span>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
@@ -379,8 +378,8 @@
             <button id="generate-pools-btn" type="button" title="Regenerate Pools" aria-label="Regenerate Pools" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer">
               <i data-lucide="shuffle" class="w-4 h-4"></i>
             </button>
-            <button id="export-csv-btn" type="button" title="Export CSV" aria-label="Export CSV" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer">
-              <i data-lucide="download" class="w-4 h-4"></i>
+            <button id="toggle-roster-view-btn" type="button" title="View Event Roster" aria-label="Toggle Event Roster View" aria-pressed="false" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer">
+              <i data-lucide="list" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
@@ -421,6 +420,86 @@
 
       <!-- Pools Grid -->
       <div id="pools-grid" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+      <!-- Event Roster View (toggled via Event Roster button) -->
+      <div id="event-roster-card" class="hidden surface-card rounded-2xl overflow-hidden flex-col">
+        <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#f9a8d4] bg-[#fbcfe8] flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <h3 id="event-roster-title" class="text-xs sm:text-sm font-bold text-[#500724] truncate">Event Roster</h3>
+            <span id="event-roster-filter-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/75 text-[#831843] border border-[#f472b6]/35 tabular-nums whitespace-nowrap shrink-0"></span>
+          </div>
+          <button id="event-roster-back-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/80 text-[#500724] border border-[#f472b6]/40 hover:bg-white transition-colors cursor-pointer whitespace-nowrap shrink-0">
+            <i data-lucide="layout-grid" class="w-3 h-3"></i>
+            <span>Pools</span>
+          </button>
+        </div>
+
+        <!-- Mobile Sort Bar -->
+        <div class="sm:hidden px-3 py-2 border-b border-slate-100 bg-white flex items-center justify-between gap-1.5 text-[11px]">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="roster-m-sort-seed" type="button" class="w-9 text-left font-semibold text-[#be185d] cursor-pointer whitespace-nowrap shrink-0">Seed ↑</button>
+            <button id="roster-m-sort-name" type="button" class="text-left font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap">Name</button>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="roster-m-sort-rating" type="button" class="w-10 text-center font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap">Rtg</button>
+            <button id="roster-m-sort-str" type="button" class="w-11 text-right font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap">Str</button>
+            <button id="roster-m-sort-pool" type="button" class="w-11 text-right font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap">Pool</button>
+          </div>
+        </div>
+
+        <!-- Mobile List -->
+        <div id="event-roster-mobile-list" class="sm:hidden divide-y divide-slate-100"></div>
+
+        <!-- Desktop Table -->
+        <div class="hidden sm:block overflow-x-auto">
+          <table class="w-full pool-table">
+            <colgroup>
+              <col class="w-16">
+              <col>
+              <col class="w-10">
+              <col class="w-20">
+              <col class="w-20">
+              <col class="w-24">
+            </colgroup>
+            <thead>
+              <tr class="border-b border-slate-100 bg-white">
+                <th class="py-2.5 pl-4 pr-2 text-left text-[11px] font-semibold text-slate-400">
+                  <button id="roster-sort-seed" type="button" class="inline-flex items-center gap-0.5 hover:text-slate-700 cursor-pointer">
+                    <span>Seed</span>
+                    <span id="roster-sort-seed-ind" class="text-[10px]">↑</span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-2 text-left text-[11px] font-semibold text-slate-400">
+                  <button id="roster-sort-name" type="button" class="inline-flex items-center gap-0.5 hover:text-slate-700 cursor-pointer">
+                    <span>Name</span>
+                    <span id="roster-sort-name-ind" class="text-[10px]"></span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-1.5 text-center text-[11px] font-semibold text-slate-400">FT</th>
+                <th class="py-2.5 px-2 text-center text-[11px] font-semibold text-slate-400">
+                  <button id="roster-sort-rating" type="button" class="inline-flex items-center justify-center gap-0.5 hover:text-slate-700 cursor-pointer">
+                    <span>Rating</span>
+                    <span id="roster-sort-rating-ind" class="text-[10px]"></span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-2 text-center text-[11px] font-semibold text-slate-400">
+                  <button id="roster-sort-str" type="button" class="inline-flex items-center justify-center gap-0.5 hover:text-slate-700 cursor-pointer">
+                    <span>Strength</span>
+                    <span id="roster-sort-str-ind" class="text-[10px]"></span>
+                  </button>
+                </th>
+                <th class="py-2.5 pl-2 pr-4 text-right text-[11px] font-semibold text-slate-400">
+                  <button id="roster-sort-pool" type="button" class="inline-flex items-center justify-end gap-0.5 hover:text-slate-700 cursor-pointer">
+                    <span>Proj. Pool</span>
+                    <span id="roster-sort-pool-ind" class="text-[10px]"></span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="event-roster-tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- Pool Analyzer Section (Step 2B: Roster Picker + H2H & Str Table) -->
@@ -1138,7 +1217,10 @@
         sheetAliases: [],
         ftlMerged: false,
         ftlMeta: null,
-        preFtlRawFencers: null
+        preFtlRawFencers: null,
+        poolsViewMode: 'pools',
+        rosterSortBy: 'seed',
+        rosterSortDir: 'asc'
       };
 
       // DOM elements
@@ -1184,13 +1266,33 @@
         statClubs: document.getElementById('stat-clubs'),
         statStrength: document.getElementById('stat-strength'),
         poolsToolbar: document.getElementById('pools-toolbar'),
-        separationBadge: document.getElementById('separation-badge'),
         toggleFilterBtn: document.getElementById('toggle-filter-btn'),
         filterBarWrap: document.getElementById('filter-bar-wrap'),
         clearFilterBtn: document.getElementById('clear-filter-btn'),
         filterInput: document.getElementById('filter-input'),
         generatePoolsBtn: document.getElementById('generate-pools-btn'),
-        exportCsvBtn: document.getElementById('export-csv-btn'),
+        toggleRosterViewBtn: document.getElementById('toggle-roster-view-btn'),
+        eventRosterCard: document.getElementById('event-roster-card'),
+        eventRosterTitle: document.getElementById('event-roster-title'),
+        eventRosterFilterBadge: document.getElementById('event-roster-filter-badge'),
+        eventRosterBackBtn: document.getElementById('event-roster-back-btn'),
+        eventRosterTbody: document.getElementById('event-roster-tbody'),
+        eventRosterMobileList: document.getElementById('event-roster-mobile-list'),
+        rosterSortSeed: document.getElementById('roster-sort-seed'),
+        rosterSortSeedInd: document.getElementById('roster-sort-seed-ind'),
+        rosterSortName: document.getElementById('roster-sort-name'),
+        rosterSortNameInd: document.getElementById('roster-sort-name-ind'),
+        rosterSortRating: document.getElementById('roster-sort-rating'),
+        rosterSortRatingInd: document.getElementById('roster-sort-rating-ind'),
+        rosterSortStr: document.getElementById('roster-sort-str'),
+        rosterSortStrInd: document.getElementById('roster-sort-str-ind'),
+        rosterSortPool: document.getElementById('roster-sort-pool'),
+        rosterSortPoolInd: document.getElementById('roster-sort-pool-ind'),
+        rosterMSortSeed: document.getElementById('roster-m-sort-seed'),
+        rosterMSortName: document.getElementById('roster-m-sort-name'),
+        rosterMSortRating: document.getElementById('roster-m-sort-rating'),
+        rosterMSortStr: document.getElementById('roster-m-sort-str'),
+        rosterMSortPool: document.getElementById('roster-m-sort-pool'),
         emptyState: document.getElementById('empty-state'),
         familyJumpBar: document.getElementById('family-jump-bar'),
         scratchBar: document.getElementById('scratch-bar'),
@@ -3277,6 +3379,10 @@
           if (el.familyJumpBar) el.familyJumpBar.classList.add('hidden');
           if (el.scratchBar) el.scratchBar.classList.add('hidden');
           el.poolsGrid.classList.add('hidden');
+          if (el.eventRosterCard) {
+            el.eventRosterCard.classList.add('hidden');
+            el.eventRosterCard.classList.remove('flex');
+          }
           el.emptyState.classList.remove('hidden');
           return;
         }
@@ -3389,27 +3495,10 @@
           }
         }
 
-        // Separation badge
-        if (!separateClubs) {
-          el.separationBadge.textContent = 'Separation off';
-          el.separationBadge.setAttribute('class', 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-medium bg-slate-100 text-slate-600 whitespace-nowrap truncate min-w-0');
-        } else if (state.conflictCount === 0) {
-          el.separationBadge.textContent = state.swapsApplied > 0
-            ? `0 conflicts (${state.swapsApplied} ${state.swapsApplied === 1 ? 'swap' : 'swaps'})`
-            : '0 conflicts';
-          el.separationBadge.setAttribute('class', 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-medium bg-emerald-50 text-emerald-700 whitespace-nowrap truncate min-w-0');
-        } else {
-          el.separationBadge.textContent = `${state.conflictCount} unavoidable ${state.conflictCount === 1 ? 'pair' : 'pairs'}`;
-          el.separationBadge.setAttribute('class', 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-medium bg-amber-50 text-amber-800 whitespace-nowrap truncate min-w-0');
-        }
-
         el.emptyState.classList.add('hidden');
         el.poolsToolbar.classList.remove('hidden');
         el.poolsToolbar.classList.add('flex');
-        el.poolsGrid.classList.remove('hidden');
-
-        renderFamilyJumpAndScratchBars();
-        renderPoolsGrid();
+        renderPoolsOrRosterView();
         if (typeof paSyncWithActiveEvent === 'function') paSyncWithActiveEvent();
         if (typeof deSyncWithActiveEvent === 'function') deSyncWithActiveEvent();
       }
@@ -3985,6 +4074,286 @@
         }
       }
 
+      function syncRosterToggleBtnUi() {
+        if (!el.toggleRosterViewBtn) return;
+        const isRoster = state.poolsViewMode === 'roster';
+        el.toggleRosterViewBtn.setAttribute('aria-pressed', String(isRoster));
+        el.toggleRosterViewBtn.title = isRoster ? 'Switch back to Projected Pools' : 'View Event Roster';
+        el.toggleRosterViewBtn.className = isRoster
+          ? 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#fbcfe8] text-[#500724] border border-[#f9a8d4] shadow-2xs transition-colors cursor-pointer'
+          : 'inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer';
+      }
+
+      function renderEventRoster() {
+        if (!el.eventRosterCard || !el.eventRosterTbody || !el.eventRosterMobileList) return;
+        const fencers = state.fencers || [];
+        const poolNumMap = new Map();
+        (state.pools || []).forEach((pool, pIdx) => {
+          pool.forEach((f) => poolNumMap.set(f, pIdx + 1));
+        });
+
+        const query = (el.filterInput && el.filterInput.value) ? el.filterInput.value.trim().toLowerCase() : '';
+        const filtered = query
+          ? fencers.filter((f) =>
+              String(f.name || '').toLowerCase().includes(query) ||
+              String(f.club || '').toLowerCase().includes(query)
+            )
+          : fencers.slice();
+
+        if (el.eventRosterTitle) {
+          el.eventRosterTitle.textContent = `Event Roster (${fencers.length})`;
+        }
+        if (el.eventRosterFilterBadge) {
+          if (query) {
+            el.eventRosterFilterBadge.textContent = `Showing ${filtered.length} of ${fencers.length}`;
+            el.eventRosterFilterBadge.classList.remove('hidden');
+          } else {
+            el.eventRosterFilterBadge.classList.add('hidden');
+          }
+        }
+
+        const sortBy = state.rosterSortBy || 'seed';
+        const sortDir = state.rosterSortDir || 'asc';
+        const dir = sortDir === 'desc' ? -1 : 1;
+
+        const rows = filtered.map((f) => {
+          const seedVal = (typeof f.seed === 'number' && Number.isFinite(f.seed)) ? f.seed : 999999;
+          const strVal = (typeof f.strength === 'number' && Number.isFinite(f.strength)) ? f.strength : null;
+          const rtgScore = (f.rating && typeof f.rating.score === 'number') ? f.rating.score : 100;
+          const rtgLabel = f.rating ? (f.rating.raw || f.rating.label || 'U') : 'U';
+          const poolNum = poolNumMap.get(f) || null;
+          const isFamily = isHighlightedFamilyFencer(f);
+          return { f, seedVal, strVal, rtgScore, rtgLabel, poolNum, isFamily };
+        });
+
+        rows.sort((a, b) => {
+          if (sortBy === 'name') {
+            const cmp = String(a.f.name || '').localeCompare(String(b.f.name || ''), undefined, { sensitivity: 'base' });
+            if (cmp !== 0) return cmp * dir;
+            return a.seedVal - b.seedVal;
+          } else if (sortBy === 'rating') {
+            if (a.rtgScore !== b.rtgScore) return (a.rtgScore - b.rtgScore) * dir;
+            return a.seedVal - b.seedVal;
+          } else if (sortBy === 'str') {
+            if (a.strVal === null && b.strVal === null) return a.seedVal - b.seedVal;
+            if (a.strVal === null) return 1;
+            if (b.strVal === null) return -1;
+            if (a.strVal !== b.strVal) return (a.strVal - b.strVal) * dir;
+            return a.seedVal - b.seedVal;
+          } else if (sortBy === 'pool') {
+            if (a.poolNum === null && b.poolNum === null) return a.seedVal - b.seedVal;
+            if (a.poolNum === null) return 1;
+            if (b.poolNum === null) return -1;
+            if (a.poolNum !== b.poolNum) return (a.poolNum - b.poolNum) * dir;
+            return a.seedVal - b.seedVal;
+          } else {
+            if (a.seedVal !== b.seedVal) return (a.seedVal - b.seedVal) * dir;
+            return String(a.f.name || '').localeCompare(String(b.f.name || ''), undefined, { sensitivity: 'base' });
+          }
+        });
+
+        // Update desktop & mobile sort indicators
+        const arrow = sortDir === 'desc' ? '↓' : '↑';
+        const indMap = [
+          ['seed', el.rosterSortSeedInd, el.rosterMSortSeed, 'Seed', 'w-9 text-left'],
+          ['name', el.rosterSortNameInd, el.rosterMSortName, 'Name', 'text-left'],
+          ['rating', el.rosterSortRatingInd, el.rosterMSortRating, 'Rtg', 'w-10 text-center'],
+          ['str', el.rosterSortStrInd, el.rosterMSortStr, 'Str', 'w-11 text-right'],
+          ['pool', el.rosterSortPoolInd, el.rosterMSortPool, 'Pool', 'w-11 text-right']
+        ];
+        indMap.forEach(([key, indEl, mBtn, mLabel, mBase]) => {
+          const active = sortBy === key;
+          if (indEl) indEl.textContent = active ? arrow : '';
+          if (mBtn) {
+            mBtn.textContent = active ? `${mLabel} ${arrow}` : mLabel;
+            mBtn.className = active
+              ? `${mBase} font-semibold text-[#be185d] cursor-pointer whitespace-nowrap shrink-0`
+              : `${mBase} font-semibold text-slate-400 hover:text-slate-700 cursor-pointer whitespace-nowrap shrink-0`;
+          }
+        });
+
+        // Render desktop table rows
+        el.eventRosterTbody.innerHTML = '';
+        const dFrag = document.createDocumentFragment();
+        rows.forEach(({ f, strVal, rtgLabel, poolNum, isFamily }) => {
+          const tr = document.createElement('tr');
+          let rowBg = isFamily ? 'bg-pink-100/85 hover:bg-pink-100 pool-row-family' : 'bg-white hover:bg-slate-50/70';
+          tr.className = `transition-colors ${rowBg}`;
+
+          const tdSeed = document.createElement('td');
+          tdSeed.className = `py-2.5 pl-4 pr-2 text-xs tabular-nums whitespace-nowrap align-middle ${isFamily ? 'font-bold text-pink-950' : 'font-medium text-slate-500'}`;
+          tdSeed.textContent = `#${f.seed}`;
+          tr.appendChild(tdSeed);
+
+          const tdName = document.createElement('td');
+          tdName.className = 'py-2.5 px-2 min-w-0 align-middle';
+          const nameDiv = document.createElement('div');
+          nameDiv.className = `text-sm truncate ${isFamily ? 'font-bold text-pink-950' : 'font-medium text-slate-900'}`;
+          nameDiv.textContent = f.name;
+          const clubDiv = document.createElement('div');
+          clubDiv.className = `text-xs truncate ${isFamily ? 'text-pink-800/80' : 'text-slate-400'}`;
+          clubDiv.textContent = f.club || 'Unattached';
+          tdName.appendChild(nameDiv);
+          tdName.appendChild(clubDiv);
+          tr.appendChild(tdName);
+
+          const tdFt = document.createElement('td');
+          tdFt.className = 'py-2.5 px-1.5 text-center align-middle';
+          if (f.ftUrl) {
+            const a = document.createElement('a');
+            a.href = f.ftUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.title = `Open ${f.name} on FencingTracker`;
+            a.className = 'inline-flex items-center justify-center w-6 h-6 rounded-md text-slate-400 hover:text-pink-700 hover:bg-pink-50 transition-colors';
+            a.innerHTML = '<i data-lucide="external-link" class="w-3.5 h-3.5"></i>';
+            tdFt.appendChild(a);
+          } else {
+            tdFt.innerHTML = '<span class="text-xs text-slate-300">—</span>';
+          }
+          tr.appendChild(tdFt);
+
+          const tdRtg = document.createElement('td');
+          tdRtg.className = 'py-2.5 px-2 text-center text-xs font-semibold text-slate-800 tabular-nums align-middle';
+          tdRtg.textContent = rtgLabel;
+          tr.appendChild(tdRtg);
+
+          const tdStr = document.createElement('td');
+          tdStr.className = 'py-2.5 px-2 text-center text-xs font-medium text-slate-800 tabular-nums align-middle';
+          tdStr.textContent = strVal !== null ? String(Math.round(strVal)) : '—';
+          if (strVal === null) tdStr.classList.add('text-slate-400');
+          tr.appendChild(tdStr);
+
+          const tdPool = document.createElement('td');
+          tdPool.className = 'py-2.5 pl-2 pr-4 text-right align-middle';
+          if (poolNum !== null) {
+            const pill = document.createElement('span');
+            pill.className = isFamily
+              ? 'inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#fbcfe8] text-[#500724] border border-[#f9a8d4] tabular-nums whitespace-nowrap'
+              : 'inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 tabular-nums whitespace-nowrap';
+            pill.textContent = `Pool ${poolNum}`;
+            tdPool.appendChild(pill);
+          } else {
+            tdPool.innerHTML = '<span class="text-xs text-slate-300">—</span>';
+          }
+          tr.appendChild(tdPool);
+
+          dFrag.appendChild(tr);
+        });
+        el.eventRosterTbody.appendChild(dFrag);
+
+        // Render mobile rows
+        el.eventRosterMobileList.innerHTML = '';
+        const mFrag = document.createDocumentFragment();
+        rows.forEach(({ f, strVal, rtgLabel, poolNum, isFamily }) => {
+          const row = document.createElement('div');
+          row.className = isFamily
+            ? 'px-3 py-2.5 bg-pink-100/85 flex items-center justify-between gap-2'
+            : 'px-3 py-2.5 bg-white flex items-center justify-between gap-2';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-start gap-2 min-w-0 flex-1';
+
+          const seedEl = document.createElement('span');
+          seedEl.className = `w-9 shrink-0 text-[11px] tabular-nums pt-0.5 ${isFamily ? 'font-bold text-pink-950' : 'font-medium text-slate-500'}`;
+          seedEl.textContent = `#${f.seed}`;
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+          const nameLine = document.createElement('div');
+          nameLine.className = 'flex items-center gap-1 min-w-0';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = `text-xs truncate ${isFamily ? 'font-bold text-pink-950' : 'font-semibold text-slate-900'}`;
+          nameSpan.textContent = f.name;
+          nameLine.appendChild(nameSpan);
+          if (f.ftUrl) {
+            const a = document.createElement('a');
+            a.href = f.ftUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.title = `Open ${f.name} on FencingTracker`;
+            a.className = 'inline-flex items-center justify-center w-4 h-4 rounded text-slate-400 hover:text-pink-700 shrink-0';
+            a.innerHTML = '<i data-lucide="external-link" class="w-3 h-3"></i>';
+            nameLine.appendChild(a);
+          }
+          const clubSpan = document.createElement('div');
+          clubSpan.className = `text-[11px] truncate ${isFamily ? 'text-pink-800/80' : 'text-slate-400'}`;
+          clubSpan.textContent = f.club || 'Unattached';
+          info.appendChild(nameLine);
+          info.appendChild(clubSpan);
+
+          left.appendChild(seedEl);
+          left.appendChild(info);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2 shrink-0 tabular-nums';
+
+          const rtgEl = document.createElement('span');
+          rtgEl.className = 'w-10 text-center text-[11px] font-semibold text-slate-700';
+          rtgEl.textContent = rtgLabel;
+
+          const strEl = document.createElement('span');
+          strEl.className = strVal !== null ? 'w-11 text-right text-[11px] font-semibold text-slate-800' : 'w-11 text-right text-[11px] text-slate-300';
+          strEl.textContent = strVal !== null ? String(Math.round(strVal)) : '—';
+
+          const poolWrap = document.createElement('span');
+          poolWrap.className = 'w-11 flex justify-end';
+          if (poolNum !== null) {
+            const pPill = document.createElement('span');
+            pPill.className = isFamily
+              ? 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#fbcfe8] text-[#500724] border border-[#f9a8d4]'
+              : 'px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700';
+            pPill.textContent = `P${poolNum}`;
+            poolWrap.appendChild(pPill);
+          } else {
+            poolWrap.innerHTML = '<span class="text-[11px] text-slate-300">—</span>';
+          }
+
+          right.appendChild(rtgEl);
+          right.appendChild(strEl);
+          right.appendChild(poolWrap);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          mFrag.appendChild(row);
+        });
+        el.eventRosterMobileList.appendChild(mFrag);
+
+        refreshIcons(el.eventRosterCard);
+      }
+
+      function renderPoolsOrRosterView() {
+        syncRosterToggleBtnUi();
+        const isRoster = state.poolsViewMode === 'roster';
+        if (isRoster) {
+          if (el.familyJumpBar) el.familyJumpBar.classList.add('hidden');
+          el.poolsGrid.classList.add('hidden');
+          if (el.eventRosterCard) {
+            el.eventRosterCard.classList.remove('hidden');
+            el.eventRosterCard.classList.add('flex');
+          }
+          renderEventRoster();
+        } else {
+          if (el.eventRosterCard) {
+            el.eventRosterCard.classList.add('hidden');
+            el.eventRosterCard.classList.remove('flex');
+          }
+          el.poolsGrid.classList.remove('hidden');
+          renderFamilyJumpAndScratchBars();
+          renderPoolsGrid();
+        }
+      }
+
+      function setRosterSort(col) {
+        if (state.rosterSortBy === col) {
+          state.rosterSortDir = state.rosterSortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.rosterSortBy = col;
+          state.rosterSortDir = (col === 'str' || col === 'rating') ? 'desc' : 'asc';
+        }
+        renderEventRoster();
+      }
+
       function exportPoolsCsv() {
         if (!state.pools.length) return;
         const lines = [['Pool', 'Seed', 'Full Name', 'Club', 'Category', 'Nat Rank', 'Rating', 'Points', 'Strength', 'Birthyear', 'Division']];
@@ -4110,13 +4479,13 @@
         el.clearFilterBtn.addEventListener('click', () => {
           el.filterInput.value = '';
           syncFilterUiState();
-          renderPoolsGrid();
+          renderPoolsOrRosterView();
           el.filterInput.focus();
         });
       }
       el.filterInput.addEventListener('input', () => {
         syncFilterUiState();
-        renderPoolsGrid();
+        renderPoolsOrRosterView();
       });
       el.generatePoolsBtn.addEventListener('click', () => {
         if (!state.rawFencers.length) return;
@@ -4125,7 +4494,32 @@
         renderAll();
       });
 
-      el.exportCsvBtn.addEventListener('click', exportPoolsCsv);
+      if (el.toggleRosterViewBtn) {
+        el.toggleRosterViewBtn.addEventListener('click', () => {
+          state.poolsViewMode = state.poolsViewMode === 'roster' ? 'pools' : 'roster';
+          renderPoolsOrRosterView();
+        });
+      }
+      if (el.eventRosterBackBtn) {
+        el.eventRosterBackBtn.addEventListener('click', () => {
+          state.poolsViewMode = 'pools';
+          renderPoolsOrRosterView();
+        });
+      }
+      [
+        [el.rosterSortSeed, 'seed'],
+        [el.rosterSortName, 'name'],
+        [el.rosterSortRating, 'rating'],
+        [el.rosterSortStr, 'str'],
+        [el.rosterSortPool, 'pool'],
+        [el.rosterMSortSeed, 'seed'],
+        [el.rosterMSortName, 'name'],
+        [el.rosterMSortRating, 'rating'],
+        [el.rosterMSortStr, 'str'],
+        [el.rosterMSortPool, 'pool']
+      ].forEach(([btn, col]) => {
+        if (btn) btn.addEventListener('click', () => setRosterSort(col));
+      });
       el.dismissStatusBtn.addEventListener('click', hideStatus);
 
 
