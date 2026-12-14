@@ -261,7 +261,7 @@
             </button>
           </div>
         </div>
-        <p class="mt-2 text-[11px] text-slate-400">Persists FTL-updated rosters and checkmarks in your Google Sheet&apos;s <code class="font-mono">FTL_State</code> tab across browsers and devices.</p>
+        <p class="mt-2 text-[11px] text-slate-400">Persists imported FTL rosters, pool sheets, scores, and tableaus in your Google Sheet&apos;s <code class="font-mono">FTL_State</code> tab across browsers and devices.</p>
       </div>
 
       <!-- Status / Error Banner -->
@@ -283,7 +283,7 @@
     </div>
 
     <!-- Main 2-Column Layout: Left (Event Header + Stats + Pools) | Right (Saved Events, collapsible on top for mobile) -->
-    <div id="app-main-grid" class="hidden grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_430px] gap-4 lg:gap-5 items-start flex-1">
+    <div id="app-main-grid" class="hidden grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_430px] gap-4 lg:gap-5 items-start content-start flex-1">
       <div class="order-2 lg:order-1 flex flex-col gap-4 sm:gap-5 min-w-0">
     <!-- Event Header (above Event Stats) -->
     <div id="event-header" class="hidden flex-col gap-1 rounded-2xl bg-[#fbcfe8] border border-[#f9a8d4] px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-xs">
@@ -295,8 +295,8 @@
           </div>
           <p id="event-subtitle-text" class="text-xs sm:text-sm text-[#831843] mt-0.5"></p>
         </div>
-        <button id="open-ftl-btn" type="button" title="Update with FTL Seeding" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 border border-blue-400/30 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0">
-          <span id="ftl-applied-check" class="hidden w-3.5 h-3.5 rounded-full bg-white text-[#db2777] items-center justify-center shrink-0" aria-label="FTL seeding applied"><i data-lucide="check" class="w-2.5 h-2.5" stroke-width="3"></i></span>
+        <button id="open-ftl-btn" type="button" title="Import FTL Files (Seeding, Pools, or DE Tableau)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 border border-blue-400/30 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0">
+          <span id="ftl-applied-check" class="hidden w-3.5 h-3.5 rounded-full bg-white text-[#db2777] items-center justify-center shrink-0" aria-label="All FTL files uploaded"><i data-lucide="check" class="w-2.5 h-2.5" stroke-width="3"></i></span>
           <span id="open-ftl-label">Add FTL</span>
         </button>
       </div>
@@ -343,32 +343,31 @@
       </div>
     </section>
 
-    <!-- Mode Switcher: Projected Pools | Pool Analyzer | DE Analyzer -->
+    <!-- Mode Switcher: Pool Builder | Pool Analyzer | DE Analyzer -->
     <div id="pa-tabs-bar" class="flex items-center justify-between gap-2 flex-wrap">
       <div class="w-full sm:w-auto grid grid-cols-3 sm:inline-flex p-1 rounded-xl bg-pink-50 border border-pink-200/80" role="tablist" aria-label="Workspace View">
         <button id="pa-tab-pools" type="button" role="tab" aria-selected="true" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-semibold bg-[#fbcfe8] text-[#500724] shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="layout-grid" class="hidden sm:inline-block w-3.5 h-3.5"></i>
-          <span class="sm:hidden">Pools</span>
-          <span class="hidden sm:inline">Projected Pools</span>
+          <span>Pool Builder</span>
         </button>
         <button id="pa-tab-analyzer" type="button" role="tab" aria-selected="false" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="bar-chart-3" class="hidden sm:inline-block w-3.5 h-3.5"></i>
           <span>Pool Analyzer</span>
         </button>
         <button id="pa-tab-de" type="button" role="tab" aria-selected="false" class="justify-center px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="git-branch" class="hidden sm:inline-block w-3.5 h-3.5"></i>
+          <svg class="hidden sm:inline-block w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h5v5H3"/><path d="M3 14h5v5H3"/><path d="M8 7.5h6v9H8"/><path d="M14 12h7"/></svg>
           <span>DE Analyzer</span>
         </button>
       </div>
     </div>
 
     <!-- Pools Section -->
-    <section id="pools-section" aria-label="Projected Pools" class="flex-1 flex flex-col gap-3">
+    <section id="pools-section" aria-label="Pool Builder" class="flex-1 flex flex-col gap-3">
       <!-- Pools Toolbar (visible when pools exist) -->
       <div id="pools-toolbar" class="hidden flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <h2 class="text-sm sm:text-base font-semibold text-slate-900 whitespace-nowrap shrink-0">Projected Pools</h2>
+            <h2 class="text-sm sm:text-base font-semibold text-slate-900 whitespace-nowrap shrink-0">Pool Builder</h2>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
@@ -523,6 +522,9 @@
         </div>
       </div>
 
+      <!-- Imported FTL Pool Pills (auto-shown when Pool Sheet imported via Add FTL) -->
+      <div id="pa-ftl-pool-pills" class="hidden flex-wrap items-center gap-1.5"></div>
+
       <!-- Analysis Output Card -->
       <div id="pa-output-card" class="hidden surface-card rounded-2xl overflow-hidden flex-col">
         <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#f9a8d4] bg-[#fbcfe8] flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
@@ -638,59 +640,25 @@
           <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
         </div>
         <h3 class="text-sm font-semibold text-slate-900">Select fencers to analyze a pool</h3>
-        <p class="text-xs text-slate-500 max-w-md">Select fencers from the event roster or upload an FTL Pool Sheet (.html, .mhtml, or .pdf) below to compare strength scores and head-to-head bout history against Natalie or Rylie.</p>
+        <p class="text-xs text-slate-500 max-w-md">Select fencers from the event roster below or tap <span class="font-semibold text-slate-700">Add FTL</span> in the event header to import a Pool Sheet.</p>
       </div>
 
-      <!-- Input Card: Select from Roster -->
+      <!-- Input Card: Add from Registration -->
       <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs sm:text-sm font-semibold text-slate-800">Pool Setup</h3>
-            <button id="pa-toggle-picker-btn" type="button" class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 surface-well hover:bg-slate-200/80 transition-colors cursor-pointer">
-              <span>Hide</span>
-            </button>
-          </div>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-semibold text-slate-800">Add from Registration</h3>
           <div class="flex items-center gap-2">
-            <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex p-0.5 rounded-xl surface-well border border-slate-200/70">
-              <button id="pa-mode-roster-btn" type="button" class="justify-center px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5">
-                <i data-lucide="users" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
-                <span class="hidden sm:inline">Select from Roster</span>
-                <span class="sm:hidden">Roster</span>
-              </button>
-              <button id="pa-mode-ftl-btn" type="button" class="justify-center px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer inline-flex items-center gap-1.5">
-                <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0"></i>
-                <span class="hidden sm:inline">Upload Pool Sheet</span>
-                <span class="sm:hidden">Pool Sheet</span>
-              </button>
-            </div>
+            <button id="pa-toggle-picker-btn" type="button" class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 surface-well hover:bg-slate-200/80 transition-colors cursor-pointer">
+              <span>Show</span>
+            </button>
             <button id="pa-toggle-picker-desktop-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 surface-well hover:bg-slate-200/80 transition-colors cursor-pointer">
-              <span>Hide</span>
+              <span>Show</span>
             </button>
           </div>
-        </div>
-
-        <!-- FTL Pool Sheet Upload Body -->
-        <div id="pa-ftl-picker-body" class="hidden flex-col gap-3 pt-2 border-t border-slate-100">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <input id="pa-ftl-file-input" type="file" class="hidden" />
-            <button id="pa-ftl-upload-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-xs">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>Choose Pool Sheet (.html, .mhtml, .pdf)</span>
-            </button>
-            <div id="pa-ftl-file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-900 border border-pink-200/80 text-xs font-medium max-w-full">
-              <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#db2777] shrink-0"></i>
-              <span id="pa-ftl-file-name" class="truncate max-w-[260px]"></span>
-              <button id="pa-ftl-clear-btn" type="button" class="text-pink-400 hover:text-pink-700 ml-1 cursor-pointer" aria-label="Clear FTL pool file">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-          <div id="pa-ftl-feedback" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed"></div>
-          <div id="pa-ftl-pool-pills" class="hidden flex-wrap items-center gap-1.5"></div>
         </div>
 
         <!-- Roster Picker Body -->
-        <div id="pa-roster-picker-body" class="flex flex-col gap-2.5 pt-2 border-t border-slate-100">
+        <div id="pa-roster-picker-body" class="hidden flex-col gap-2.5 pt-2 border-t border-slate-100">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span id="pa-selected-count" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-50 text-pink-800 tabular-nums">0 selected</span>
@@ -728,7 +696,7 @@
       <div class="flex items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center shrink-0">
-            <i data-lucide="git-branch" class="w-4 h-4"></i>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h5v5H3"/><path d="M3 14h5v5H3"/><path d="M8 7.5h6v9H8"/><path d="M14 12h7"/></svg>
           </div>
           <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">DE Analyzer</h2>
@@ -742,6 +710,9 @@
           <button id="de-target-rylie-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-[#9d174d]/75 hover:text-[#831843] transition-all cursor-pointer">Rylie</button>
         </div>
       </div>
+
+      <!-- Imported DE Tableau Path Pills (auto-shown when Tableau imported via Add FTL) -->
+      <div id="de-tableau-path-pills" class="hidden flex-wrap items-center gap-1.5"></div>
 
       <!-- DE Analysis Output Card -->
       <div id="de-output-card" class="hidden surface-card rounded-2xl overflow-hidden flex-col">
@@ -823,62 +794,28 @@
       <!-- Empty DE Analyzer Output Prompt -->
       <div id="de-output-empty" class="surface-card rounded-2xl p-8 flex flex-col items-center justify-center text-center gap-2">
         <div class="w-10 h-10 rounded-2xl surface-well flex items-center justify-center text-slate-400">
-          <i data-lucide="git-branch" class="w-5 h-5"></i>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h5v5H3"/><path d="M3 14h5v5H3"/><path d="M8 7.5h6v9H8"/><path d="M14 12h7"/></svg>
         </div>
-        <h3 class="text-sm font-semibold text-slate-900">Select fencers or upload a Tableau</h3>
-        <p class="text-xs text-slate-500 max-w-md">Check fencers from the event roster or upload an FTL Tableau (.html, .mhtml, or .pdf) below to analyze potential direct elimination opponents over the next 3 rounds.</p>
+        <h3 class="text-sm font-semibold text-slate-900">Select fencers or import a Tableau</h3>
+        <p class="text-xs text-slate-500 max-w-md">Check fencers from the event roster below or tap <span class="font-semibold text-slate-700">Add FTL</span> in the event header to import a DE Tableau.</p>
       </div>
 
-      <!-- Input Card: DE Setup (Roster | Tableau) -->
+      <!-- Input Card: DE Setup (Add from Registration) -->
       <div class="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs sm:text-sm font-semibold text-slate-800">DE Setup</h3>
-            <button id="de-toggle-picker-btn" type="button" class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 surface-well hover:bg-slate-200/80 transition-colors cursor-pointer">
-              <span>Hide</span>
-            </button>
-          </div>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-semibold text-slate-800">Add from Registration</h3>
           <div class="flex items-center gap-2">
-            <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex p-0.5 rounded-xl surface-well border border-slate-200/70">
-              <button id="de-mode-roster-btn" type="button" class="justify-center px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5">
-                <i data-lucide="users" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
-                <span class="hidden sm:inline">Select from Roster</span>
-                <span class="sm:hidden">Roster</span>
-              </button>
-              <button id="de-mode-tableau-btn" type="button" class="justify-center px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer inline-flex items-center gap-1.5">
-                <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0"></i>
-                <span class="hidden sm:inline">Upload Tableau</span>
-                <span class="sm:hidden">Tableau</span>
-              </button>
-            </div>
+            <button id="de-toggle-picker-btn" type="button" class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 surface-well hover:bg-slate-200/80 transition-colors cursor-pointer">
+              <span>Show</span>
+            </button>
             <button id="de-toggle-picker-desktop-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 surface-well hover:bg-slate-200/80 transition-colors cursor-pointer">
-              <span>Hide</span>
+              <span>Show</span>
             </button>
           </div>
-        </div>
-
-        <!-- FTL Tableau Upload Body -->
-        <div id="de-tableau-picker-body" class="hidden flex-col gap-3 pt-2 border-t border-slate-100">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <input id="de-tableau-file-input" type="file" class="hidden" />
-            <button id="de-tableau-upload-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-xs">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>Choose Tableau (.html, .mhtml, .pdf)</span>
-            </button>
-            <div id="de-tableau-file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-900 border border-pink-200/80 text-xs font-medium max-w-full">
-              <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#db2777] shrink-0"></i>
-              <span id="de-tableau-file-name" class="truncate max-w-[260px]"></span>
-              <button id="de-tableau-clear-btn" type="button" class="text-pink-400 hover:text-pink-700 ml-1 cursor-pointer" aria-label="Clear Tableau file">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-          <div id="de-tableau-feedback" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed"></div>
-          <div id="de-tableau-path-pills" class="hidden flex-wrap items-center gap-1.5"></div>
         </div>
 
         <!-- Roster Picker Body -->
-        <div id="de-roster-picker-body" class="flex flex-col gap-2.5 pt-2 border-t border-slate-100">
+        <div id="de-roster-picker-body" class="hidden flex-col gap-2.5 pt-2 border-t border-slate-100">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span id="de-selected-count" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-50 text-pink-800 tabular-nums">0 selected</span>
@@ -932,6 +869,11 @@
         <div id="saved-events-body" class="hidden lg:flex flex-col gap-2">
           <div id="saved-events-list" class="flex flex-col gap-2"></div>
           <p id="saved-events-empty" class="text-xs text-slate-400 py-3 text-center">Loading registrations...</p>
+          <div id="past-events-link-wrap" class="pt-1.5 mt-0.5 border-t border-slate-100 flex items-center justify-center">
+            <button id="open-past-events-btn" type="button" class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-[#831843] hover:underline transition-colors cursor-pointer">
+              <span id="open-past-events-label">Past Events</span>
+            </button>
+          </div>
         </div>
       </aside>
     </div>
@@ -1123,13 +1065,13 @@
     </section>
   </div>
 
-  <!-- Day-Before FTL Seeded List Modal -->
+  <!-- Unified Smart FTL Importer Modal -->
   <div id="ftl-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-4" role="dialog" aria-modal="true" aria-labelledby="ftl-modal-title">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
         <div>
-          <h3 id="ftl-modal-title" class="text-base font-bold text-slate-900">Day-Before FTL Seeded List</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Upload a saved FencingTimeLive page (.html, .mhtml, or .pdf printout). Requires &gt;75% roster match with the selected event.</p>
+          <h3 id="ftl-modal-title" class="text-base font-bold text-slate-900">Import FTL Files</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Select one or more FencingTimeLive files (.html, .mhtml, .mht, or .pdf). Seeding, Pool Sheets, and DE Tableaus are auto-detected and routed to the right tab.</p>
         </div>
         <button id="ftl-close-btn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer" aria-label="Close">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1138,40 +1080,70 @@
 
       <div class="p-5 overflow-y-auto flex flex-col gap-4">
         <div class="flex flex-col gap-2">
-          <label class="text-xs font-semibold text-slate-700">FencingTimeLive Seeding File (.html, .mhtml, .pdf)</label>
           <div class="flex flex-wrap items-center gap-2.5">
-            <input id="ftl-file-input" type="file" class="hidden" />
-            <button id="ftl-upload-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer">
+            <input id="ftl-file-input" type="file" multiple class="hidden" />
+            <input id="ftl-folder-input" type="file" webkitdirectory directory multiple class="hidden" />
+            <button id="ftl-upload-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-xs">
               <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>Choose FTL File</span>
+              <span>Choose FTL File(s)</span>
             </button>
-            <div id="ftl-file-chip" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-pink-50 text-pink-900 border border-pink-200/80 text-xs font-medium max-w-full">
-              <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#db2777] shrink-0"></i>
-              <span id="ftl-file-name" class="truncate max-w-[260px]"></span>
-              <button id="ftl-clear-file-btn" type="button" class="text-pink-400 hover:text-pink-700 ml-1 cursor-pointer" aria-label="Clear file">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
+            <button id="ftl-scan-folder-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100 transition-colors cursor-pointer">
+              <i data-lucide="folder-search" class="w-3.5 h-3.5"></i>
+              <span id="ftl-scan-folder-label">Scan Downloads Folder</span>
+            </button>
           </div>
           <label class="inline-flex items-center gap-2 text-xs text-slate-600 mt-1 cursor-pointer select-none">
             <input id="ftl-exclude-scratches" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-            <span>Exclude scratched / withdrawn fencers</span>
+            <span>Exclude scratched / withdrawn fencers (seeding)</span>
           </label>
         </div>
 
         <div id="ftl-feedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"></div>
         <div id="ftl-preview" class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs text-slate-700 flex flex-col gap-1.5"></div>
+
+        <!-- Currently Loaded FTL Files Status -->
+        <div id="ftl-loaded-status" class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 flex flex-col gap-2">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Loaded for this Event</div>
+          <div id="ftl-loaded-rows" class="flex flex-col gap-1.5 text-xs"></div>
+        </div>
       </div>
 
       <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2">
         <button id="ftl-revert-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition-colors cursor-pointer">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span>Revert to FencingTracker</span>
+          <span>Revert Seeding</span>
         </button>
         <div class="flex items-center gap-2 ml-auto">
-          <button id="ftl-cancel-btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-200/70 transition-colors cursor-pointer">Cancel</button>
-          <button id="ftl-apply-btn" type="button" disabled class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer">Apply FTL List</button>
+          <button id="ftl-cancel-btn" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-[#fbcfe8] text-[#500724] border border-[#f9a8d4] hover:bg-[#f9a8d4] transition-colors cursor-pointer">Done</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Past Events Directory Modal -->
+  <div id="past-events-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-4" role="dialog" aria-modal="true" aria-labelledby="past-events-modal-title">
+    <div class="surface-card rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="px-5 py-3.5 border-b border-[#f9a8d4] bg-[#fbcfe8] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <h3 id="past-events-modal-title" class="text-sm sm:text-base font-bold text-[#500724] truncate">Past Events</h3>
+          <span id="past-events-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/75 text-[#831843] border border-[#f472b6]/35 tabular-nums shrink-0">0</span>
+        </div>
+        <button id="close-past-events-btn" type="button" class="p-1.5 rounded-lg text-[#831843] hover:bg-white/60 transition-colors cursor-pointer shrink-0" aria-label="Close Past Events">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 flex flex-col gap-3 min-h-0 flex-1 overflow-hidden">
+        <div class="relative shrink-0">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="past-events-search"
+            type="text"
+            placeholder="Filter past events by name, category, or location..."
+            class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+          />
+        </div>
+        <div id="past-events-list" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-0.5"></div>
+        <p id="past-events-empty" class="hidden text-xs text-slate-400 py-8 text-center">No past events yet. Expired events will appear here automatically once their date has passed.</p>
       </div>
     </div>
   </div>
@@ -1301,6 +1273,14 @@
         refreshProfilesBtn: document.getElementById('refresh-profiles-btn'),
         savedEventsList: document.getElementById('saved-events-list'),
         savedEventsEmpty: document.getElementById('saved-events-empty'),
+        openPastEventsBtn: document.getElementById('open-past-events-btn'),
+        openPastEventsLabel: document.getElementById('open-past-events-label'),
+        pastEventsModal: document.getElementById('past-events-modal'),
+        closePastEventsBtn: document.getElementById('close-past-events-btn'),
+        pastEventsCountBadge: document.getElementById('past-events-count-badge'),
+        pastEventsSearch: document.getElementById('past-events-search'),
+        pastEventsList: document.getElementById('past-events-list'),
+        pastEventsEmpty: document.getElementById('past-events-empty'),
         ftlAppliedCheck: document.getElementById('ftl-applied-check'),
         openFtlLabel: document.getElementById('open-ftl-label'),
         openFtlBtn: document.getElementById('open-ftl-btn'),
@@ -1308,9 +1288,13 @@
         ftlCloseBtn: document.getElementById('ftl-close-btn'),
         ftlFileInput: document.getElementById('ftl-file-input'),
         ftlUploadBtn: document.getElementById('ftl-upload-btn'),
-        ftlFileChip: document.getElementById('ftl-file-chip'),
-        ftlFileName: document.getElementById('ftl-file-name'),
-        ftlClearFileBtn: document.getElementById('ftl-clear-file-btn'),
+        ftlFolderInput: document.getElementById('ftl-folder-input'),
+        ftlScanFolderBtn: document.getElementById('ftl-scan-folder-btn'),
+        ftlScanFolderLabel: document.getElementById('ftl-scan-folder-label'),
+        ftlLoadedRows: document.getElementById('ftl-loaded-rows'),
+        ftlFileChip: null,
+        ftlFileName: null,
+        ftlClearFileBtn: null,
         ftlExcludeScratches: document.getElementById('ftl-exclude-scratches'),
         ftlFeedback: document.getElementById('ftl-feedback'),
         ftlPreview: document.getElementById('ftl-preview'),
@@ -3411,21 +3395,7 @@
           }
         }
         el.eventSubtitleText.textContent = subParts.join(' · ');
-        if (el.ftlAppliedCheck) {
-          el.ftlAppliedCheck.classList.toggle('hidden', !state.ftlMerged);
-          el.ftlAppliedCheck.classList.toggle('inline-flex', Boolean(state.ftlMerged));
-        }
-        if (el.openFtlLabel) {
-          el.openFtlLabel.textContent = state.ftlMerged ? 'Updated' : 'Add FTL';
-        }
-        if (el.openFtlBtn) {
-          el.openFtlBtn.className = state.ftlMerged
-            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#db2777] text-white hover:bg-[#ec4899] border border-[#f472b6]/40 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0'
-            : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 border border-blue-400/30 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0';
-          el.openFtlBtn.title = state.ftlMerged
-            ? (state.ftlMeta && state.ftlMeta.fileName ? `FTL Applied: ${state.ftlMeta.fileName}` : 'Updated with FencingTimeLive seeding')
-            : 'Update with FTL Seeding';
-        }
+        updateFtlHeaderButton();
         el.eventHeader.classList.remove('hidden');
         el.eventHeader.classList.add('flex');
 
@@ -3501,6 +3471,30 @@
         renderPoolsOrRosterView();
         if (typeof paSyncWithActiveEvent === 'function') paSyncWithActiveEvent();
         if (typeof deSyncWithActiveEvent === 'function') deSyncWithActiveEvent();
+        updateFtlHeaderButton();
+      }
+
+      function updateFtlHeaderButton() {
+        const hasSeeding = Boolean(state.ftlMerged);
+        const hasPools = Boolean(typeof paState !== 'undefined' && paState.ftlPools && paState.ftlPools.length);
+        const hasTableau = Boolean(typeof deState !== 'undefined' && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length);
+        const allThreeLoaded = hasSeeding && hasPools && hasTableau;
+
+        if (el.ftlAppliedCheck) {
+          el.ftlAppliedCheck.classList.toggle('hidden', !allThreeLoaded);
+          el.ftlAppliedCheck.classList.toggle('inline-flex', allThreeLoaded);
+        }
+        if (el.openFtlLabel) {
+          el.openFtlLabel.textContent = allThreeLoaded ? 'Updated' : 'Add FTL';
+        }
+        if (el.openFtlBtn) {
+          el.openFtlBtn.className = allThreeLoaded
+            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#db2777] text-white hover:bg-[#ec4899] border border-[#f472b6]/40 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0'
+            : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 border border-blue-400/30 transition-colors whitespace-nowrap shadow-xs cursor-pointer shrink-0';
+          el.openFtlBtn.title = allThreeLoaded
+            ? 'All 3 FTL files loaded (Seeding, Pool Sheet, and DE Tableau)'
+            : 'Import FTL Files (Seeding, Pools, or DE Tableau)';
+        }
       }
 
       function isNationallyRanked(f) {
@@ -4078,7 +4072,7 @@
         if (!el.toggleRosterViewBtn) return;
         const isRoster = state.poolsViewMode === 'roster';
         el.toggleRosterViewBtn.setAttribute('aria-pressed', String(isRoster));
-        el.toggleRosterViewBtn.title = isRoster ? 'Switch back to Projected Pools' : 'View Event Roster';
+        el.toggleRosterViewBtn.title = isRoster ? 'Switch back to Pool Builder' : 'View Event Roster';
         el.toggleRosterViewBtn.className = isRoster
           ? 'inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#fbcfe8] text-[#500724] border border-[#f9a8d4] shadow-2xs transition-colors cursor-pointer'
           : 'inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer';
@@ -4531,6 +4525,39 @@
         return Number.isFinite(ms) ? ms : null;
       }
 
+      function parseEventEndDateMs(dateStr) {
+        if (!dateStr) return null;
+        const raw = String(dateStr).replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s+/i, '').trim();
+        // Handle date ranges like "Dec 12-14, 2026" or "Dec 12 - Dec 14, 2026"
+        const sameMonthRange = raw.match(/^([A-Za-z]+)\s+\d{1,2}\s*[–-]\s*(\d{1,2}),?\s*(\d{4})$/);
+        if (sameMonthRange) {
+          const ms = Date.parse(`${sameMonthRange[1]} ${sameMonthRange[2]}, ${sameMonthRange[3]}`);
+          if (Number.isFinite(ms)) return ms;
+        }
+        const twoDateRange = raw.match(/[–-]\s*([A-Za-z]+\s+\d{1,2},?\s*\d{4})$/);
+        if (twoDateRange) {
+          const ms = Date.parse(twoDateRange[1]);
+          if (Number.isFinite(ms)) return ms;
+        }
+        return parseEventDateMs(raw);
+      }
+
+      function isPastEvent(entry) {
+        if (!entry || !entry.date) return false;
+        const endMs = parseEventEndDateMs(entry.date);
+        if (endMs === null) return false;
+        const d = new Date(endMs);
+        const eventDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        return eventDayStart < todayStart;
+      }
+
+      function getDefaultSavedEvent() {
+        const upcoming = state.savedEvents.find((e) => !isPastEvent(e));
+        return upcoming || state.savedEvents[0] || null;
+      }
+
       function loadSavedEvents() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.savedEvents);
@@ -4758,126 +4785,200 @@
         renderAll();
       }
 
+      function buildSavedEventRow(entry, { onSelect, isPast = false } = {}) {
+        const isActive = entry.id === state.activeSavedId;
+        const row = document.createElement('div');
+        row.className = isActive
+          ? 'rounded-xl px-3 py-2.5 border border-blue-500 bg-blue-100/80 ring-1 ring-blue-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2'
+          : (isPast
+            ? 'rounded-xl px-3 py-2.5 border border-slate-200/90 bg-slate-50/75 hover:border-blue-300 hover:bg-blue-50/60 cursor-pointer transition-colors flex items-center justify-between gap-2'
+            : 'rounded-xl px-3 py-2.5 border border-blue-200/80 bg-blue-50/85 hover:border-blue-300 hover:bg-blue-100/60 cursor-pointer transition-colors flex items-center justify-between gap-2');
+        row.setAttribute('role', 'button');
+        row.setAttribute('tabindex', '0');
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0 flex-1 flex flex-col gap-1';
+
+        const line1 = document.createElement('div');
+        line1.className = 'flex items-start gap-2 min-w-0';
+
+        const entryAvgStr = (typeof entry.avgStrength === 'number' && Number.isFinite(entry.avgStrength))
+          ? entry.avgStrength
+          : computeEventAvgStrength(entry.rawFencers);
+        const ind = getStrengthIndicator(entryAvgStr);
+
+        const pill = document.createElement('span');
+        const pillTone = ind ? ind.pillClass : 'bg-blue-50 text-blue-600';
+        pill.className = `px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${pillTone}`;
+        pill.textContent = entry.category || 'EVENT';
+        if (ind) {
+          pill.title = `Event Strength: ${Math.round(entryAvgStr)} · ${ind.label}`;
+        }
+
+        const title = document.createElement('span');
+        title.className = 'text-xs sm:text-sm font-semibold text-slate-900 leading-snug line-clamp-2 min-w-0 flex-1';
+        title.appendChild(document.createTextNode(cleanTournamentDisplayTitle(entry.name || entry.title || 'Saved Event')));
+
+        line1.appendChild(pill);
+        line1.appendChild(title);
+
+        const regTags = Array.isArray(entry.registeredFor) ? entry.registeredFor : [];
+        if (regTags.length > 0) {
+          const tagWrap = document.createElement('div');
+          tagWrap.className = 'flex items-center gap-1 shrink-0 ml-auto';
+          regTags.forEach((t) => {
+            const badge = document.createElement('span');
+            badge.className = t === 'N'
+              ? 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80'
+              : 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200/80';
+            badge.textContent = t;
+            badge.title = t === 'N' ? 'Natalie Kim' : 'Rylie Kim';
+            tagWrap.appendChild(badge);
+          });
+          line1.appendChild(tagWrap);
+        } else {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'ml-auto p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer';
+          delBtn.title = 'Remove unregistered event';
+          delBtn.setAttribute('aria-label', `Remove ${entry.title || 'event'}`);
+          delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+          delBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            deleteSavedEvent(entry.id);
+          });
+          line1.appendChild(delBtn);
+        }
+
+        const line2 = document.createElement('div');
+        line2.className = 'flex items-center justify-between gap-2 min-w-0';
+        const line2Meta = document.createElement('span');
+        line2Meta.className = 'text-xs text-slate-500 truncate tabular-nums min-w-0';
+        const hasCount = typeof entry.fencerCount === 'number' && entry.fencerCount > 0;
+        const metaParts = [];
+        if (hasCount) {
+          metaParts.push(`${entry.fencerCount} fencers`);
+        } else if (preloadingEventIds.has(entry.id)) {
+          metaParts.push('Loading...');
+        } else if (entry.url) {
+          metaParts.push('Click to load');
+        } else {
+          metaParts.push('0 fencers');
+        }
+        if (entry.date) metaParts.push(entry.date);
+        if (entry.location) metaParts.push(entry.location);
+        line2Meta.textContent = metaParts.join(' · ');
+        line2.appendChild(line2Meta);
+
+        left.appendChild(line1);
+        left.appendChild(line2);
+
+        const triggerOpen = () => {
+          if (typeof onSelect === 'function') onSelect(entry);
+          else openSavedEvent(entry);
+        };
+        row.addEventListener('click', triggerOpen);
+        row.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            triggerOpen();
+          }
+        });
+
+        row.appendChild(left);
+        return row;
+      }
+
+      function renderPastEventsDirectory() {
+        if (!el.pastEventsList || !el.pastEventsEmpty) return;
+        const pastAll = state.savedEvents
+          .filter((entry) => isPastEvent(entry))
+          .slice()
+          .sort((a, b) => {
+            const da = parseEventEndDateMs(a.date) || 0;
+            const db = parseEventEndDateMs(b.date) || 0;
+            if (db !== da) return db - da; // Most recent past event first
+            return (a.title || '').localeCompare(b.title || '');
+          });
+
+        if (el.pastEventsCountBadge) {
+          el.pastEventsCountBadge.textContent = String(pastAll.length);
+        }
+
+        const q = el.pastEventsSearch ? String(el.pastEventsSearch.value || '').trim().toLowerCase() : '';
+        const filtered = q
+          ? pastAll.filter((entry) => {
+              const hay = `${entry.name || ''} ${entry.title || ''} ${entry.category || ''} ${entry.date || ''} ${entry.location || ''}`.toLowerCase();
+              return hay.includes(q);
+            })
+          : pastAll;
+
+        el.pastEventsList.innerHTML = '';
+        if (!filtered.length) {
+          el.pastEventsEmpty.textContent = pastAll.length
+            ? 'No past events match your search.'
+            : 'No past events yet. Expired events will appear here automatically once their date has passed.';
+          el.pastEventsEmpty.classList.remove('hidden');
+          return;
+        }
+        el.pastEventsEmpty.classList.add('hidden');
+
+        filtered.forEach((entry) => {
+          const row = buildSavedEventRow(entry, {
+            isPast: true,
+            onSelect: (chosen) => {
+              closePastEventsModal();
+              openSavedEvent(chosen);
+            }
+          });
+          el.pastEventsList.appendChild(row);
+        });
+        refreshIcons(el.pastEventsList);
+      }
+
+      function openPastEventsModal() {
+        if (!el.pastEventsModal) return;
+        if (el.pastEventsSearch) el.pastEventsSearch.value = '';
+        renderPastEventsDirectory();
+        el.pastEventsModal.classList.remove('hidden');
+        el.pastEventsModal.classList.add('flex');
+        refreshIcons(el.pastEventsModal);
+      }
+
+      function closePastEventsModal() {
+        if (!el.pastEventsModal) return;
+        el.pastEventsModal.classList.add('hidden');
+        el.pastEventsModal.classList.remove('flex');
+      }
+
       function renderSavedEvents() {
         const sorted = sortSavedEventsList(state.savedEvents);
         state.savedEvents = sorted;
-        el.savedCountBadge.textContent = String(sorted.length);
+        const upcoming = sorted.filter((entry) => !isPastEvent(entry));
+        const pastCount = sorted.length - upcoming.length;
+
+        el.savedCountBadge.textContent = String(upcoming.length);
         el.savedEventsList.innerHTML = '';
 
-        if (!sorted.length) {
+        if (el.openPastEventsLabel) {
+          el.openPastEventsLabel.textContent = pastCount > 0 ? `Past Events (${pastCount})` : 'Past Events';
+        }
+
+        if (el.pastEventsModal && !el.pastEventsModal.classList.contains('hidden')) {
+          renderPastEventsDirectory();
+        }
+
+        if (!upcoming.length) {
+          el.savedEventsEmpty.textContent = sorted.length
+            ? 'No upcoming registered events.'
+            : 'Loaded events will be saved here automatically.';
           el.savedEventsEmpty.classList.remove('hidden');
           return;
         }
         el.savedEventsEmpty.classList.add('hidden');
 
-        sorted.forEach((entry) => {
-          const isActive = entry.id === state.activeSavedId;
-          const row = document.createElement('div');
-          row.className = isActive
-            ? 'rounded-xl px-3 py-2.5 border border-blue-500 bg-blue-100/80 ring-1 ring-blue-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2'
-            : 'rounded-xl px-3 py-2.5 border border-blue-200/80 bg-blue-50/85 hover:border-blue-300 hover:bg-blue-100/60 cursor-pointer transition-colors flex items-center justify-between gap-2';
-          row.setAttribute('role', 'button');
-          row.setAttribute('tabindex', '0');
-
-          const left = document.createElement('div');
-          left.className = 'min-w-0 flex-1 flex flex-col gap-1';
-
-          const line1 = document.createElement('div');
-          line1.className = 'flex items-start gap-2 min-w-0';
-
-          const entryAvgStr = (typeof entry.avgStrength === 'number' && Number.isFinite(entry.avgStrength))
-            ? entry.avgStrength
-            : computeEventAvgStrength(entry.rawFencers);
-          const ind = getStrengthIndicator(entryAvgStr);
-
-          const pill = document.createElement('span');
-          const pillTone = ind ? ind.pillClass : 'bg-blue-50 text-blue-600';
-          pill.className = `px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${pillTone}`;
-          pill.textContent = entry.category || 'EVENT';
-          if (ind) {
-            pill.title = `Event Strength: ${Math.round(entryAvgStr)} · ${ind.label}`;
-          }
-
-          const title = document.createElement('span');
-          title.className = 'text-xs sm:text-sm font-semibold text-slate-900 leading-snug line-clamp-2 min-w-0 flex-1';
-          title.appendChild(document.createTextNode(cleanTournamentDisplayTitle(entry.name || entry.title || 'Saved Event')));
-          if (entry.ftlMerged) {
-            const ftlCheck = document.createElement('span');
-            ftlCheck.className = 'inline-flex items-center justify-center align-middle ml-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white shrink-0';
-            ftlCheck.title = 'Updated with FencingTimeLive seeded list';
-            ftlCheck.setAttribute('aria-label', 'FTL seeding applied');
-            ftlCheck.innerHTML = '<i data-lucide="check" class="w-2.5 h-2.5" stroke-width="3"></i>';
-            title.appendChild(ftlCheck);
-          }
-
-          line1.appendChild(pill);
-          line1.appendChild(title);
-
-          const regTags = Array.isArray(entry.registeredFor) ? entry.registeredFor : [];
-          if (regTags.length > 0) {
-            const tagWrap = document.createElement('div');
-            tagWrap.className = 'flex items-center gap-1 shrink-0 ml-auto';
-            regTags.forEach((t) => {
-              const badge = document.createElement('span');
-              badge.className = t === 'N'
-                ? 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80'
-                : 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200/80';
-              badge.textContent = t;
-              badge.title = t === 'N' ? 'Natalie Kim' : 'Rylie Kim';
-              tagWrap.appendChild(badge);
-            });
-            line1.appendChild(tagWrap);
-          } else {
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'ml-auto p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer';
-            delBtn.title = 'Remove unregistered event';
-            delBtn.setAttribute('aria-label', `Remove ${entry.title || 'event'}`);
-            delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
-            delBtn.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              deleteSavedEvent(entry.id);
-            });
-            line1.appendChild(delBtn);
-          }
-
-          const line2 = document.createElement('div');
-          line2.className = 'flex items-center justify-between gap-2 min-w-0';
-          const line2Meta = document.createElement('span');
-          line2Meta.className = 'text-xs text-slate-500 truncate tabular-nums min-w-0';
-          const hasCount = typeof entry.fencerCount === 'number' && entry.fencerCount > 0;
-          const metaParts = [];
-          if (hasCount) {
-            metaParts.push(`${entry.fencerCount} fencers`);
-          } else if (preloadingEventIds.has(entry.id)) {
-            metaParts.push('Loading...');
-          } else if (entry.url) {
-            metaParts.push('Click to load');
-          } else {
-            metaParts.push('0 fencers');
-          }
-          if (entry.date) metaParts.push(entry.date);
-          if (entry.location) metaParts.push(entry.location);
-          line2Meta.textContent = metaParts.join(' · ');
-          line2.appendChild(line2Meta);
-
-
-
-          left.appendChild(line1);
-          left.appendChild(line2);
-
-
-
-          row.addEventListener('click', () => openSavedEvent(entry));
-          row.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Enter' || ev.key === ' ') {
-              ev.preventDefault();
-              openSavedEvent(entry);
-            }
-          });
-
-          row.appendChild(left);
-          el.savedEventsList.appendChild(row);
+        upcoming.forEach((entry) => {
+          el.savedEventsList.appendChild(buildSavedEventRow(entry));
         });
 
         refreshIcons();
@@ -5294,8 +5395,11 @@
           // Default to selecting and loading the first registered event unless bootApp is orchestrating startup
           let autoOpenedId = state.activeSavedId || null;
           if (!deferAutoOpen && !state.activeSavedId && !state.rawFencers.length && state.savedEvents.length > 0) {
-            autoOpenedId = state.savedEvents[0].id;
-            openSavedEvent(state.savedEvents[0]);
+            const defEv = getDefaultSavedEvent();
+            if (defEv) {
+              autoOpenedId = defEv.id;
+              openSavedEvent(defEv);
+            }
           }
           // Preload fencer counts & event strength for remaining events in the background (batched 3 at a time)
           if (!deferAutoOpen) {
@@ -5884,9 +5988,306 @@
         clearFtlPreviewDisplay();
       }
 
+      let cachedFtlDirHandle = null;
+
+      function renderFtlLoadedStatus() {
+        if (!el.ftlLoadedRows) return;
+        el.ftlLoadedRows.innerHTML = '';
+
+        const items = [
+          {
+            label: 'Seeding',
+            loaded: Boolean(state.ftlMerged),
+            detail: state.ftlMerged
+              ? `${(state.ftlMeta && state.ftlMeta.fileName) || 'FTL Seeded List'} (${state.fencers.length} fencers)`
+              : 'Not loaded',
+            onClear: state.ftlMerged ? async () => { await handleFtlRevert(); renderFtlLoadedStatus(); } : null,
+            clearLabel: 'Revert'
+          },
+          {
+            label: 'Pool Sheet',
+            loaded: Boolean(typeof paState !== 'undefined' && paState.ftlPools && paState.ftlPools.length),
+            detail: (typeof paState !== 'undefined' && paState.ftlPools && paState.ftlPools.length)
+              ? `${paState.ftlFileName || 'Pool Sheet'} (${paState.ftlPools.length} pools)`
+              : 'Not loaded',
+            onClear: (typeof paState !== 'undefined' && paState.ftlPools && paState.ftlPools.length)
+              ? () => { clearPaFtlFile(); renderFtlLoadedStatus(); }
+              : null,
+            clearLabel: 'Clear'
+          },
+          {
+            label: 'DE Tableau',
+            loaded: Boolean(typeof deState !== 'undefined' && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length),
+            detail: (typeof deState !== 'undefined' && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length)
+              ? `${deState.tableauFileName || 'DE Tableau'} (${deState.tableauData.startRoundLabel || 'Loaded'})`
+              : 'Not loaded',
+            onClear: (typeof deState !== 'undefined' && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length)
+              ? () => { deClearTableau(); renderFtlLoadedStatus(); }
+              : null,
+            clearLabel: 'Clear'
+          }
+        ];
+
+        items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200/70';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2 min-w-0';
+
+          const badge = document.createElement('span');
+          badge.className = item.loaded
+            ? 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fbcfe8] text-[#500724] border border-[#f9a8d4] shrink-0'
+            : 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-500 shrink-0';
+          badge.textContent = item.label;
+
+          const det = document.createElement('span');
+          det.className = item.loaded ? 'text-slate-700 font-medium truncate' : 'text-slate-400 truncate';
+          det.textContent = item.detail;
+
+          left.appendChild(badge);
+          left.appendChild(det);
+          row.appendChild(left);
+
+          if (item.onClear) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0';
+            btn.textContent = item.clearLabel;
+            btn.addEventListener('click', item.onClear);
+            row.appendChild(btn);
+          }
+
+          el.ftlLoadedRows.appendChild(row);
+        });
+        updateFtlHeaderButton();
+      }
+
+      async function smartClassifyFtlFile(file) {
+        const nameLower = String(file.name || '').toLowerCase();
+        const mimeLower = String(file.type || '').toLowerCase();
+        const isPdf = nameLower.endsWith('.pdf') || mimeLower === 'application/pdf';
+        const isHtml = /\.(html?|mht(ml?)?)$/.test(nameLower) || /html|rfc822|mht|multipart\/related/i.test(mimeLower);
+        if (!isPdf && !isHtml) return { kind: 'unsupported', file };
+
+        const excludeScratches = el.ftlExcludeScratches ? el.ftlExcludeScratches.checked : true;
+        const rawText = isPdf ? '' : await file.text();
+        const baseRoster = (state.ftlMerged && Array.isArray(state.preFtlRawFencers) && state.preFtlRawFencers.length)
+          ? state.preFtlRawFencers
+          : state.rawFencers;
+        const activeRoster = (state.fencers && state.fencers.length) ? state.fencers : baseRoster;
+
+        // 1. Check DE Tableau first (structurally unique)
+        try {
+          const tabParsed = isPdf
+            ? await deParseFtlTableauPdf(file)
+            : deParseFtlTableauHtml(rawText, file.name);
+          if (tabParsed && !tabParsed.error) {
+            const built = deBuildPathsFromParsedTableau(tabParsed);
+            if (built && built.paths && built.paths.length > 0) {
+              const allTabFencers = built.paths.flatMap((p) => p.fencers || []);
+              const enriched = paEnrichPoolFencersWithRoster(allTabFencers, activeRoster);
+              const matchedRoster = enriched.filter((f) => f._rosterMatched || getFamilyMemberTag(f) !== null).length;
+              const overlapOk = !activeRoster.length || matchedRoster >= Math.min(2, allTabFencers.length);
+              if (overlapOk) {
+                return { kind: 'tableau', file, built };
+              }
+            }
+          }
+        } catch (e) {}
+
+        // 2. Check Pool Sheet second
+        try {
+          const poolParsed = isPdf
+            ? await paParseFtlPoolSheetPdf(file)
+            : paParseFtlPoolSheetHtml(rawText, file.name);
+          if (poolParsed && Array.isArray(poolParsed.pools) && poolParsed.pools.length > 0) {
+            const flatFencers = poolParsed.pools.flatMap((p) => p.fencers || []);
+            if (flatFencers.length >= 4) {
+              const mergeCheck = activeRoster.length ? mergeFtlWithRoster(flatFencers, activeRoster) : { matchedCount: flatFencers.length };
+              const overlapPct = flatFencers.length ? (mergeCheck.matchedCount / flatFencers.length) : 0;
+              if (!activeRoster.length || overlapPct >= 0.35 || mergeCheck.matchedCount >= 6) {
+                return { kind: 'pools', file, poolCount: poolParsed.pools.length };
+              }
+            }
+          }
+        } catch (e) {}
+
+        // 3. Check Day-Before Seeding third (>75% match required)
+        try {
+          const seedParsed = isPdf
+            ? await parseFtlSeededPdf(file, excludeScratches)
+            : parseFtlSeededHtml(rawText, file.name, excludeScratches);
+          if (seedParsed && Array.isArray(seedParsed.fencers) && seedParsed.fencers.length >= 4) {
+            const mergeRes = mergeFtlWithRoster(seedParsed.fencers, baseRoster);
+            if (mergeRes.matchPct >= 75) {
+              return { kind: 'seeding', file, seedParsed, mergeRes, baseRoster };
+            }
+            return { kind: 'seeding_low_match', file, matchPct: mergeRes.matchPct };
+          }
+        } catch (e) {}
+
+        return { kind: 'unknown', file };
+      }
+
+      async function smartImportFtlFiles(fileList, { isFolderScan = false, folderName = '' } = {}) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        clearFtlPreviewDisplay();
+        setFtlFeedback('info', isFolderScan
+          ? `Scanning ${files.length} recent file${files.length === 1 ? '' : 's'} in ${folderName || 'folder'}...`
+          : `Analyzing ${files.length} file${files.length === 1 ? '' : 's'}...`);
+
+        const detected = { seeding: null, pools: null, tableau: null };
+        const errors = [];
+
+        for (const file of files) {
+          const res = await smartClassifyFtlFile(file);
+          if (res.kind === 'seeding' && !detected.seeding) detected.seeding = res;
+          else if (res.kind === 'pools' && !detected.pools) detected.pools = res;
+          else if (res.kind === 'tableau' && !detected.tableau) detected.tableau = res;
+          else if (!isFolderScan) {
+            if (res.kind === 'seeding_low_match') {
+              errors.push(`${file.name}: only ${Math.round(res.matchPct)}% roster match (needs ≥75% for this event).`);
+            } else if (res.kind === 'unsupported') {
+              errors.push(`${file.name}: unsupported format (use .html, .mhtml, .mht, or .pdf).`);
+            } else {
+              errors.push(`${file.name}: couldn't recognize a Seeding list, Pool Sheet, or DE Tableau for this event.`);
+            }
+          }
+        }
+
+        const appliedNotes = [];
+
+        // Apply in dependency order: Seeding -> Pool Sheet -> DE Tableau
+        if (detected.seeding) {
+          const { file, mergeRes, baseRoster } = detected.seeding;
+          if (!state.ftlMerged) {
+            state.preFtlRawFencers = baseRoster.map((f) => ({ ...f }));
+          }
+          state.rawFencers = mergeRes.merged;
+          state.ftlMerged = true;
+          state.ftlMeta = {
+            fileName: file.name,
+            appliedAt: Date.now(),
+            matchedCount: mergeRes.matchedCount,
+            totalCount: mergeRes.merged.length
+          };
+          state.scratchedKeys.clear();
+          state.scratchedNames.clear();
+          state.fencers = applyRankingsAndSeed(state.rawFencers, state.activeCategory || el.categorySelect.value, state.hintText || state.sourceLabel);
+          renderAll();
+          if (typeof paRefreshProjectedPoolSelection === 'function') paRefreshProjectedPoolSelection();
+          upsertSavedEvent();
+          const savedEntry = state.savedEvents.find((e) => e.id === state.activeSavedId);
+          if (savedEntry) pushFtlStateToCloud(savedEntry, { silent: true });
+          appliedNotes.push(`✓ Seeding applied (${state.fencers.length} fencers, ${Math.round(mergeRes.matchPct)}% match) → Pool Builder`);
+        }
+
+        if (detected.pools) {
+          await handlePaFtlFileUpload(detected.pools.file);
+          appliedNotes.push(`✓ Pool Sheet imported (${detected.pools.poolCount} pools) → Pool Analyzer`);
+        }
+
+        if (detected.tableau) {
+          await deProcessTableauFile(detected.tableau.file);
+          appliedNotes.push(`✓ DE Tableau imported (${detected.tableau.built.startRoundLabel}) → DE Analyzer`);
+        }
+
+        renderFtlLoadedStatus();
+        if (el.ftlRevertBtn) {
+          const canRevertLocal = Array.isArray(state.preFtlRawFencers) && state.preFtlRawFencers.length > 0;
+          const canRevertLive = Boolean(state.activeSourceUrl);
+          el.ftlRevertBtn.classList.toggle('hidden', !(state.ftlMerged && (canRevertLocal || canRevertLive)));
+        }
+        if (el.ftlFileInput) el.ftlFileInput.value = '';
+
+        if (appliedNotes.length) {
+          const msg = appliedNotes.join(' · ') + (errors.length ? ` | Skipped: ${errors.join(' ')}` : '');
+          setFtlFeedback('success', msg);
+          showStatus('success', appliedNotes.join(' · '));
+        } else if (errors.length) {
+          setFtlFeedback('error', errors.join(' '));
+        } else if (isFolderScan) {
+          setFtlFeedback('info', `Scanned ${files.length} recent file${files.length === 1 ? '' : 's'} in ${folderName || 'folder'} — no new FTL files matched this event.`);
+        }
+      }
+
+      async function processScannedFolderFiles(fileArray, folderName) {
+        const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const candidates = fileArray.filter((f) =>
+          /\.(html?|mht(ml?)?|pdf)$/i.test(f.name || '') &&
+          f.lastModified >= cutoff &&
+          f.size > 500 &&
+          f.size < 20 * 1024 * 1024
+        );
+        candidates.sort((a, b) => (b.lastModified || 0) - (a.lastModified || 0));
+        const topFiles = candidates.slice(0, 25);
+        if (!topFiles.length) {
+          setFtlFeedback('info', `No recent .html, .mhtml, or .pdf files found in "${folderName || 'folder'}" (last 7 days).`);
+          return;
+        }
+        await smartImportFtlFiles(topFiles, { isFolderScan: true, folderName: folderName || 'folder' });
+      }
+
+      function isTopLevelWindow() {
+        try {
+          return window.self === window.top;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function handleFtlScanFolder() {
+        const canUseNativePicker = typeof window.showDirectoryPicker === 'function' && isTopLevelWindow();
+        if (!canUseNativePicker) {
+          if (el.ftlFolderInput) el.ftlFolderInput.click();
+          return;
+        }
+        try {
+          if (!cachedFtlDirHandle) {
+            cachedFtlDirHandle = await window.showDirectoryPicker({ mode: 'read' });
+          } else {
+            const perm = await cachedFtlDirHandle.queryPermission({ mode: 'read' });
+            if (perm !== 'granted') {
+              const req = await cachedFtlDirHandle.requestPermission({ mode: 'read' });
+              if (req !== 'granted') {
+                cachedFtlDirHandle = await window.showDirectoryPicker({ mode: 'read' });
+              }
+            }
+          }
+          if (el.ftlScanFolderLabel && cachedFtlDirHandle && cachedFtlDirHandle.name) {
+            el.ftlScanFolderLabel.textContent = `Rescan "${cachedFtlDirHandle.name}"`;
+          }
+          const files = [];
+          for await (const entry of cachedFtlDirHandle.values()) {
+            if (entry.kind !== 'file') continue;
+            if (!/\.(html?|mht(ml?)?|pdf)$/i.test(entry.name || '')) continue;
+            try {
+              files.push(await entry.getFile());
+            } catch (e) {}
+          }
+          await processScannedFolderFiles(files, cachedFtlDirHandle.name);
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          if (err && /cross origin|sub frame|security/i.test(String(err.message || '')) && el.ftlFolderInput) {
+            el.ftlFolderInput.click();
+            return;
+          }
+          setFtlFeedback('error', `Could not scan folder: ${err && err.message ? err.message : String(err)}`);
+        }
+      }
+
       function openFtlModal() {
         if (!el.ftlModal) return;
         clearFtlFile();
+        if (el.ftlScanFolderBtn) {
+          const isTouchMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+          const hasFolderSupport = typeof window.showDirectoryPicker === 'function' || (el.ftlFolderInput && 'webkitdirectory' in el.ftlFolderInput);
+          const canScan = hasFolderSupport && !isTouchMobile;
+          el.ftlScanFolderBtn.classList.toggle('hidden', !canScan);
+          el.ftlScanFolderBtn.classList.toggle('inline-flex', canScan);
+        }
         if (el.ftlRevertBtn) {
           const canRevertLocal = Array.isArray(state.preFtlRawFencers) && state.preFtlRawFencers.length > 0;
           const canRevertLive = Boolean(state.activeSourceUrl);
@@ -5896,9 +6297,10 @@
             el.ftlRevertBtn.classList.add('hidden');
           }
         }
+        renderFtlLoadedStatus();
         el.ftlModal.classList.remove('hidden');
         el.ftlModal.classList.add('flex');
-        refreshIcons();
+        refreshIcons(el.ftlModal);
       }
 
       function closeFtlModal() {
@@ -6342,6 +6744,19 @@
 
       // FTL Modal Listeners
       if (el.openFtlBtn) el.openFtlBtn.addEventListener('click', openFtlModal);
+      if (el.openPastEventsBtn) el.openPastEventsBtn.addEventListener('click', openPastEventsModal);
+      if (el.closePastEventsBtn) el.closePastEventsBtn.addEventListener('click', closePastEventsModal);
+      if (el.pastEventsSearch) el.pastEventsSearch.addEventListener('input', renderPastEventsDirectory);
+      if (el.pastEventsModal) {
+        el.pastEventsModal.addEventListener('click', (ev) => {
+          if (ev.target === el.pastEventsModal) closePastEventsModal();
+        });
+      }
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && el.pastEventsModal && !el.pastEventsModal.classList.contains('hidden')) {
+          closePastEventsModal();
+        }
+      });
       if (el.ftlCloseBtn) el.ftlCloseBtn.addEventListener('click', closeFtlModal);
       if (el.ftlCancelBtn) el.ftlCancelBtn.addEventListener('click', closeFtlModal);
       if (el.ftlModal) {
@@ -6352,8 +6767,22 @@
       if (el.ftlUploadBtn && el.ftlFileInput) {
         el.ftlUploadBtn.addEventListener('click', () => el.ftlFileInput.click());
         el.ftlFileInput.addEventListener('change', (e) => {
-          const f = e.target.files && e.target.files[0];
-          if (f) processFtlFile(f);
+          if (e.target.files && e.target.files.length) {
+            smartImportFtlFiles(e.target.files, { isFolderScan: false });
+          }
+        });
+      }
+      if (el.ftlScanFolderBtn) {
+        el.ftlScanFolderBtn.addEventListener('click', handleFtlScanFolder);
+      }
+      if (el.ftlFolderInput) {
+        el.ftlFolderInput.addEventListener('change', async (e) => {
+          const files = Array.from((e.target && e.target.files) || []);
+          e.target.value = '';
+          if (!files.length) return;
+          const rel = files[0].webkitRelativePath || '';
+          const folderName = rel ? rel.split('/')[0] : 'folder';
+          await processScannedFolderFiles(files, folderName);
         });
       }
       if (el.ftlClearFileBtn) el.ftlClearFileBtn.addEventListener('click', clearFtlFile);
@@ -6467,7 +6896,7 @@
         if (hasCachedEvents) {
           // Warm cache: render immediately from localStorage with zero spinner; sync cloud FTL silently in background
           const savedViewForEvent = readUiViewState();
-          const firstEv = (savedViewForEvent.activeEventId && state.savedEvents.find((e) => e.id === savedViewForEvent.activeEventId)) || state.savedEvents[0];
+          const firstEv = (savedViewForEvent.activeEventId && state.savedEvents.find((e) => e.id === savedViewForEvent.activeEventId)) || getDefaultSavedEvent();
           const hasLocalRoster = firstEv && Array.isArray(firstEv.rawFencers) && firstEv.rawFencers.length > 0;
           if (hasLocalRoster) {
             state.activeSavedId = firstEv.id;
@@ -6515,7 +6944,7 @@
           }
           if (state.savedEvents.length > 0) {
             const savedViewCold = readUiViewState();
-            const coldTargetEv = (savedViewCold.activeEventId && state.savedEvents.find((e) => e.id === savedViewCold.activeEventId)) || state.savedEvents[0];
+            const coldTargetEv = (savedViewCold.activeEventId && state.savedEvents.find((e) => e.id === savedViewCold.activeEventId)) || getDefaultSavedEvent();
             await openSavedEvent(coldTargetEv);
           }
           revealMainApp();
@@ -6557,7 +6986,7 @@
           rylie: { bouts: [], loaded: false, error: '' }
         },
         inputMode: 'roster', // 'roster' | 'ftl'
-        pickerCollapsed: false,
+        pickerCollapsed: true,
         rosterSearch: '',
         selectedKeys: new Set(),
         selectedEventId: null,
@@ -7227,7 +7656,7 @@
         paState.selectedFtlStamp = curFtlStamp;
         if (saved) {
           paState.inputMode = saved.inputMode === 'ftl' ? 'ftl' : 'roster';
-          paState.pickerCollapsed = Boolean(saved.pickerCollapsed);
+          paState.pickerCollapsed = true;
           paState.selectedKeys = new Set(Array.isArray(saved.selectedKeys) ? saved.selectedKeys : []);
           paState.ftlFileName = saved.ftlFileName || '';
           paState.ftlPools = Array.isArray(saved.ftlPools) ? saved.ftlPools : [];
@@ -7253,7 +7682,7 @@
           }
         } else {
           paState.inputMode = 'roster';
-          paState.pickerCollapsed = false;
+          paState.pickerCollapsed = true;
           paState.selectedKeys = new Set();
           paState.ftlFileName = '';
           paState.ftlPools = [];
@@ -7393,8 +7822,8 @@
         if (paEl.selectedCount) {
           paEl.selectedCount.textContent = `${paState.selectedKeys.size} selected`;
         }
-        const showRoster = !paState.pickerCollapsed && paState.inputMode === 'roster';
-        const showFtl = !paState.pickerCollapsed && paState.inputMode === 'ftl';
+        const showRoster = !paState.pickerCollapsed;
+        const showFtl = false;
         if (paEl.rosterPickerBody) {
           paEl.rosterPickerBody.classList.toggle('hidden', !showRoster);
           paEl.rosterPickerBody.classList.toggle('flex', showRoster);
@@ -7760,12 +8189,14 @@
           paEl.outputCard.classList.add('hidden');
           paEl.outputCard.classList.remove('flex');
           paEl.outputEmpty.classList.remove('hidden');
+          paEl.outputEmpty.classList.add('flex');
           return;
         }
 
         paEl.outputCard.classList.remove('hidden');
         paEl.outputCard.classList.add('flex');
         paEl.outputEmpty.classList.add('hidden');
+        paEl.outputEmpty.classList.remove('flex');
 
         paSyncLiveScoreBar(selected);
         const targetProf = PA_FAMILY_PROFILES[paState.targetKey] || PA_FAMILY_PROFILES.natalie;
@@ -8649,6 +9080,7 @@
           }
 
           btn.addEventListener('click', () => {
+            paState.inputMode = 'ftl';
             paState.activeFtlPoolIdx = idx;
             paState.manualTargetOverride = false;
             if (pool && Array.isArray(pool.fencers)) {
@@ -8684,6 +9116,7 @@
           else deleteFtlStateFromCloud(savedEntry.id);
         }
         renderPaAll();
+        updateFtlHeaderButton();
       }
 
       async function handlePaFtlFileUpload(file) {
@@ -9061,7 +9494,7 @@
 
       const deState = {
         inputMode: 'roster', // 'roster' | 'tableau'
-        pickerCollapsed: false,
+        pickerCollapsed: true,
         rosterSearch: '',
         selectedKeys: new Set(),
         selectedEventId: null,
@@ -9164,7 +9597,7 @@
         deState.activePathKey = '';
         deState.tableauUpdatedAt = 0;
         deState.inputMode = 'roster';
-        deState.pickerCollapsed = false;
+        deState.pickerCollapsed = true;
         deState.manualTargetOverride = false;
 
         if (!evId) return;
@@ -9187,7 +9620,7 @@
         if (saved.inputMode === 'tableau' && deState.tableauData) {
           deState.inputMode = 'tableau';
         }
-        deState.pickerCollapsed = Boolean(saved.pickerCollapsed);
+        deState.pickerCollapsed = true;
       }
 
       function deSyncWithActiveEvent() {
@@ -9689,6 +10122,7 @@
         deSetFeedback('', '');
         deSaveCurrentEventState();
         renderDeAll();
+        updateFtlHeaderButton();
         const activeEntry = state.savedEvents.find((e) => e.id === state.activeSavedId);
         if (activeEntry) {
           if (buildCloudFtlRecord(activeEntry)) pushFtlStateToCloud(activeEntry, { silent: true });
@@ -9732,6 +10166,7 @@
           }
 
           btn.addEventListener('click', () => {
+            deState.inputMode = 'tableau';
             deState.activePathKey = p.key;
             if (p.key === 'natalie' || p.key === 'rylie') {
               deState.targetKey = p.key;
@@ -9769,12 +10204,8 @@
         }
 
         if (deEl.rosterPickerBody) {
-          deEl.rosterPickerBody.classList.toggle('hidden', collapsed || isTableau);
-          deEl.rosterPickerBody.classList.toggle('flex', !collapsed && !isTableau);
-        }
-        if (deEl.tableauPickerBody) {
-          deEl.tableauPickerBody.classList.toggle('hidden', collapsed || !isTableau);
-          deEl.tableauPickerBody.classList.toggle('flex', !collapsed && isTableau);
+          deEl.rosterPickerBody.classList.toggle('hidden', collapsed);
+          deEl.rosterPickerBody.classList.toggle('flex', !collapsed);
         }
 
         if (deEl.tableauFileChip && deEl.tableauFileName) {
@@ -10007,12 +10438,14 @@
           deEl.outputCard.classList.add('hidden');
           deEl.outputCard.classList.remove('flex');
           deEl.outputEmpty.classList.remove('hidden');
+          deEl.outputEmpty.classList.add('flex');
           return;
         }
 
         deEl.outputCard.classList.remove('hidden');
         deEl.outputCard.classList.add('flex');
         deEl.outputEmpty.classList.add('hidden');
+        deEl.outputEmpty.classList.remove('flex');
 
         const targetProf = PA_FAMILY_PROFILES[deState.targetKey] || PA_FAMILY_PROFILES.natalie;
 
