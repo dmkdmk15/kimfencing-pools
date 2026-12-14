@@ -4641,14 +4641,19 @@
       }
 
       function isPastEvent(entry) {
-        if (!entry || !entry.date) return false;
-        const endMs = parseEventEndDateMs(entry.date);
-        if (endMs === null) return false;
-        const d = new Date(endMs);
-        const eventDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-        const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        return eventDayStart < todayStart;
+        if (!entry) return false;
+        if (entry.date) {
+          const endMs = parseEventEndDateMs(entry.date);
+          if (endMs !== null) {
+            const d = new Date(endMs);
+            const eventDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            if (eventDayStart < todayStart) return true;
+            if (!entry.archivedFromCloud || entry.hasExplicitCloudDate) return false;
+          }
+        }
+        return Boolean(entry.archivedFromCloud);
       }
 
       function getDefaultSavedEvent() {
@@ -5445,6 +5450,7 @@
                 date: ev.date || prev.date,
                 hintText: ev.eventName || prev.hintText,
                 registeredFor: ev.registeredFor || prev.registeredFor || [],
+                archivedFromCloud: false,
                 updatedAt: now
               };
               updated++;
@@ -6576,6 +6582,10 @@
           url: entry.url || '',
           title: entry.title || entry.name || '',
           category: entry.category || '',
+          date: entry.date || '',
+          location: entry.location || '',
+          hintText: entry.hintText || '',
+          registeredFor: Array.isArray(entry.registeredFor) ? entry.registeredFor : [],
           updatedAt: Math.max(
             (entry.ftlMeta && entry.ftlMeta.appliedAt) ? entry.ftlMeta.appliedAt : 0,
             (paPoolSheet && paPoolSheet.updatedAt) ? paPoolSheet.updatedAt : 0,
@@ -6658,11 +6668,46 @@
           if (!hasCloudFtl && !hasCloudPoolSheet && !hasCloudLiveScores && !hasCloudDeTableau) return;
 
           const normRecUrl = rec.url ? normalizeEventUrlKey(rec.url) : '';
-          const idx = state.savedEvents.findIndex((e) =>
+          let idx = state.savedEvents.findIndex((e) =>
             e.id === rec.eventId ||
             (normRecUrl && e.url && normalizeEventUrlKey(e.url) === normRecUrl)
           );
-          if (idx === -1) return;
+          if (idx === -1) {
+            const hasExplicitCloudDate = Boolean(rec.date && String(rec.date).trim());
+            const fallbackDate = hasExplicitCloudDate
+              ? String(rec.date).trim()
+              : (rec.updatedAt
+                  ? new Date(rec.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                  : '');
+            const restoredEntry = {
+              id: rec.eventId || `cloud_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              dedupeKey: normRecUrl || `cloud:${rec.eventId || rec.title || Date.now()}`,
+              url: rec.url || '',
+              sourceLabel: rec.url ? 'fencingtracker.com' : 'Cloud Archive',
+              hintText: rec.hintText || rec.title || '',
+              category: rec.category || 'EVENT',
+              categoryMode: 'auto',
+              title: rec.title || 'Past Event',
+              name: rec.title || 'Past Event',
+              date: fallbackDate,
+              location: rec.location || '',
+              registeredFor: (Array.isArray(rec.registeredFor) && rec.registeredFor.length)
+                ? rec.registeredFor
+                : detectFamilyTagsInRoster(rec.rawFencers || []),
+              fencerCount: hasCloudFtl ? rec.rawFencers.length : (rec.fencerCount || 0),
+              avgStrength: rec.avgStrength != null ? rec.avgStrength : computeEventAvgStrength(rec.rawFencers || []),
+              rawFencers: hasCloudFtl ? rec.rawFencers : [],
+              ftlMerged: hasCloudFtl,
+              ftlMeta: hasCloudFtl ? (rec.ftlMeta || { fileName: 'Cloud FTL Seeded List', appliedAt: rec.updatedAt || Date.now() }) : null,
+              preFtlRawFencers: null,
+              archivedFromCloud: true,
+              hasExplicitCloudDate,
+              updatedAt: rec.updatedAt || Date.now()
+            };
+            state.savedEvents.push(restoredEntry);
+            idx = state.savedEvents.length - 1;
+            appliedCount++;
+          }
 
           const existing = state.savedEvents[idx];
 
@@ -7597,13 +7642,17 @@
         } catch (e) {}
       }
 
-      async function prefetchFamilyH2hHistory() {
+      async function prefetchFamilyH2hHistory(options = {}) {
+        const force = Boolean(options && options.force);
         if (paState.h2hLoading) return;
-        if (loadPaH2hFromCache()) {
+        if (!force && loadPaH2hFromCache()) {
           renderPaH2hStatus();
           if (paState.activeTab === 'analyzer') renderPaOutput();
-        if (paState.activeTab === 'de' && typeof renderDeOutput === 'function') renderDeOutput();
+          if (paState.activeTab === 'de' && typeof renderDeOutput === 'function') renderDeOutput();
           return;
+        }
+        if (force && (!paState.historyByKey.natalie.loaded || !paState.historyByKey.rylie.loaded)) {
+          loadPaH2hFromCache();
         }
         paState.h2hLoading = true;
         renderPaH2hStatus();
@@ -7626,6 +7675,7 @@
         );
 
         savePaH2hToCache();
+        if (typeof invalidatePsComputedCache === 'function') invalidatePsComputedCache();
         paState.h2hLoading = false;
         renderPaH2hStatus();
         if (paState.activeTab === 'analyzer') renderPaOutput();
@@ -11390,8 +11440,12 @@
 
       async function ensurePersonalStatsData(options = {}) {
         const force = Boolean(options.force);
-        if (!force) {
+        // Hydrate any cached data first so the page renders immediately while fresh data fetches
+        if (!psState.profilesByKey.natalie.loaded || !psState.profilesByKey.rylie.loaded) {
           loadPsProfileCache();
+        }
+        if (!paState.historyByKey.natalie.loaded || !paState.historyByKey.rylie.loaded) {
+          loadPaH2hFromCache();
         }
         const needHistory = force || !paState.historyByKey.natalie.loaded || !paState.historyByKey.rylie.loaded;
         const needProfiles = force || !psState.profilesByKey.natalie.loaded || !psState.profilesByKey.rylie.loaded;
@@ -11400,19 +11454,16 @@
           renderPersonalStats();
           return;
         }
+        if (psState.profileLoading) return;
 
         psState.profileLoading = true;
+        psState.lastForcedSyncAt = Date.now();
         renderPersonalStats();
 
         const tasks = [];
 
         if (needHistory) {
-          if (force) {
-            try { writeStorage(PA_H2H_CACHE_KEY, ''); } catch (e) {}
-            paState.historyByKey.natalie.loaded = false;
-            paState.historyByKey.rylie.loaded = false;
-          }
-          tasks.push(prefetchFamilyH2hHistory());
+          tasks.push(prefetchFamilyH2hHistory({ force }));
         }
 
         if (needProfiles) {
@@ -11441,6 +11492,7 @@
         }
 
         await Promise.allSettled(tasks);
+        invalidatePsComputedCache();
         psState.profileLoading = false;
         renderPersonalStats();
       }
@@ -11613,7 +11665,8 @@
         }
 
         if (psState.open) {
-          ensurePersonalStatsData({ force: false });
+          const recentlySynced = psState.lastForcedSyncAt && (Date.now() - psState.lastForcedSyncAt) < 30000;
+          ensurePersonalStatsData({ force: !recentlySynced });
           if (!options.skipScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         refreshIcons();
