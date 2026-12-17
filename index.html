@@ -380,6 +380,9 @@
             <button id="toggle-roster-view-btn" type="button" title="View Event Registration" aria-label="Toggle Event Registration View" aria-pressed="false" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer">
               <i data-lucide="list" class="w-4 h-4"></i>
             </button>
+            <button id="toolbar-sync-rankings-btn" type="button" title="Sync latest rankings from Google Sheet" aria-label="Sync latest rankings from Google Sheet" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 surface-well hover:bg-slate-200/80 hover:text-slate-900 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>
 
@@ -1253,6 +1256,7 @@
         filterInput: document.getElementById('filter-input'),
         generatePoolsBtn: document.getElementById('generate-pools-btn'),
         toggleRosterViewBtn: document.getElementById('toggle-roster-view-btn'),
+        toolbarSyncRankingsBtn: document.getElementById('toolbar-sync-rankings-btn'),
         eventRosterCard: document.getElementById('event-roster-card'),
         eventRosterTitle: document.getElementById('event-roster-title'),
         eventRosterFilterBadge: document.getElementById('event-roster-filter-badge'),
@@ -2621,9 +2625,17 @@
         const iconHtml = loading
           ? '<span class="inline-block w-3.5 h-3.5 border-2 border-current/30 border-t-current rounded-full animate-spin"></span>'
           : '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>';
+        const toolbarIconHtml = loading
+          ? '<span class="inline-block w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin"></span>'
+          : '<i data-lucide="refresh-cw" class="w-4 h-4"></i>';
         if (el.settingsSyncBtn) {
           el.settingsSyncBtn.disabled = loading;
           el.settingsSyncBtn.innerHTML = `${iconHtml}<span>${loading ? 'Syncing...' : 'Sync Rankings'}</span>`;
+        }
+        if (el.toolbarSyncRankingsBtn) {
+          el.toolbarSyncRankingsBtn.disabled = loading;
+          el.toolbarSyncRankingsBtn.innerHTML = toolbarIconHtml;
+          el.toolbarSyncRankingsBtn.setAttribute('aria-busy', String(loading));
         }
         if (!loading) refreshIcons();
       }
@@ -7241,6 +7253,9 @@
 
       // Rankings Sync listeners
       el.settingsSyncBtn.addEventListener('click', () => syncRankingsFromSheet({ silent: false }));
+      if (el.toolbarSyncRankingsBtn) {
+        el.toolbarSyncRankingsBtn.addEventListener('click', () => syncRankingsFromSheet({ silent: false }));
+      }
       el.rankingsSheetInput.addEventListener('input', () => {
         writeStorage(STORAGE_KEYS.rankingsSheet, el.rankingsSheetInput.value.trim());
       });
