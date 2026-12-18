@@ -9587,6 +9587,11 @@
               strength: typeof pf.strength === 'number' ? pf.strength : null,
               seed: pf.seed || (idx + 1)
             };
+          }).sort((a, b) => {
+            const sa = (typeof a.seed === 'number' && Number.isFinite(a.seed)) ? a.seed : Infinity;
+            const sb = (typeof b.seed === 'number' && Number.isFinite(b.seed)) ? b.seed : Infinity;
+            if (sa !== sb) return sa - sb;
+            return String(a.name || '').localeCompare(String(b.name || ''));
           });
         }).filter((p) => p.length > 0);
       }
