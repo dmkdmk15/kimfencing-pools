@@ -368,6 +368,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <h2 class="text-sm sm:text-base font-semibold text-slate-900 whitespace-nowrap shrink-0">Pool Builder</h2>
+            <span id="pools-official-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#fbcfe8] text-[#500724] border border-[#f9a8d4] whitespace-nowrap shrink-0">FTL Official</span>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
@@ -1182,6 +1183,7 @@
         rawFencers: [],
         fencers: [],
         pools: [],
+        poolsFromFtlSheet: false,
         sourceLabel: '',
         hintText: '',
         eventMeta: { name: '', date: '', time: '', location: '' },
@@ -1250,6 +1252,7 @@
         statClubs: document.getElementById('stat-clubs'),
         statStrength: document.getElementById('stat-strength'),
         poolsToolbar: document.getElementById('pools-toolbar'),
+        poolsOfficialBadge: document.getElementById('pools-official-badge'),
         toggleFilterBtn: document.getElementById('toggle-filter-btn'),
         filterBarWrap: document.getElementById('filter-bar-wrap'),
         clearFilterBtn: document.getElementById('clear-filter-btn'),
@@ -3505,31 +3508,14 @@
           return;
         }
 
-        const pref = el.poolSizeSelect.value;
-        const separateClubs = el.clubSepToggle.checked;
-        if (shouldSplitEliteChallenger(fencers)) {
-          const { eliteFencers, challengerFencers, ruleLabel, crossPromotedCount } = partitionEliteChallenger(fencers);
-          const eliteRes = generatePools(eliteFencers, pref, separateClubs);
-          const challRes = generatePools(challengerFencers, pref, separateClubs);
-          state.splitEvent = {
-            active: true,
-            cutoff: SPLIT_EVENT_ELITE_CAP,
-            eliteCount: eliteFencers.length,
-            challengerCount: challengerFencers.length,
-            elitePools: eliteRes.pools,
-            challengerPools: challRes.pools,
-            ruleLabel,
-            crossPromotedCount
-          };
-          state.pools = [...eliteRes.pools, ...challRes.pools];
-          state.conflictCount = eliteRes.conflicts + challRes.conflicts;
-          state.swapsApplied = eliteRes.swaps + challRes.swaps;
-        } else {
+        const officialFtlPools = typeof getActiveFtlPoolSheetForPoolBuilder === 'function'
+          ? getActiveFtlPoolSheetForPoolBuilder(fencers)
+          : null;
+        if (officialFtlPools && officialFtlPools.length) {
           fencers.forEach((f) => {
             f.splitTier = '';
             f.splitCrossTag = '';
           });
-          const result = generatePools(fencers, pref, separateClubs);
           state.splitEvent = {
             active: false,
             cutoff: SPLIT_EVENT_ELITE_CAP,
@@ -3540,9 +3526,54 @@
             ruleLabel: '',
             crossPromotedCount: 0
           };
-          state.pools = result.pools;
-          state.conflictCount = result.conflicts;
-          state.swapsApplied = result.swaps;
+          state.pools = officialFtlPools;
+          state.poolsFromFtlSheet = true;
+          state.conflictCount = 0;
+          state.swapsApplied = 0;
+        } else {
+          state.poolsFromFtlSheet = false;
+          const pref = el.poolSizeSelect.value;
+          const separateClubs = el.clubSepToggle.checked;
+          if (shouldSplitEliteChallenger(fencers)) {
+            const { eliteFencers, challengerFencers, ruleLabel, crossPromotedCount } = partitionEliteChallenger(fencers);
+            const eliteRes = generatePools(eliteFencers, pref, separateClubs);
+            const challRes = generatePools(challengerFencers, pref, separateClubs);
+            state.splitEvent = {
+              active: true,
+              cutoff: SPLIT_EVENT_ELITE_CAP,
+              eliteCount: eliteFencers.length,
+              challengerCount: challengerFencers.length,
+              elitePools: eliteRes.pools,
+              challengerPools: challRes.pools,
+              ruleLabel,
+              crossPromotedCount
+            };
+            state.pools = [...eliteRes.pools, ...challRes.pools];
+            state.conflictCount = eliteRes.conflicts + challRes.conflicts;
+            state.swapsApplied = eliteRes.swaps + challRes.swaps;
+          } else {
+            fencers.forEach((f) => {
+              f.splitTier = '';
+              f.splitCrossTag = '';
+            });
+            const result = generatePools(fencers, pref, separateClubs);
+            state.splitEvent = {
+              active: false,
+              cutoff: SPLIT_EVENT_ELITE_CAP,
+              eliteCount: 0,
+              challengerCount: 0,
+              elitePools: [],
+              challengerPools: [],
+              ruleLabel: '',
+              crossPromotedCount: 0
+            };
+            state.pools = result.pools;
+            state.conflictCount = result.conflicts;
+            state.swapsApplied = result.swaps;
+          }
+        }
+        if (el.poolsOfficialBadge) {
+          el.poolsOfficialBadge.classList.toggle('hidden', !state.poolsFromFtlSheet);
         }
 
         // 0. Event Header (Category Pill + Tournament Name + Date · Location)
@@ -4834,6 +4865,10 @@
       });
       el.generatePoolsBtn.addEventListener('click', () => {
         if (!state.rawFencers.length) return;
+        if (state.poolsFromFtlSheet) {
+          showStatus('info', 'Official FTL pools are active. Clear the Pool Sheet in Import FTL to re-project pools.');
+          return;
+        }
         state.rawFencers = state.rawFencers.map((f) => ({ ...f, tieKey: Math.random() }));
         state.fencers = applyRankingsAndSeed(state.rawFencers, el.categorySelect.value, state.hintText || state.sourceLabel);
         renderAll();
@@ -6603,7 +6638,7 @@
 
         if (detected.pools) {
           await handlePaFtlFileUpload(detected.pools.file);
-          appliedNotes.push(`✓ Pool Sheet imported (${detected.pools.poolCount} pools) → Pool Analyzer`);
+          appliedNotes.push(`✓ Pool Sheet imported (${detected.pools.poolCount} pools) → Pool Builder & Pool Analyzer`);
         }
 
         if (detected.tableau) {
@@ -9461,6 +9496,153 @@
         return true;
       }
 
+      function isFullFtlPoolSheet(pools, rosterLen) {
+        if (!Array.isArray(pools) || !pools.length) return false;
+        const totalFencers = pools.reduce((acc, p) => acc + ((p && Array.isArray(p.fencers)) ? p.fencers.length : 0), 0);
+        if (totalFencers < 4) return false;
+        if (pools.length >= 2) return true;
+        return totalFencers >= Math.max(4, Math.floor((rosterLen || 0) * 0.6));
+      }
+
+      function getActiveFtlPoolSheetForPoolBuilder(seededFencers) {
+        if (typeof paState === 'undefined' || typeof paReadAllEventStates !== 'function') return null;
+        const evId = state.activeSavedId || state.sourceLabel || '';
+        let ftlPools = null;
+        if (paState.selectedEventId === evId && Array.isArray(paState.ftlPools) && paState.ftlPools.length) {
+          ftlPools = paState.ftlPools;
+        } else if (evId) {
+          const store = paReadAllEventStates();
+          const saved = store && store[evId];
+          if (saved && Array.isArray(saved.ftlPools) && saved.ftlPools.length) {
+            ftlPools = saved.ftlPools;
+          }
+        }
+        if (!isFullFtlPoolSheet(ftlPools, (seededFencers || []).length)) return null;
+
+        const roster = Array.isArray(seededFencers) ? seededFencers : [];
+        const byId = new Map();
+        const byFtId = new Map();
+        const prepared = roster.map((f, idx) => {
+          if (f.id) byId.set(f.id, { idx, f });
+          const ftId = paExtractFtIdFromHref(f.ftUrl);
+          if (ftId) byFtId.set(ftId, { idx, f });
+          return {
+            idx,
+            f,
+            nameParts: parsePersonNameParts(f.name || ''),
+            clubInfo: parseClubInfo(f.club || f.clubPrimary || '')
+          };
+        });
+        const usedIdx = new Set();
+
+        return ftlPools.map((pool) => {
+          const poolFencers = Array.isArray(pool.fencers) ? pool.fencers : [];
+          return poolFencers.map((pf, idx) => {
+            if (pf.id && byId.has(pf.id) && !usedIdx.has(byId.get(pf.id).idx)) {
+              const hit = byId.get(pf.id);
+              usedIdx.add(hit.idx);
+              return hit.f;
+            }
+            const pfFtId = paExtractFtIdFromHref(pf.ftUrl);
+            if (pfFtId && byFtId.has(pfFtId) && !usedIdx.has(byFtId.get(pfFtId).idx)) {
+              const hit = byFtId.get(pfFtId);
+              usedIdx.add(hit.idx);
+              return hit.f;
+            }
+            const pfName = parsePersonNameParts(pf.name || '');
+            const pfClub = parseClubInfo(pf.club || pf.clubPrimary || '');
+            let best = null;
+            let bestScore = 0;
+            for (const cand of prepared) {
+              if (usedIdx.has(cand.idx)) continue;
+              const nsObj = scoreNamePair(pfName, cand.nameParts);
+              const ns = typeof nsObj === 'number' ? nsObj : (nsObj && typeof nsObj.score === 'number' ? nsObj.score : 0);
+              if (ns < 0.72) continue;
+              const csObj = pf.club ? compareClubs(pfClub, cand.clubInfo) : null;
+              const cs = typeof csObj === 'number' ? csObj : (csObj && typeof csObj.score === 'number' ? csObj.score : 0);
+              const total = ns + (cs >= 0.7 ? 0.12 : 0);
+              if (total > bestScore) {
+                bestScore = total;
+                best = cand;
+              }
+            }
+            if (best && bestScore >= 0.78) {
+              usedIdx.add(best.idx);
+              return best.f;
+            }
+            const clubObj = normalizeClub(pf.club || pf.clubPrimary || '', '');
+            return {
+              ...pf,
+              id: pf.id || `ftl_pool_${idx}_${String(pf.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}`,
+              club: pf.club || clubObj.display,
+              clubPrimary: pf.clubPrimary || clubObj.primary,
+              clubKey: pf.clubKey || clubObj.key,
+              rating: pf.rating && pf.rating.letter ? pf.rating : parseRating('U'),
+              natRank: pf.natRank ?? null,
+              natRankRaw: pf.natRankRaw || '',
+              natPoints: pf.natPoints ?? null,
+              rankNum: pf.rankNum ?? null,
+              rankRaw: pf.rankRaw || '',
+              points: pf.points ?? null,
+              strength: typeof pf.strength === 'number' ? pf.strength : null,
+              seed: pf.seed || (idx + 1)
+            };
+          });
+        }).filter((p) => p.length > 0);
+      }
+
+      function syncPoolBuilderFromFtlPoolSheet(enrichedPools, fileName) {
+        const baseRoster = (state.ftlMerged && Array.isArray(state.preFtlRawFencers) && state.preFtlRawFencers.length)
+          ? state.preFtlRawFencers
+          : state.rawFencers;
+        if (!isFullFtlPoolSheet(enrichedPools, baseRoster.length)) return false;
+
+        if (!state.ftlMerged && Array.isArray(state.rawFencers) && state.rawFencers.length) {
+          state.preFtlRawFencers = state.rawFencers.map((f) => ({ ...f }));
+        }
+
+        const flatFencers = [];
+        const seenKeys = new Set();
+        enrichedPools.forEach((pool) => {
+          (pool.fencers || []).forEach((f) => {
+            const key = paExtractFtIdFromHref(f.ftUrl) || normalizePersonName(f.name || '');
+            if (key && seenKeys.has(key)) return;
+            if (key) seenKeys.add(key);
+            flatFencers.push({ ...f, originalOrder: flatFencers.length });
+          });
+        });
+
+        if (!flatFencers.length) return false;
+
+        state.rawFencers = flatFencers;
+        state.ftlMerged = true;
+        state.ftlMeta = {
+          fileName: fileName || 'FTL Pool Sheet',
+          appliedAt: Date.now(),
+          matchedCount: flatFencers.length,
+          totalCount: flatFencers.length,
+          source: 'pool_sheet'
+        };
+        state.fencers = applyRankingsAndSeed(state.rawFencers, el.categorySelect.value, state.hintText || state.sourceLabel);
+
+        // Re-sync enriched pool fencers with the freshly seeded roster so Pool Analyzer & Pool Builder share exact seeds/ranks
+        const updatedRoster = state.fencers;
+        paState.ftlPools = enrichedPools.map((p) => ({
+          poolNum: p.poolNum,
+          label: p.label,
+          fencers: paEnrichPoolFencersWithRoster(p.fencers, updatedRoster)
+        }));
+
+        upsertSavedEvent();
+        renderAll();
+        if (el.ftlRevertBtn) {
+          const canRevertLocal = Array.isArray(state.preFtlRawFencers) && state.preFtlRawFencers.length > 0;
+          const canRevertLive = Boolean(state.activeSourceUrl);
+          el.ftlRevertBtn.classList.toggle('hidden', !(state.ftlMerged && (canRevertLocal || canRevertLive)));
+        }
+        return true;
+      }
+
       function paApplyCloudPoolSheet(eventId, cloudSheet, { renderActive = true } = {}) {
         if (!eventId || !cloudSheet || !Array.isArray(cloudSheet.ftlPools) || !cloudSheet.ftlPools.length) return false;
         const store = paReadAllEventStates();
@@ -9500,6 +9682,7 @@
             paEl.ftlFileChip.classList.add('inline-flex');
           }
           paSaveCurrentEventState();
+          syncPoolBuilderFromFtlPoolSheet(paState.ftlPools, paState.ftlFileName);
           renderPaAll();
         }
         return true;
@@ -9579,6 +9762,7 @@
           if (buildCloudFtlRecord(savedEntry)) pushFtlStateToCloud(savedEntry, { silent: true });
           else deleteFtlStateFromCloud(savedEntry.id);
         }
+        renderAll();
         renderPaAll();
         updateFtlHeaderButton();
       }
@@ -9619,15 +9803,17 @@
           paState.poolSheetUpdatedAt = Date.now();
           paState.manualTargetOverride = false;
 
+          const poolBuilderUpdated = syncPoolBuilderFromFtlPoolSheet(enrichedPools, file.name);
+
           // Pre-check the active uploaded pool's fencers in Roster view so last-minute scratches/swaps are easy
-          const activePoolObj = enrichedPools[paState.activeFtlPoolIdx];
+          const activePoolObj = paState.ftlPools[paState.activeFtlPoolIdx];
           if (activePoolObj && Array.isArray(activePoolObj.fencers)) {
             paSyncPoolToRosterSelection(activePoolObj.fencers);
           }
-
-          const totalFencers = enrichedPools.reduce((acc, p) => acc + p.fencers.length, 0);
-          const autoNote = famIdx !== -1 ? ` · Auto-selected ${enrichedPools[famIdx].label}` : '';
-          paSetFtlFeedback('success', `Loaded ${enrichedPools.length} ${enrichedPools.length === 1 ? 'pool' : 'pools'} (${totalFencers} fencers)${autoNote}. Roster checkboxes synced.`);
+          const totalFencers = paState.ftlPools.reduce((acc, p) => acc + p.fencers.length, 0);
+          const autoNote = famIdx !== -1 ? ` · Auto-selected ${paState.ftlPools[famIdx].label}` : '';
+          const pbNote = poolBuilderUpdated ? ' Pool Builder & roster updated.' : ' Roster checkboxes synced.';
+          paSetFtlFeedback('success', `Loaded ${paState.ftlPools.length} ${paState.ftlPools.length === 1 ? 'pool' : 'pools'} (${totalFencers} fencers)${autoNote}.${pbNote}`);
           paSaveCurrentEventState();
           renderPaAll();
 
