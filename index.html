@@ -6544,15 +6544,26 @@
             ? await deParseFtlTableauPdf(file)
             : deParseFtlTableauHtml(rawText, file.name);
           if (tabParsed && !tabParsed.error) {
+            const realSlots = (tabParsed.slots || []).filter((s) => !s.isBye && s.name);
+            let overlapOk = !activeRoster.length;
+            if (!overlapOk && realSlots.length > 0) {
+              const mergeCheck = mergeFtlWithRoster(realSlots, activeRoster);
+              const overlapPct = mergeCheck.matchedCount / realSlots.length;
+              overlapOk = overlapPct >= 0.35 || mergeCheck.matchedCount >= Math.min(4, realSlots.length);
+            }
             const built = deBuildPathsFromParsedTableau(tabParsed);
             if (built && built.paths && built.paths.length > 0) {
-              const allTabFencers = built.paths.flatMap((p) => p.fencers || []);
-              const enriched = paEnrichPoolFencersWithRoster(allTabFencers, activeRoster);
-              const matchedRoster = enriched.filter((f) => f._rosterMatched || getFamilyMemberTag(f) !== null).length;
-              const overlapOk = !activeRoster.length || matchedRoster >= Math.min(2, allTabFencers.length);
+              if (!overlapOk) {
+                const allTabFencers = built.paths.flatMap((p) => p.fencers || []);
+                const enriched = paEnrichPoolFencersWithRoster(allTabFencers, activeRoster);
+                const matchedRoster = enriched.filter((f) => f._rosterMatched || getFamilyMemberTag(f) !== null).length;
+                overlapOk = matchedRoster >= Math.min(2, allTabFencers.length);
+              }
               if (overlapOk) {
                 return { kind: 'tableau', file, built };
               }
+            } else if (overlapOk && realSlots.length >= 2) {
+              return { kind: 'tableau_no_family', file, startRoundLabel: tabParsed.startRoundLabel };
             }
           }
         } catch (e) {}
@@ -6613,6 +6624,8 @@
           else if (!isFolderScan) {
             if (res.kind === 'seeding_low_match') {
               errors.push(`${file.name}: only ${Math.round(res.matchPct)}% roster match (needs ≥75% for this event).`);
+            } else if (res.kind === 'tableau_no_family') {
+              errors.push(`${file.name}: recognized ${res.startRoundLabel || 'DE Tableau'}, but neither Natalie Kim nor Rylie Kim was found in the bracket.`);
             } else if (res.kind === 'unsupported') {
               errors.push(`${file.name}: unsupported format (use .html, .mhtml, .mht, or .pdf).`);
             } else {
@@ -9412,7 +9425,7 @@
 
           if (best && bestScore >= 0.78) {
             used.add(best.idx);
-            return { ...best.fencer };
+            return { ...best.fencer, _rosterMatched: true };
           }
           const clubObj = normalizeClub(rf.club || '', '');
           return {
@@ -10403,7 +10416,10 @@
             const ln = lnEl ? lnEl.textContent.replace(/ /g, ' ').replace(/\s+/g, ' ').trim() : '';
             const fn = fnEl ? fnEl.textContent.replace(/ /g, ' ').replace(/\s+/g, ' ').trim() : '';
             const isBye = !ln || /^-?\s*bye\s*-?$/i.test(ln);
-            const rawName = isBye ? '' : (fn ? `${ln}, ${fn}` : ln);
+            const cleanLn = (ln && /[A-Z]/.test(ln) && ln === ln.toUpperCase())
+              ? ln.toLowerCase().replace(/(^|[\s-'’])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase())
+              : ln;
+            const rawName = isBye ? '' : (fn ? `${cleanLn}, ${fn}` : cleanLn);
             const name = isBye ? '' : normalizeFtlFencerName(rawName);
             const club = affEl ? paExtractClubFromAffil(affEl.textContent || '') : '';
             slots.push({ seed, name, club, isBye });
