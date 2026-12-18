@@ -6350,13 +6350,15 @@
 
         const removedFromFt = baseList.length - usedBaseIdx.size;
         const matchRatio = ftlFencers.length > 0 ? matchedCount / ftlFencers.length : 0;
+        const matchPct = matchRatio * 100;
 
         return {
           merged,
           matchedCount,
           lateAdds,
           removedFromFt,
-          matchRatio
+          matchRatio,
+          matchPct
         };
       }
 
