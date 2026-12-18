@@ -3607,9 +3607,21 @@
         el.eventHeader.classList.remove('hidden');
         el.eventHeader.classList.add('flex');
 
+        const statsFencers = state.poolsFromFtlSheet ? state.pools.flat() : fencers;
+
+        // Keep active saved event's fencerCount synced when official FTL pools trump earlier roster
+        if (state.poolsFromFtlSheet && state.activeSavedId) {
+          const activeEv = state.savedEvents.find((e) => e.id === state.activeSavedId);
+          if (activeEv && activeEv.fencerCount !== statsFencers.length) {
+            activeEv.fencerCount = statsFencers.length;
+            saveSavedEvents(state.savedEvents);
+            renderSavedEvents();
+          }
+        }
+
         // 1. Fencers (with parenthetical # ranked)
-        const rankedCount = fencers.filter(isNationallyRanked).length;
-        el.statTotal.textContent = String(fencers.length);
+        const rankedCount = statsFencers.filter(isNationallyRanked).length;
+        el.statTotal.textContent = String(statsFencers.length);
         el.statRanked.textContent = `(${rankedCount} ranked)`;
 
         // 2. Pools & Size Split
@@ -3630,7 +3642,7 @@
 
         // 4. Ratings Distribution
         const ratedCounts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
-        for (const f of fencers) {
+        for (const f of statsFencers) {
           if (f.rating && ratedCounts.hasOwnProperty(f.rating.letter)) {
             ratedCounts[f.rating.letter]++;
           }
@@ -3642,18 +3654,18 @@
         el.statRatingDist.textContent = ratingSummary || 'All U';
 
         // 5. Event Classification (e.g., A2, B2/C3)
-        el.statEventClass.textContent = computeEventClassification(fencers);
+        el.statEventClass.textContent = computeEventClassification(statsFencers);
 
         // 6. Clubs
         const clubMap = new Map();
-        for (const f of fencers) {
+        for (const f of statsFencers) {
           if (!f.clubKey || f.clubPrimary === 'Unattached') continue;
           clubMap.set(f.clubKey, true);
         }
         el.statClubs.textContent = String(clubMap.size);
 
         // 7. Event Strength
-        const withStr = fencers.filter((f) => typeof f.strength === 'number' && Number.isFinite(f.strength));
+        const withStr = statsFencers.filter((f) => typeof f.strength === 'number' && Number.isFinite(f.strength));
         if (withStr.length > 0) {
           const eventAvgStr = withStr.reduce((acc, f) => acc + f.strength, 0) / withStr.length;
           const poolAvgStrs = state.pools
@@ -4377,7 +4389,7 @@
 
       function renderEventRoster() {
         if (!el.eventRosterCard || !el.eventRosterTbody || !el.eventRosterMobileList) return;
-        const fencers = state.fencers || [];
+        const fencers = state.poolsFromFtlSheet ? (state.pools || []).flat() : (state.fencers || []);
         const isSplit = Boolean(state.splitEvent && state.splitEvent.active);
         const elitePoolCount = isSplit ? state.splitEvent.elitePools.length : 0;
         const poolInfoMap = new Map();
