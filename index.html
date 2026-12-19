@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Our Fencing Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%228%22%20fill=%22%230f172a%22/%3E%3Cg%20transform=%22translate%284%204%29%22%20fill=%22none%22%20stroke=%22%23ffffff%22%20stroke-width=%221.9%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M4%2020%20L20.5%203.5%22/%3E%3Cpath%20d=%22M5.4%2014.4%20Q8.6%2015.4%209.6%2018.6%22/%3E%3Ccircle%20cx=%2220.5%22%20cy=%223.5%22%20r=%220.75%22%20fill=%22%23ffffff%22%20stroke=%22none%22/%3E%3Ccircle%20cx=%223.9%22%20cy=%2220.1%22%20r=%220.9%22%20fill=%22%23ffffff%22%20stroke=%22none%22/%3E%3Cpath%20d=%22M20%2020%20L3.5%203.5%22/%3E%3Cpath%20d=%22M18.6%2014.4%20Q15.4%2015.4%2014.4%2018.6%22/%3E%3Ccircle%20cx=%223.5%22%20cy=%223.5%22%20r=%220.75%22%20fill=%22%23ffffff%22%20stroke=%22none%22/%3E%3Ccircle%20cx=%2220.1%22%20cy=%2220.1%22%20r=%220.9%22%20fill=%22%23ffffff%22%20stroke=%22none%22/%3E%3C/g%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js';"></script>
   <style>
@@ -1094,14 +1095,9 @@
         <div class="flex flex-col gap-2">
           <div class="flex flex-wrap items-center gap-2.5">
             <input id="ftl-file-input" type="file" multiple class="hidden" />
-            <input id="ftl-folder-input" type="file" webkitdirectory directory multiple class="hidden" />
             <button id="ftl-upload-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-xs">
               <i data-lucide="upload" class="w-3.5 h-3.5"></i>
               <span>Choose FTL File(s)</span>
-            </button>
-            <button id="ftl-scan-folder-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100 transition-colors cursor-pointer">
-              <i data-lucide="folder-search" class="w-3.5 h-3.5"></i>
-              <span id="ftl-scan-folder-label">Scan Downloads Folder</span>
             </button>
           </div>
           <label class="inline-flex items-center gap-2 text-xs text-slate-600 mt-1 cursor-pointer select-none">
