@@ -1084,7 +1084,7 @@
       <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
         <div>
           <h3 id="ftl-modal-title" class="text-base font-bold text-slate-900">Import FTL Files</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Select one or more FencingTimeLive files (.html, .mhtml, .mht, or .pdf). Seeding, Pool Sheets, and DE Tableaus are auto-detected and routed to the right tab.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Select one or more FencingTimeLive files (.html, .mhtml, .mht, or .pdf). Seeding, Pool Sheets, Pool Results (Est. DE), and DE Tableaus are auto-detected and routed to the right tab.</p>
         </div>
         <button id="ftl-close-btn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer" aria-label="Close">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -6473,10 +6473,12 @@
             clearLabel: 'Clear'
           },
           {
-            label: 'DE Tableau',
+            label: (typeof deState !== 'undefined' && deState.tableauData && deState.tableauData.isEstimated) ? 'Est. DE' : 'DE Tableau',
             loaded: Boolean(typeof deState !== 'undefined' && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length),
             detail: (typeof deState !== 'undefined' && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length)
-              ? `${deState.tableauFileName || 'DE Tableau'} (${deState.tableauData.startRoundLabel || 'Loaded'})`
+              ? (deState.tableauData.isEstimated
+                  ? `${deState.tableauFileName || 'Pool Results'} (Est. ${deState.tableauData.startRoundLabel || 'Bracket'} from Pool Results)`
+                  : `${deState.tableauFileName || 'DE Tableau'} (${deState.tableauData.startRoundLabel || 'Loaded'})`)
               : 'Not loaded',
             onClear: (typeof deState !== 'undefined' && deState.tableauData && Array.isArray(deState.tableauData.paths) && deState.tableauData.paths.length)
               ? () => { deClearTableau(); renderFtlLoadedStatus(); }
@@ -6584,7 +6586,36 @@
           }
         } catch (e) {}
 
-        // 3. Check Day-Before Seeding third (>75% match required)
+        // 3. Check Pool Results third (estimates DE Tableau ahead of time)
+        try {
+          const prParsed = isPdf
+            ? await deParseFtlPoolResultsPdf(file)
+            : deParseFtlPoolResultsHtml(rawText, file.name);
+          if (prParsed && !prParsed.error && Array.isArray(prParsed.fencers) && prParsed.fencers.length >= 2) {
+            let overlapOk = !activeRoster.length;
+            if (!overlapOk) {
+              const mergeCheck = mergeFtlWithRoster(prParsed.fencers, activeRoster);
+              const overlapPct = mergeCheck.matchedCount / prParsed.fencers.length;
+              overlapOk = overlapPct >= 0.35 || mergeCheck.matchedCount >= Math.min(4, prParsed.fencers.length);
+            }
+            const built = deBuildEstimatedPathsFromPoolResults(prParsed);
+            if (built && built.paths && built.paths.length > 0) {
+              if (!overlapOk) {
+                const allPrFencers = built.paths.flatMap((p) => p.fencers || []);
+                const enriched = paEnrichPoolFencersWithRoster(allPrFencers, activeRoster);
+                const matchedRoster = enriched.filter((f) => f._rosterMatched || getFamilyMemberTag(f) !== null).length;
+                overlapOk = matchedRoster >= Math.min(2, allPrFencers.length);
+              }
+              if (overlapOk) {
+                return { kind: 'pool_results', file, built, parsed: prParsed };
+              }
+            } else if (overlapOk) {
+              return { kind: 'pool_results_no_family', file, startRoundLabel: prParsed.startRoundLabel, advancingCount: prParsed.advancingCount };
+            }
+          }
+        } catch (e) {}
+
+        // 4. Check Day-Before Seeding fourth (>75% match required)
         try {
           const seedParsed = isPdf
             ? await parseFtlSeededPdf(file, excludeScratches)
@@ -6609,23 +6640,26 @@
           ? `Scanning ${files.length} recent file${files.length === 1 ? '' : 's'} in ${folderName || 'folder'}...`
           : `Analyzing ${files.length} file${files.length === 1 ? '' : 's'}...`);
 
-        const detected = { seeding: null, pools: null, tableau: null };
+        const detected = { seeding: null, pools: null, poolResults: null, tableau: null };
         const errors = [];
 
         for (const file of files) {
           const res = await smartClassifyFtlFile(file);
           if (res.kind === 'seeding' && !detected.seeding) detected.seeding = res;
           else if (res.kind === 'pools' && !detected.pools) detected.pools = res;
+          else if (res.kind === 'pool_results' && !detected.poolResults) detected.poolResults = res;
           else if (res.kind === 'tableau' && !detected.tableau) detected.tableau = res;
           else if (!isFolderScan) {
             if (res.kind === 'seeding_low_match') {
               errors.push(`${file.name}: only ${Math.round(res.matchPct)}% roster match (needs ≥75% for this event).`);
             } else if (res.kind === 'tableau_no_family') {
               errors.push(`${file.name}: recognized ${res.startRoundLabel || 'DE Tableau'}, but neither Natalie Kim nor Rylie Kim was found in the bracket.`);
+            } else if (res.kind === 'pool_results_no_family') {
+              errors.push(`${file.name}: recognized Pool Results (${res.advancingCount || 0} advancing), but neither Natalie Kim nor Rylie Kim was found among advancing fencers.`);
             } else if (res.kind === 'unsupported') {
               errors.push(`${file.name}: unsupported format (use .html, .mhtml, .mht, or .pdf).`);
             } else {
-              errors.push(`${file.name}: couldn't recognize a Seeding list, Pool Sheet, or DE Tableau for this event.`);
+              errors.push(`${file.name}: couldn't recognize a Seeding list, Pool Sheet, Pool Results, or DE Tableau for this event.`);
             }
           }
         }
@@ -6665,6 +6699,9 @@
         if (detected.tableau) {
           await deProcessTableauFile(detected.tableau.file);
           appliedNotes.push(`✓ DE Tableau imported (${detected.tableau.built.startRoundLabel}) → DE Analyzer`);
+        } else if (detected.poolResults) {
+          await deProcessTableauFile(detected.poolResults.file);
+          appliedNotes.push(`✓ Pool Results imported (Est. ${detected.poolResults.built.startRoundLabel}) → DE Analyzer`);
         }
 
         renderFtlLoadedStatus();
@@ -10306,7 +10343,19 @@
         } else if (deState.tableauData && Array.isArray(deState.tableauData.paths) && state.fencers && state.fencers.length) {
           deState.tableauData.paths = deState.tableauData.paths.map((p) => ({
             ...p,
-            fencers: paEnrichPoolFencersWithRoster(p.fencers, state.fencers)
+            fencers: paEnrichPoolFencersWithRoster(p.fencers, state.fencers).map((ef, i) => {
+              const orig = p.fencers[i] || {};
+              return {
+                ...ef,
+                deRoundLabel: orig.deRoundLabel || ef.deRoundLabel || '',
+                deRoundOffset: typeof orig.deRoundOffset === 'number' ? orig.deRoundOffset : (ef.deRoundOffset || 0),
+                deSeed: orig.deSeed !== undefined ? orig.deSeed : (ef.deSeed || null),
+                deSeedLabel: orig.deSeedLabel || ef.deSeedLabel || '',
+                deIsTied: Boolean(orig.deIsTied),
+                deTieRange: orig.deTieRange || null,
+                deIsFixed: Boolean(orig.deIsFixed)
+              };
+            })
           }));
         }
         if (paState.activeTab === 'de') {
@@ -10584,6 +10633,458 @@
         };
       }
 
+      function deStandardBracketOrder(bracketSize) {
+        let order = [1, 2];
+        while (order.length < bracketSize) {
+          const m = order.length;
+          const nextSum = m * 2 + 1;
+          const next = [];
+          for (let i = 0; i < m; i++) {
+            const s = order[i];
+            const opp = nextSum - s;
+            if (i % 2 === 0) {
+              next.push(s, opp);
+            } else {
+              next.push(opp, s);
+            }
+          }
+          order = next;
+        }
+        return order;
+      }
+
+      function deCleanFtlNameText(raw) {
+        let s = String(raw || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!s) return '';
+        if (s.includes(',')) {
+          const idx = s.indexOf(',');
+          const ln = s.slice(0, idx).trim();
+          const fn = s.slice(idx + 1).trim();
+          const cleanLn = (ln && /[A-Z]/.test(ln) && ln === ln.toUpperCase())
+            ? ln.toLowerCase().replace(/(^|[\s-'’])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase())
+            : ln;
+          return normalizeFtlFencerName(fn ? `${cleanLn}, ${fn}` : cleanLn);
+        }
+        return normalizeFtlFencerName(s);
+      }
+
+      function deFinalizePoolResults(rawRows, fileName) {
+        if (!Array.isArray(rawRows) || rawRows.length < 2) {
+          return { error: 'Not enough fencer rows found in Pool Results.' };
+        }
+        const nonWithdrawn = rawRows.filter((r) => {
+          const st = String(r.status || '').toLowerCase();
+          return !/(withdraw|scratch|excl|dnf|dns|no\s*show)/.test(st);
+        });
+        if (nonWithdrawn.length < 2) {
+          return { error: 'No active fencers found in Pool Results.' };
+        }
+
+        const hasExplicitStatus = nonWithdrawn.some((r) => /adv|elim/i.test(String(r.status || '')));
+        let advancing = hasExplicitStatus
+          ? nonWithdrawn.filter((r) => !/elim/i.test(String(r.status || '')))
+          : nonWithdrawn.slice();
+        if (advancing.length < 2) advancing = nonWithdrawn.slice();
+
+        advancing.sort((a, b) => {
+          const pa = (typeof a.placeNum === 'number' && Number.isFinite(a.placeNum)) ? a.placeNum : 9999;
+          const pb = (typeof b.placeNum === 'number' && Number.isFinite(b.placeNum)) ? b.placeNum : 9999;
+          if (pa !== pb) return pa - pb;
+          return a._origIdx - b._origIdx;
+        });
+
+        const sameStats = (a, b) => {
+          if (a.vm !== null && b.vm !== null && a.ind !== null && b.ind !== null && a.ts !== null && b.ts !== null) {
+            return Math.abs(a.vm - b.vm) < 1e-6 && a.ind === b.ind && a.ts === b.ts;
+          }
+          return false;
+        };
+
+        const finalized = [];
+        let i = 0;
+        while (i < advancing.length) {
+          let j = i + 1;
+          while (j < advancing.length) {
+            const a = advancing[i];
+            const b = advancing[j];
+            const samePlace = (a.placeNum !== null && b.placeNum !== null && a.placeNum === b.placeNum);
+            const tiedByStats = sameStats(a, b) && (a.placeNum === null || b.placeNum === null || a.hasTieSuffix || b.hasTieSuffix || samePlace);
+            if (samePlace || tiedByStats) {
+              j++;
+            } else {
+              break;
+            }
+          }
+          const seedMin = i + 1;
+          const seedMax = j;
+          const isTied = seedMax > seedMin;
+          const seedLabel = isTied ? `${seedMin}T` : String(seedMin);
+          for (let k = i; k < j; k++) {
+            const row = advancing[k];
+            finalized.push({
+              name: row.name,
+              club: row.club || '',
+              seed: seedMin,
+              seedMin,
+              seedMax,
+              isTied,
+              seedLabel,
+              status: row.status || ''
+            });
+          }
+          i = j;
+        }
+
+        let bracketSize = 2;
+        while (bracketSize < finalized.length) bracketSize *= 2;
+        const startRoundLabel = bracketSize === 4 ? 'Semi-Finals' : (bracketSize === 2 ? 'Finals' : `Table of ${bracketSize}`);
+
+        return {
+          isEstimated: true,
+          sourceType: 'pool_results',
+          bracketSize,
+          startRoundLabel,
+          totalParsed: rawRows.length,
+          advancingCount: finalized.length,
+          eliminatedCount: Math.max(0, nonWithdrawn.length - finalized.length),
+          fencers: finalized,
+          fileName: fileName || 'Pool Results'
+        };
+      }
+
+      function deParseFtlPoolResultsHtml(rawText, fileName) {
+        const htmlText = extractHtmlFromMhtml(rawText || '');
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        if (!doc) return { error: 'Could not parse Pool Results HTML.' };
+
+        if (doc.querySelector('table.elimTableau, span.tseed') || doc.querySelector('table.poolTable')) {
+          return { error: 'Not a Pool Results page.' };
+        }
+
+        const tables = Array.from(doc.querySelectorAll('table')).filter((t) => {
+          const id = String(t.id || '').toLowerCase();
+          if (id === 'seedlist') return false;
+          return true;
+        });
+
+        let targetTable = null;
+        let colMap = null;
+
+        const normHdr = (s) => String(s || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+
+        for (const t of tables) {
+          const headerRow = t.querySelector('thead tr') || t.querySelector('tr');
+          if (!headerRow) continue;
+          const cells = Array.from(headerRow.querySelectorAll('th, td')).map((c) => normHdr(c.textContent));
+          if (cells.length < 4) continue;
+
+          const idxPlace = cells.findIndex((c) => /^(pl\.?|place|rank|#)$/.test(c));
+          const idxName = cells.findIndex((c) => /^(name|fencer|competitor)$/.test(c) || c.includes('name'));
+          const idxClub = cells.findIndex((c) => /^club/.test(c) || c === 'affiliation');
+          const idxVm = cells.findIndex((c) => /^v\s*\/\s*m$/.test(c));
+          const idxTs = cells.findIndex((c) => c === 'ts');
+          const idxTr = cells.findIndex((c) => c === 'tr');
+          const idxInd = cells.findIndex((c) => /^ind\.?$/.test(c));
+          const idxStatus = cells.findIndex((c) => /^(status|result|adv\.?)$/.test(c));
+
+          const statHits = [idxVm, idxTs, idxTr, idxInd, idxStatus].filter((x) => x !== -1).length;
+          if (idxName !== -1 && (idxVm !== -1 || statHits >= 2)) {
+            targetTable = t;
+            colMap = { idxPlace, idxName, idxClub, idxVm, idxTs, idxTr, idxInd, idxStatus };
+            break;
+          }
+        }
+
+        if (!targetTable || !colMap) {
+          return { error: 'No FencingTimeLive Pool Results table found in this file.' };
+        }
+
+        const bodyRows = Array.from(targetTable.querySelectorAll('tbody tr'));
+        const dataRows = bodyRows.length ? bodyRows : Array.from(targetTable.querySelectorAll('tr')).slice(1);
+        const parsedRows = [];
+
+        dataRows.forEach((tr, origIdx) => {
+          const tds = Array.from(tr.querySelectorAll('td'));
+          if (tds.length < 3) return;
+          const getTxt = (idx) => (idx >= 0 && idx < tds.length)
+            ? String(tds[idx].textContent || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim()
+            : '';
+
+          const rawName = getTxt(colMap.idxName);
+          const name = deCleanFtlNameText(rawName);
+          if (!name || /^(name|fencer|bye)$/i.test(name)) return;
+
+          const placeTxt = getTxt(colMap.idxPlace);
+          const pm = placeTxt.match(/^(\d+)\s*(T)?/i);
+          const placeNum = pm ? parseInt(pm[1], 10) : null;
+          const hasTieSuffix = Boolean(pm && pm[2]);
+
+          const clubRaw = getTxt(colMap.idxClub);
+          const club = clubRaw ? paExtractClubFromAffil(clubRaw) : '';
+
+          const parseNum = (s) => {
+            const m = String(s || '').match(/[+-]?\d+(?:\.\d+)?/);
+            return m ? parseFloat(m[0]) : null;
+          };
+
+          const vm = parseNum(getTxt(colMap.idxVm));
+          const ts = parseNum(getTxt(colMap.idxTs));
+          const ind = parseNum(getTxt(colMap.idxInd));
+          const status = getTxt(colMap.idxStatus);
+
+          parsedRows.push({
+            _origIdx: origIdx,
+            placeNum,
+            hasTieSuffix,
+            name,
+            club,
+            vm,
+            ts,
+            ind,
+            status
+          });
+        });
+
+        return deFinalizePoolResults(parsedRows, fileName);
+      }
+
+      async function deParseFtlPoolResultsPdf(file) {
+        await ensurePdfJsLoaded();
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+        const allLines = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const byY = new Map();
+          for (const item of content.items) {
+            const str = String(item.str || '').trim();
+            if (!str) continue;
+            const y = Math.round(item.transform[5] / 3) * 3;
+            const x = item.transform[4];
+            if (!byY.has(y)) byY.set(y, []);
+            byY.get(y).push({ x, str });
+          }
+          const ys = Array.from(byY.keys()).sort((a, b) => b - a);
+          for (const y of ys) {
+            const rowItems = byY.get(y).sort((a, b) => a.x - b.x);
+            const line = rowItems.map((it) => it.str).join(' ').replace(/\s+/g, ' ').trim();
+            if (line) allLines.push(line);
+          }
+        }
+
+        const hasHeader = allLines.some((l) => /\b(v\s*\/\s*m|ind\.?|ts)\b/i.test(l) && /\b(name|pl\.?|place|status)\b/i.test(l));
+        if (!hasHeader) {
+          return { error: 'No Pool Results header found in this PDF.' };
+        }
+
+        const parsedRows = [];
+        allLines.forEach((line, origIdx) => {
+          const m = line.match(/^(\d+)(T)?\s+(.+?)\s+(\d+)\s+(\d+)\s+(\d+(?:\.\d+)?)\s+(\d+)\s+(\d+)\s+([+-]?\d+)(?:\s+(Advanced|Eliminated|Withdrawn|Excluded|DNF))?/i);
+          if (!m) return;
+          const placeNum = parseInt(m[1], 10);
+          const hasTieSuffix = Boolean(m[2]);
+          const body = m[3].trim();
+          const commaIdx = body.indexOf(',');
+          let rawName = body;
+          if (commaIdx !== -1) {
+            const parts = body.slice(commaIdx + 1).trim().split(/\s+/);
+            rawName = `${body.slice(0, commaIdx).trim()}, ${parts.slice(0, 2).join(' ')}`;
+          }
+          const name = deCleanFtlNameText(rawName);
+          if (!name) return;
+          parsedRows.push({
+            _origIdx: origIdx,
+            placeNum,
+            hasTieSuffix,
+            name,
+            club: '',
+            vm: parseFloat(m[6]),
+            ts: parseInt(m[7], 10),
+            ind: parseInt(m[9], 10),
+            status: m[10] || ''
+          });
+        });
+
+        return deFinalizePoolResults(parsedRows, file.name || 'Pool Results.pdf');
+      }
+
+      function deBuildEstimatedPathsFromPoolResults(parsed) {
+        const advancing = parsed.fencers || [];
+        const bracketSize = parsed.bracketSize || 2;
+        const order = deStandardBracketOrder(bracketSize);
+        const roster = state.fencers || [];
+
+        const seedToFencers = new Map();
+        for (let s = 1; s <= bracketSize; s++) seedToFencers.set(s, []);
+        advancing.forEach((f) => {
+          for (let s = f.seedMin; s <= f.seedMax; s++) {
+            if (seedToFencers.has(s)) seedToFencers.get(s).push(f);
+          }
+        });
+
+        const seedToSlotIdx = new Map();
+        order.forEach((seedNum, idx) => seedToSlotIdx.set(seedNum, idx));
+
+        const familyTargets = { N: null, R: null };
+        advancing.forEach((f) => {
+          const tag = getFamilyMemberTag({ name: f.name, club: f.club });
+          if (tag === 'N' && !familyTargets.N) familyTargets.N = f;
+          if (tag === 'R' && !familyTargets.R) familyTargets.R = f;
+        });
+
+        const buildOne = (tag, key, displayName, target) => {
+          const targetSlotIndices = [];
+          for (let s = target.seedMin; s <= target.seedMax; s++) {
+            const idx = seedToSlotIdx.get(s);
+            if (idx !== undefined) targetSlotIndices.push(idx);
+          }
+          if (!targetSlotIndices.length) return null;
+
+          const targetKey = paGetFencerKey(target);
+          const oppMap = new Map();
+          let allSlotsHaveBye = true;
+
+          targetSlotIndices.forEach((targetIdx) => {
+            const pairIdx = targetIdx ^ 1;
+            const pairSeed = order[pairIdx];
+            const pairCandidates = (seedToFencers.get(pairSeed) || []).filter((c) => paGetFencerKey(c) !== targetKey);
+            const hasByeAtSlot = pairCandidates.length === 0;
+            if (!hasByeAtSlot) allSlotsHaveBye = false;
+
+            const blockSize = Math.min(hasByeAtSlot ? 16 : 8, bracketSize);
+            const start = Math.floor(targetIdx / blockSize) * blockSize;
+            const end = Math.min(bracketSize, start + blockSize);
+
+            for (let j = start; j < end; j++) {
+              if (j === targetIdx) continue;
+              const oppSeed = order[j];
+              const candidates = seedToFencers.get(oppSeed) || [];
+              if (!candidates.length) continue;
+
+              const xor = targetIdx ^ j;
+              let roundOffset = 0;
+              if (xor < 2) roundOffset = 0;
+              else if (xor < 4) roundOffset = 1;
+              else if (xor < 8) roundOffset = 2;
+              else roundOffset = 3;
+
+              const rdLabel = deRoundShortLabel(bracketSize, roundOffset);
+
+              candidates.forEach((cand) => {
+                const cKey = paGetFencerKey(cand);
+                if (cKey === targetKey) return;
+                if (!oppMap.has(cKey)) {
+                  oppMap.set(cKey, {
+                    name: cand.name,
+                    club: cand.club || '',
+                    deSeed: cand.seedMin,
+                    deSeedLabel: cand.seedLabel,
+                    deIsTied: Boolean(cand.isTied),
+                    deTieRange: cand.isTied ? [cand.seedMin, cand.seedMax] : null,
+                    deRoundOffset: roundOffset,
+                    _roundOffsets: new Set([roundOffset]),
+                    deRoundLabel: rdLabel,
+                    deIsFixed: false
+                  });
+                } else {
+                  const existing = oppMap.get(cKey);
+                  existing._roundOffsets.add(roundOffset);
+                  existing.deRoundOffset = Math.min(existing.deRoundOffset, roundOffset);
+                }
+              });
+            }
+          });
+
+          const opponents = Array.from(oppMap.values()).map((o) => {
+            const sortedOffsets = Array.from(o._roundOffsets).sort((a, b) => a - b);
+            const deRoundLabel = sortedOffsets.map((off) => deRoundShortLabel(bracketSize, off)).join(' / ');
+            const { _roundOffsets, ...clean } = o;
+            return { ...clean, deRoundLabel };
+          });
+
+          if (!target.isTied) {
+            const nextBoutRoundOffset = allSlotsHaveBye ? 1 : 0;
+            const nextBoutOpps = opponents.filter((o) => o.deRoundOffset === nextBoutRoundOffset);
+            if (nextBoutOpps.length === 1 && !nextBoutOpps[0].deIsTied) {
+              nextBoutOpps[0].deIsFixed = true;
+            }
+          }
+
+          opponents.sort((a, b) => {
+            if (a.deRoundOffset !== b.deRoundOffset) return a.deRoundOffset - b.deRoundOffset;
+            if ((a.deSeed || 9999) !== (b.deSeed || 9999)) return (a.deSeed || 9999) - (b.deSeed || 9999);
+            return String(a.name || '').localeCompare(String(b.name || ''));
+          });
+
+          const enriched = paEnrichPoolFencersWithRoster(opponents, roster).map((ef, i) => ({
+            ...ef,
+            deRoundLabel: opponents[i] ? opponents[i].deRoundLabel : (ef.deRoundLabel || ''),
+            deRoundOffset: opponents[i] ? opponents[i].deRoundOffset : 0,
+            deSeed: opponents[i] ? opponents[i].deSeed : null,
+            deSeedLabel: opponents[i] ? opponents[i].deSeedLabel : '',
+            deIsTied: Boolean(opponents[i] && opponents[i].deIsTied),
+            deTieRange: opponents[i] ? opponents[i].deTieRange : null,
+            deIsFixed: Boolean(opponents[i] && opponents[i].deIsFixed)
+          }));
+
+          return {
+            key,
+            label: `${displayName}'s Path`,
+            famTag: tag,
+            hasFirstRoundBye: allSlotsHaveBye,
+            targetSeed: target.seedMin,
+            targetSeedLabel: target.seedLabel,
+            isTargetTied: Boolean(target.isTied),
+            isEstimated: true,
+            fencers: enriched
+          };
+        };
+
+        const paths = [];
+        if (familyTargets.N) {
+          const p = buildOne('N', 'natalie', 'Natalie', familyTargets.N);
+          if (p) paths.push(p);
+        }
+        if (familyTargets.R) {
+          const p = buildOne('R', 'rylie', 'Rylie', familyTargets.R);
+          if (p) paths.push(p);
+        }
+
+        if (paths.length === 2) {
+          const seen = new Map();
+          paths.forEach((p) => {
+            p.fencers.forEach((f) => {
+              const k = paGetFencerKey(f);
+              if (!seen.has(k)) {
+                seen.set(k, { ...f });
+              } else if (f.deIsFixed) {
+                seen.get(k).deIsFixed = true;
+              }
+            });
+          });
+          paths.push({
+            key: 'both',
+            label: 'Both Paths',
+            famTag: 'NR',
+            hasFirstRoundBye: paths.some((p) => p.hasFirstRoundBye),
+            targetSeed: null,
+            isEstimated: true,
+            fencers: Array.from(seen.values())
+          });
+        }
+
+        return {
+          bracketSize,
+          startRoundLabel: parsed.startRoundLabel,
+          isEstimated: true,
+          sourceType: 'pool_results',
+          advancingCount: parsed.advancingCount,
+          paths
+        };
+      }
+
+
       function deSyncPathToRosterSelection(pathFencers) {
         const roster = state.fencers || [];
         deState.selectedKeys.clear();
@@ -10745,20 +11246,39 @@
         deSetFeedback('info', `Reading ${file.name}...`);
         try {
           let parsed = null;
+          let isPoolResults = false;
           if (isPdf) {
             parsed = await deParseFtlTableauPdf(file);
+            if (!parsed || parsed.error) {
+              const pr = await deParseFtlPoolResultsPdf(file);
+              if (pr && !pr.error) {
+                parsed = pr;
+                isPoolResults = true;
+              }
+            }
           } else {
             const text = await file.text();
             parsed = deParseFtlTableauHtml(text, file.name);
+            if (!parsed || parsed.error) {
+              const pr = deParseFtlPoolResultsHtml(text, file.name);
+              if (pr && !pr.error) {
+                parsed = pr;
+                isPoolResults = true;
+              }
+            }
           }
           if (!parsed || parsed.error) {
-            deSetFeedback('error', (parsed && parsed.error) || 'Could not parse Tableau file.');
+            deSetFeedback('error', (parsed && parsed.error) || 'Could not parse Tableau or Pool Results file.');
             return;
           }
 
-          const built = deBuildPathsFromParsedTableau(parsed);
+          const built = isPoolResults
+            ? deBuildEstimatedPathsFromPoolResults(parsed)
+            : deBuildPathsFromParsedTableau(parsed);
           if (!built.paths.length) {
-            deSetFeedback('error', `Parsed ${built.startRoundLabel} (${built.bracketSize} slots), but neither Natalie Kim nor Rylie Kim was found in this Tableau.`);
+            deSetFeedback('error', isPoolResults
+              ? `Parsed Pool Results (${parsed.advancingCount} advancing → ${built.startRoundLabel}), but neither Natalie Kim nor Rylie Kim was found among advancing fencers.`
+              : `Parsed ${built.startRoundLabel} (${built.bracketSize} slots), but neither Natalie Kim nor Rylie Kim was found in this Tableau.`);
             return;
           }
 
@@ -10779,7 +11299,9 @@
           const summaryParts = built.paths
             .filter((p) => p.key !== 'both')
             .map((p) => `${p.label}: ${p.fencers.length} opponents (${p.hasFirstRoundBye ? '1st-round bye → next 3 bouts' : 'next 3 rounds'})`);
-          deSetFeedback('success', `Loaded ${built.startRoundLabel} · ${summaryParts.join(' · ')}`);
+          deSetFeedback('success', isPoolResults
+            ? `Estimated ${built.startRoundLabel} from Pool Results (${parsed.advancingCount} advancing) · ${summaryParts.join(' · ')}`
+            : `Loaded ${built.startRoundLabel} · ${summaryParts.join(' · ')}`);
 
           renderDeAll();
 
@@ -10820,6 +11342,14 @@
         }
         deEl.tableauPathPills.classList.remove('hidden');
         deEl.tableauPathPills.classList.add('flex');
+
+        if (deState.tableauData && deState.tableauData.isEstimated) {
+          const estBadge = document.createElement('span');
+          estBadge.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200 inline-flex items-center gap-1';
+          estBadge.title = 'Projected DE bracket from Pool Results; tied seeds show all potential fencers.';
+          estBadge.textContent = `Est. ${deState.tableauData.startRoundLabel || 'DE'} · Pool Results`;
+          deEl.tableauPathPills.appendChild(estBadge);
+        }
 
         paths.forEach((p) => {
           const isActive = p.key === deState.activePathKey;
@@ -11130,7 +11660,11 @@
 
         if (deEl.outputTitle) {
           const baseTitle = active.label || 'DE Analysis';
-          deEl.outputTitle.textContent = `${baseTitle} (${selected.length})`;
+          const isEst = Boolean(deState.inputMode === 'tableau' && deState.tableauData && deState.tableauData.isEstimated);
+          const seedNote = (isEst && active.path && active.path.isTargetTied && active.path.targetSeedLabel)
+            ? ` · Seed ${active.path.targetSeedLabel}`
+            : '';
+          deEl.outputTitle.textContent = `${baseTitle} (${selected.length})${isEst ? ' · Est.' : ''}${seedNote}`;
         }
         if (deEl.restoreEliminatedBtn) {
           const elimCount = active.eliminatedCount || 0;
@@ -11225,8 +11759,13 @@
           tdSeed.className = 'py-2.5 pl-3 pr-1.5 text-center align-top tabular-nums';
           if (seedVal !== null) {
             const spSeed = document.createElement('span');
-            spSeed.className = 'text-xs font-mono font-semibold text-slate-500';
-            spSeed.textContent = String(seedVal);
+            spSeed.className = f.deIsTied
+              ? 'text-xs font-mono font-semibold text-sky-700'
+              : 'text-xs font-mono font-semibold text-slate-500';
+            spSeed.textContent = f.deSeedLabel || String(seedVal);
+            if (f.deIsTied && Array.isArray(f.deTieRange)) {
+              spSeed.title = `Tied for seeds ${f.deTieRange[0]}–${f.deTieRange[1]}`;
+            }
             tdSeed.appendChild(spSeed);
           } else {
             tdSeed.innerHTML = '<span class="text-xs text-slate-300">—</span>';
@@ -11249,6 +11788,15 @@
             rdPill.textContent = f.deRoundLabel;
             rdPill.title = isFixedOpp ? `Confirmed ${f.deRoundLabel} opponent` : `Potential meeting round: ${f.deRoundLabel}`;
             nameRow.appendChild(rdPill);
+          }
+          if (f.deIsTied) {
+            const tiePill = document.createElement('span');
+            tiePill.className = 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/80';
+            tiePill.textContent = 'Tied';
+            tiePill.title = Array.isArray(f.deTieRange)
+              ? `Tied for seeds ${f.deTieRange[0]}–${f.deTieRange[1]} (potential opponent)`
+              : 'Tied seed (potential opponent)';
+            nameRow.appendChild(tiePill);
           }
           if (f.rating && f.rating.label) {
             const rtgPill = document.createElement('span');
@@ -11399,9 +11947,11 @@
 
             const mSeed = document.createElement('span');
             mSeed.className = seedVal !== null
-              ? 'w-8 shrink-0 text-left font-mono text-[11px] font-semibold text-slate-500 tabular-nums pt-0.5'
-              : 'w-8 shrink-0 text-left font-mono text-[11px] text-slate-300 tabular-nums pt-0.5';
-            mSeed.textContent = seedVal !== null ? `#${seedVal}` : '—';
+              ? (f.deIsTied
+                  ? 'w-9 shrink-0 text-left font-mono text-[11px] font-semibold text-sky-700 tabular-nums pt-0.5'
+                  : 'w-9 shrink-0 text-left font-mono text-[11px] font-semibold text-slate-500 tabular-nums pt-0.5')
+              : 'w-9 shrink-0 text-left font-mono text-[11px] text-slate-300 tabular-nums pt-0.5';
+            mSeed.textContent = seedVal !== null ? `#${f.deSeedLabel || seedVal}` : '—';
             leftGroup.appendChild(mSeed);
 
             const leftInfo = document.createElement('div');
@@ -11419,6 +11969,12 @@
                 : 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-pink-50 text-pink-800 border border-pink-200/80 tabular-nums';
               rdPill.textContent = f.deRoundLabel;
               nameLine.appendChild(rdPill);
+            }
+            if (f.deIsTied) {
+              const tiePill = document.createElement('span');
+              tiePill.className = 'px-1.5 py-0.2 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/80';
+              tiePill.textContent = 'Tied';
+              nameLine.appendChild(tiePill);
             }
             if (f.rating && f.rating.label) {
               const rPill = document.createElement('span');
